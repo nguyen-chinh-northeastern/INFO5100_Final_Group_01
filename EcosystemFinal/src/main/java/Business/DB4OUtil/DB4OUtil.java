@@ -55,9 +55,13 @@ public class DB4OUtil {
 
     public synchronized void storeSystem(EcoSystem system) {
         ObjectContainer conn = createConnection();
-        conn.store(system);
-        conn.commit();
-        conn.close();
+        if (conn == null) return;
+        try {
+            conn.store(system);
+            conn.commit();
+        } finally {
+            conn.close();
+        }
     }
     
     public EcoSystem retrieveSystem() {

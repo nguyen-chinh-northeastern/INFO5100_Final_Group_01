@@ -9,6 +9,7 @@ import Business.DB4OUtil.DB4OUtil;
 import Business.Enterprise.Enterprise;
 import Business.Network.Network;
 import Business.Organization.Organization;
+import Business.Role.Role;
 import Business.UserAccount.UserAccount;
 import java.awt.CardLayout;
 import javax.swing.JOptionPane;
@@ -29,7 +30,22 @@ public class MainJFrame extends javax.swing.JFrame {
     public MainJFrame() {
         initComponents();
         system = dB4OUtil.retrieveSystem();
-        this.setSize(1680, 1050);
+        this.setSize(1280, 800);
+        this.setTitle("Global Food Delivery Ecosystem - WorldBite");
+        // UX: Press Enter key to login
+        this.getRootPane().setDefaultButton(loginJButton);
+        
+        // Persist db4o state even if user closes window via 'X'
+        this.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                try {
+                    dB4OUtil.storeSystem(system);
+                } catch (Exception ex) {
+                    System.err.println("Warning: Could not persist system on close: " + ex.getMessage());
+                }
+            }
+        });
     }
 
     /**
@@ -129,7 +145,12 @@ public class MainJFrame extends javax.swing.JFrame {
         char[] passwordCharArray = passwordField.getPassword();
         String password = String.valueOf(passwordCharArray);
         
-        //Step1: Check in the system admin user account directory if you have the user
+        if (userName.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter both username and password.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        // Step 1: Check in the system admin user account directory if you have the user
         UserAccount userAccount = system.getUserAccountDirectory().authenticateUser(userName, password);
         
         Enterprise inEnterprise = null;
@@ -142,7 +163,7 @@ public class MainJFrame extends javax.swing.JFrame {
                 for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
                     userAccount = enterprise.getUserAccountDirectory().authenticateUser(userName, password);
                     if (userAccount == null) {
-                       // Step 3:check against each organization for each enterprise
+                       // Step 3: check against each organization for each enterprise
                        for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()){
                            userAccount = organization.getUserAccountDirectory().authenticateUser(userName, password);
                            if (userAccount != null){
@@ -151,7 +172,6 @@ public class MainJFrame extends javax.swing.JFrame {
                                break;
                            }
                        }
-                       
                     }
                     else {
                        inEnterprise = enterprise;
@@ -173,7 +193,9 @@ public class MainJFrame extends javax.swing.JFrame {
         }
         else {
             CardLayout layout = (CardLayout)container.getLayout();
-            container.add("workArea",userAccount.getRole().createWorkArea(container, userAccount, inOrganization, inEnterprise, system));
+            Role role = userAccount.getRole();
+            JPanel workArea = role.createWorkArea(container, userAccount, inOrganization, inEnterprise, system);
+            container.add("workArea", workArea);
             layout.next(container);
         }
         
@@ -197,7 +219,11 @@ public class MainJFrame extends javax.swing.JFrame {
         container.add("blank", blankJP);
         CardLayout crdLyt = (CardLayout) container.getLayout();
         crdLyt.next(container);
-        dB4OUtil.storeSystem(system);
+        try {
+            dB4OUtil.storeSystem(system);
+        } catch (Exception ex) {
+            System.err.println("Warning: Could not persist system on logout: " + ex.getMessage());
+        }
     }//GEN-LAST:event_logoutJButtonActionPerformed
 
     /**
