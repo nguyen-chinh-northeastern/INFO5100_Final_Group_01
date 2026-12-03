@@ -7,17 +7,21 @@ package ui.SystemAdminWorkArea;
 import Business.EcoSystem;
 import Business.Employee.Employee;
 import Business.Enterprise.Enterprise;
+import Business.Enterprise.EnterpriseDirectory;
 import Business.Network.Network;
 import Business.Role.AdminRole;
 import Business.UserAccount.UserAccount;
+import Business.UserAccount.UserAccountDirectory;
 import java.awt.CardLayout;
 import java.awt.Component;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
 
@@ -39,10 +43,18 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
 
     private void populateTable() {
         DefaultTableModel model = (DefaultTableModel) enterpriseJTable.getModel();
-
         model.setRowCount(0);
+        
+        if (system == null || system.getNetworkList() == null) {
+            return;
+        }
+        
         for (Network network : system.getNetworkList()) {
-            for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+            EnterpriseDirectory ed = network.getEnterpriseDirectory();
+            if (ed == null || ed.getEnterpriseList() == null) {
+                continue;
+            }
+            for (Enterprise enterprise : ed.getEnterpriseList()) {
                 for (UserAccount userAccount : enterprise.getUserAccountDirectory().getUserAccountList()) {
                     Object[] row = new Object[3];
                     row[0] = enterprise.getName();
@@ -57,7 +69,9 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
 
     private void populateNetworkComboBox(){
         networkJComboBox.removeAllItems();
-        
+        if (system == null || system.getNetworkList() == null) {
+            return;
+        }
         for (Network network : system.getNetworkList()){
             networkJComboBox.addItem(network);
         }
@@ -65,7 +79,9 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
     
     private void populateEnterpriseComboBox(Network network){
         enterpriseJComboBox.removeAllItems();
-        
+        if (network == null || network.getEnterpriseDirectory() == null) {
+            return;
+        }
         for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()){
             enterpriseJComboBox.addItem(enterprise);
         }
@@ -237,30 +253,50 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
             populateEnterpriseComboBox(network);
         }
         
-        
     }//GEN-LAST:event_networkJComboBoxActionPerformed
 
     private void submitJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitJButtonActionPerformed
         
+        Network network = (Network) networkJComboBox.getSelectedItem();
         Enterprise enterprise = (Enterprise) enterpriseJComboBox.getSelectedItem();
+
+        if (network == null || enterprise == null) {
+            JOptionPane.showMessageDialog(this, "Please select both a Network and an Enterprise.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         
         String username = usernameJTextField.getText();
         String password = String.valueOf(passwordJPasswordField.getPassword());
         String name = nameJTextField.getText();
         
-        Employee employee = enterprise.getEmployeeDirectory().createEmployee(name);
+        // Empty username/password/name validation
+        if (username.isEmpty() || password.isEmpty() || name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username, password, and admin name are all required.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         
-        UserAccount account = enterprise.getUserAccountDirectory().createUserAccount(username, password, employee, new AdminRole());
+        if (!system.checkIfUserIsUnique(username)) {
+            JOptionPane.showMessageDialog(this, "Username '" + username + "' is already taken. Please choose another.", "Duplicate Username", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        Employee employee = enterprise.getEmployeeDirectory().createEmployee(name);
+        UserAccountDirectory uad = enterprise.getUserAccountDirectory();
+        UserAccount account = uad.createUserAccount(username, password, employee, new AdminRole());
         populateTable();
         
     }//GEN-LAST:event_submitJButtonActionPerformed
 
     private void backJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backJButtonActionPerformed
         userProcessContainer.remove(this);
-         Component[] componentArray = userProcessContainer.getComponents();
-        Component component = componentArray[componentArray.length - 1];
-        SystemAdminWorkAreaJPanel sysAdminwjp = (SystemAdminWorkAreaJPanel) component;
-        sysAdminwjp.populateTree();
+        Component[] componentArray = userProcessContainer.getComponents();
+        if (componentArray.length > 0) {
+            Component component = componentArray[componentArray.length - 1];
+            if (component instanceof SystemAdminWorkAreaJPanel) {
+                SystemAdminWorkAreaJPanel sysAdminwjp = (SystemAdminWorkAreaJPanel) component;
+                sysAdminwjp.populateTree();
+            }
+        }
         CardLayout layout = (CardLayout) userProcessContainer.getLayout();
         layout.previous(userProcessContainer);
     }//GEN-LAST:event_backJButtonActionPerformed

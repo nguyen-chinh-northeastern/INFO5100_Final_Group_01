@@ -8,12 +8,14 @@ import Business.EcoSystem;
 import Business.Network.Network;
 import java.awt.CardLayout;
 import java.awt.Component;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class ManageNetworkJPanel extends javax.swing.JPanel {
 
@@ -35,8 +37,12 @@ public class ManageNetworkJPanel extends javax.swing.JPanel {
 
     private void populateNetworkTable() {
         DefaultTableModel model = (DefaultTableModel) networkJTable.getModel();
-
         model.setRowCount(0);
+        
+        if (system == null || system.getNetworkList() == null) {
+            return;
+        }
+        
         for (Network network : system.getNetworkList()) {
             Object[] row = new Object[1];
             row[0] = network.getName();
@@ -145,6 +151,20 @@ public class ManageNetworkJPanel extends javax.swing.JPanel {
     private void btnSubmitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitActionPerformed
 
         String name = txtNetworkName.getText();
+        
+        // Empty network name validation
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Network name cannot be empty.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        // Prevent duplicate network names
+        for (Network existing : system.getNetworkList()) {
+            if (existing.getName() != null && existing.getName().equalsIgnoreCase(name)) {
+                JOptionPane.showMessageDialog(this, "A network with this name already exists.", "Duplicate Entry", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
 
         Network network = system.createAndAddNetwork();
         network.setName(name);
@@ -154,10 +174,14 @@ public class ManageNetworkJPanel extends javax.swing.JPanel {
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
         userProcessContainer.remove(this);
-         Component[] componentArray = userProcessContainer.getComponents();
-        Component component = componentArray[componentArray.length - 1];
-        SystemAdminWorkAreaJPanel sysAdminwjp = (SystemAdminWorkAreaJPanel) component;
-        sysAdminwjp.populateTree();
+        Component[] componentArray = userProcessContainer.getComponents();
+        if (componentArray.length > 0) {
+            Component component = componentArray[componentArray.length - 1];
+            if (component instanceof SystemAdminWorkAreaJPanel) {
+                SystemAdminWorkAreaJPanel sysAdminwjp = (SystemAdminWorkAreaJPanel) component;
+                sysAdminwjp.populateTree();
+            }
+        }
         CardLayout layout = (CardLayout) userProcessContainer.getLayout();
         layout.previous(userProcessContainer);
     }//GEN-LAST:event_btnBackActionPerformed

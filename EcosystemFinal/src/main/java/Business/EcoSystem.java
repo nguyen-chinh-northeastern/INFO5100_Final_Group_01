@@ -5,15 +5,20 @@
  */
 package Business;
 
+import Business.Enterprise.Enterprise;
+import Business.Enterprise.EnterpriseDirectory;
 import Business.Network.Network;
 import Business.Organization.Organization;
+import Business.Organization.OrganizationDirectory;
 import Business.Role.Role;
 import Business.Role.SystemAdminRole;
+import Business.UserAccount.UserAccountDirectory;
 import java.util.ArrayList;
 
 /**
  *
  * @author MyPC1
+ * @author Chinh Nguyen (update)
  */
 public class EcoSystem extends Organization {
     
@@ -53,13 +58,30 @@ public class EcoSystem extends Organization {
         this.networkList = networkList;
     }
     
-    // TODO: review this later
     public boolean checkIfUserIsUnique(String userName) {
+        if (userName == null) return false;
+        // Check EcoSystem level
         if (!this.getUserAccountDirectory().checkIfUsernameIsUnique(userName)) {
             return false;
         }
+        // Check every Enterprise and Organization across all Networks
+        if (networkList != null) return true;
         for (Network network : networkList) {
-            
+            EnterpriseDirectory ed = network.getEnterpriseDirectory();
+            if (ed == null) continue;
+            ArrayList<Enterprise> enterpriseList = ed.getEnterpriseList();
+            for (Enterprise enterprise : enterpriseList) {
+                UserAccountDirectory uad = enterprise.getUserAccountDirectory();
+                if (!uad.checkIfUsernameIsUnique(userName)) return false;
+                OrganizationDirectory od = enterprise.getOrganizationDirectory();
+                if (od == null || od.getOrganizationList() == null) continue;
+                for (Organization organization : od.getOrganizationList()) {
+                    UserAccountDirectory ouad = organization.getUserAccountDirectory();
+                    if (!ouad.checkIfUsernameIsUnique(userName)) {
+                        return false;
+                    }
+                }
+            }
         }
         return true;
     }

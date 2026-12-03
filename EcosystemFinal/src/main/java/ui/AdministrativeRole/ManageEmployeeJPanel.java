@@ -8,12 +8,14 @@ import Business.Employee.Employee;
 import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
 import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class ManageEmployeeJPanel extends javax.swing.JPanel {
 
@@ -34,15 +36,19 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
     
     public void populateOrganizationComboBox(){
         organizationJComboBox.removeAllItems();
-        
-        for (Organization organization : organizationDir.getOrganizationList()){
+        if (organizationDir == null || organizationDir.getOrganizationList() == null) {
+            return;
+        }
+        for (Organization organization : organizationDir.getOrganizationList()) {
             organizationJComboBox.addItem(organization);
         }
     }
     
     public void populateOrganizationEmpComboBox(){
         organizationEmpJComboBox.removeAllItems();
-        
+        if (organizationDir == null || organizationDir.getOrganizationList() == null) {
+            return;
+        }
         for (Organization organization : organizationDir.getOrganizationList()){
             organizationEmpJComboBox.addItem(organization);
         }
@@ -50,10 +56,13 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
 
     private void populateTable(Organization organization){
         DefaultTableModel model = (DefaultTableModel) organizationJTable.getModel();
-        
         model.setRowCount(0);
         
-        for (Employee employee : organization.getEmployeeDirectory().getEmployeeList()){
+        if (organization == null || organization.getEmployeeDirectory() == null) {
+            return;
+        }
+        
+        for (Employee employee : organization.getEmployeeDirectory().getEmployeeList()) {
             Object[] row = new Object[2];
             row[0] = employee.getId();
             row[1] = employee.getName();
@@ -200,9 +209,22 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
     private void addJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addJButtonActionPerformed
         
         Organization organization = (Organization) organizationEmpJComboBox.getSelectedItem();
+        if (organization == null) {
+            JOptionPane.showMessageDialog(this, "Please create and select an Organization first.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
         String name = nameJTextField.getText();
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Employee name cannot be empty.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         
         organization.getEmployeeDirectory().createEmployee(name);
+        
+        // Keep the top filter dropdown synced with the table being refreshed
+        organizationJComboBox.setSelectedItem(organization);
+        
         populateTable(organization);
         
     }//GEN-LAST:event_addJButtonActionPerformed

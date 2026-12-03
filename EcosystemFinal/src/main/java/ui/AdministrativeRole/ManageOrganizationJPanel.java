@@ -4,29 +4,34 @@
  */
 package ui.AdministrativeRole;
 
+import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.Organization.Organization.Type;
 import Business.Organization.OrganizationDirectory;
 import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class ManageOrganizationJPanel extends javax.swing.JPanel {
 
+    private Enterprise enterprise;
     private OrganizationDirectory directory;
     private JPanel userProcessContainer;
     
     /**
      * Creates new form ManageOrganizationJPanel
      */
-    public ManageOrganizationJPanel(JPanel userProcessContainer,OrganizationDirectory directory) {
+    public ManageOrganizationJPanel(JPanel userProcessContainer, Enterprise enterprise) {
         initComponents();
         this.userProcessContainer = userProcessContainer;
-        this.directory = directory;
+        this.enterprise = enterprise;
+        this.directory = enterprise != null ? enterprise.getOrganizationDirectory() : null;
         
         populateTable();
         populateCombo();
@@ -34,16 +39,40 @@ public class ManageOrganizationJPanel extends javax.swing.JPanel {
     
     private void populateCombo(){
         organizationJComboBox.removeAllItems();
-        for (Type type : Organization.Type.values()){
-            if (!type.getValue().equals(Type.Admin.getValue()))
-                organizationJComboBox.addItem(type);
+        if (enterprise == null || enterprise.getEnterpriseType() == null) {
+            return;
+        }
+        
+        // Only populate organization types that belong to this specific Enterprise
+        switch (enterprise.getEnterpriseType()) {
+            case FoodOrderingPlatform:
+                organizationJComboBox.addItem(Type.PlatformOperations);
+                organizationJComboBox.addItem(Type.SupportRefund);
+                break;
+            case OverseasFoodSupplier:
+                organizationJComboBox.addItem(Type.PackingFulfillment);
+                organizationJComboBox.addItem(Type.StockInventory);
+                break;
+            case CrossBorderDeliveryCarrier:
+                organizationJComboBox.addItem(Type.CustomsClearance);
+                organizationJComboBox.addItem(Type.LastMileDelivery);
+                break;
+            default:
+                for (Type type : Organization.Type.values()){
+                    if (!type.getValue().equals(Type.Admin.getValue()))
+                        organizationJComboBox.addItem(type);
+                }
+                break;
         }
     }
 
     private void populateTable(){
         DefaultTableModel model = (DefaultTableModel) organizationJTable.getModel();
-        
         model.setRowCount(0);
+        
+        if (directory == null || directory.getOrganizationList() == null) {
+            return;
+        }
         
         for (Organization organization : directory.getOrganizationList()){
             Object[] row = new Object[2];
@@ -158,8 +187,24 @@ public class ManageOrganizationJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void addJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addJButtonActionPerformed
-
+        if (directory == null) {
+            return;
+        }
+        
         Type type = (Type) organizationJComboBox.getSelectedItem();
+        if (type == null) {
+            JOptionPane.showMessageDialog(this, "Please select an organization type.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        // Prevent duplicate organization types inside the same enterprise
+        for (Organization existing : directory.getOrganizationList()) {
+            if (existing.getName() != null && existing.getName().equalsIgnoreCase(type.getValue())) {
+                JOptionPane.showMessageDialog(this, type.getValue() + " already exists in this enterprise.", "Duplicate Entry", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        
         directory.createOrganization(type);
         populateTable();
     }//GEN-LAST:event_addJButtonActionPerformed

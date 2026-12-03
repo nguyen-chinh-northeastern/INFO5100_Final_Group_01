@@ -10,6 +10,7 @@ import java.util.ArrayList;
 /**
  *
  * @author MyPC1
+ * @author Chinh Nguyen (update)
  */
 public class EnterpriseDirectory {
     private ArrayList<Enterprise> enterpriseList;
@@ -29,12 +30,24 @@ public class EnterpriseDirectory {
     
     //Create enterprise
     public Enterprise createAndAddEnterprise(String name, Enterprise.EnterpriseType type) {
-        Enterprise enterprise = null;
-        if (type == Enterprise.EnterpriseType.Hospital){
-            // TODO: review this later
-            //enterprise = new HospitalEnterprise(name);
-            //enterpriseList.add(enterprise);
+        if (name == null || type == null) {
+            return null;
         }
+        Enterprise enterprise = null;
+        switch (type) {
+            case FoodOrderingPlatform:
+                enterprise = new FoodOrderingPlatformEnterprise(name);
+                break;
+            case OverseasFoodSupplier:
+                enterprise = new OverseasFoodSupplierEnterprise(name);
+                break;
+            case CrossBorderDeliveryCarrier:
+                enterprise = new CrossBorderDeliveryCarrierEnterprise(name);
+                break;
+            default:
+                return null;
+        }
+        enterpriseList.add(enterprise);
         return enterprise;
     }
 }

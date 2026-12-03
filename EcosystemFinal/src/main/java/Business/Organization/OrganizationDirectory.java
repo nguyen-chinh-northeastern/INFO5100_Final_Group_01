@@ -10,6 +10,7 @@ import java.util.ArrayList;
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class OrganizationDirectory {
     
@@ -24,16 +25,36 @@ public class OrganizationDirectory {
     }
     
     public Organization createOrganization(Type type) {
+        if (type == null) return null;
+        
         Organization organization = null;
-        // TODO: review this later
-        if (type.getValue().equals(Type.Doctor.getValue())) {
-            //organization = new DoctorOrganization();
-            //organizationList.add(organization);
+        switch (type) {
+            case Admin:
+                organization = new AdminOrganization();
+                break;
+            case PlatformOperations:
+                organization = new PlatformOperationsOrganization();
+                break;
+            case SupportRefund:
+                organization = new SupportRefundOrganization();
+                break;
+            case PackingFulfillment:
+                organization = new PackingFulfillmentOrganization();
+                break;
+            case StockInventory:
+                organization = new StockInventoryOrganization();
+                break;
+            case CustomsClearance:
+                organization = new CustomsClearanceOrganization();
+                break;
+            case LastMileDelivery:
+                organization = new LastMileDeliveryOrganization();
+                break;
+            default:
+                return null;
         }
-        else if (type.getValue().equals(Type.Lab.getValue())) {
-            //organization = new LabOrganization();
-            //organizationList.add(organization);
-        }
+
+        organizationList.add(organization);
         return organization;
     }
 }

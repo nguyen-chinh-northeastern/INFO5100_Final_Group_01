@@ -6,6 +6,7 @@ package ui.SystemAdminWorkArea;
 
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
+import Business.Enterprise.EnterpriseDirectory;
 import Business.Network.Network;
 import java.awt.CardLayout;
 import java.awt.Component;
@@ -16,6 +17,7 @@ import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class ManageEnterpriseJPanel extends javax.swing.JPanel {
 
@@ -36,10 +38,18 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
 
     private void populateTable() {
         DefaultTableModel model = (DefaultTableModel) enterpriseJTable.getModel();
-
         model.setRowCount(0);
+        
+        if (system == null || system.getNetworkList() == null) {
+            return;
+        }
+        
         for (Network network : system.getNetworkList()) {
-            for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+            EnterpriseDirectory ed = network.getEnterpriseDirectory();
+            if (ed == null || ed.getEnterpriseList() == null) {
+                continue;
+            }
+            for (Enterprise enterprise : ed.getEnterpriseList()) {
                 Object[] row = new Object[3];
                 row[0] = enterprise.getName();
                 row[1] = network.getName();
@@ -53,9 +63,11 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
     private void populateComboBox() {
         networkJComboBox.removeAllItems();
         enterpriseTypeJComboBox.removeAllItems();
-
-        for (Network network : system.getNetworkList()) {
-            networkJComboBox.addItem(network);
+        
+        if (system != null && system.getNetworkList() != null) {
+            for (Network network : system.getNetworkList()) {
+                networkJComboBox.addItem(network);
+            }
         }
 
         for (Enterprise.EnterpriseType type : Enterprise.EnterpriseType.values()) {
@@ -193,6 +205,18 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
         }
 
         String name = nameJTextField.getText();
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enterprise name cannot be empty.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        // Prevent duplicate enterprise names within the same network
+        for (Enterprise existing : network.getEnterpriseDirectory().getEnterpriseList()) {
+            if (existing.getName() != null && existing.getName().equalsIgnoreCase(name)) {
+                JOptionPane.showMessageDialog(this, "An enterprise named '" + name + "' already exists in " + network.getName() + ".", "Duplicate Entry", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
 
         Enterprise enterprise = network.getEnterpriseDirectory().createAndAddEnterprise(name, type);
 
@@ -202,10 +226,14 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
 
     private void backJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backJButtonActionPerformed
         userProcessContainer.remove(this);
-         Component[] componentArray = userProcessContainer.getComponents();
-        Component component = componentArray[componentArray.length - 1];
-        SystemAdminWorkAreaJPanel sysAdminwjp = (SystemAdminWorkAreaJPanel) component;
-        sysAdminwjp.populateTree();
+        Component[] componentArray = userProcessContainer.getComponents();
+        if (componentArray.length > 0) {
+            Component component = componentArray[componentArray.length - 1];
+            if (component instanceof SystemAdminWorkAreaJPanel) {
+                SystemAdminWorkAreaJPanel sysAdminwjp = (SystemAdminWorkAreaJPanel) component;
+                sysAdminwjp.populateTree();
+            }
+        }
 
         CardLayout layout = (CardLayout) userProcessContainer.getLayout();
         layout.previous(userProcessContainer);

@@ -4,18 +4,21 @@
  */
 package ui.AdministrativeRole;
 
+import Business.EcoSystem;
 import Business.Employee.Employee;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.Role.Role;
 import Business.UserAccount.UserAccount;
 import java.awt.CardLayout;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author Administrator
+ * @author Chinh Nguyen (update)
  */
 public class ManageUserAccountJPanel extends javax.swing.JPanel {
 
@@ -31,13 +34,15 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
         this.container = container;
 
         popOrganizationComboBox();
-       // employeeJComboBox.removeAllItems();
+        // employeeJComboBox.removeAllItems();
         popData();
     }
 
     public void popOrganizationComboBox() {
         organizationJComboBox.removeAllItems();
-
+        if (enterprise == null || enterprise.getOrganizationDirectory() == null) {
+            return;
+        }
         for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()) {
             organizationJComboBox.addItem(organization);
         }
@@ -45,7 +50,9 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
     
     public void populateEmployeeComboBox(Organization organization){
         employeeJComboBox.removeAllItems();
-        
+        if (organization == null || organization.getEmployeeDirectory() == null) {
+            return;
+        }
         for (Employee employee : organization.getEmployeeDirectory().getEmployeeList()){
             employeeJComboBox.addItem(employee);
         }
@@ -53,6 +60,9 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
     
     private void populateRoleComboBox(Organization organization){
         roleJComboBox.removeAllItems();
+        if (organization == null || organization.getSupportedRole() == null) {
+            return;
+        }
         for (Role role : organization.getSupportedRole()){
             roleJComboBox.addItem(role);
         }
@@ -61,8 +71,11 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
     public void popData() {
 
         DefaultTableModel model = (DefaultTableModel) userJTable.getModel();
-
         model.setRowCount(0);
+        
+        if (enterprise == null || enterprise.getOrganizationDirectory() == null) {
+            return;
+        }
 
         for (Organization organization : enterprise.getOrganizationDirectory().getOrganizationList()) {
             for (UserAccount ua : organization.getUserAccountDirectory().getUserAccountList()) {
@@ -244,11 +257,37 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void createUserJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_createUserJButtonActionPerformed
-        String userName = nameJTextField.getText();
-        String password = passwordJTextField.getText();
+        
         Organization organization = (Organization) organizationJComboBox.getSelectedItem();
         Employee employee = (Employee) employeeJComboBox.getSelectedItem();
         Role role = (Role) roleJComboBox.getSelectedItem();
+
+        if (organization == null || employee == null || role == null) {
+            JOptionPane.showMessageDialog(this, "Please select a valid Organization, Employee, and Role.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        String userName = nameJTextField.getText();
+        String password = passwordJTextField.getText();
+        
+        if (userName.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username and password cannot be empty.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        // Enforce system-wide username uniqueness across EcoSystem, Enterprises, and Organizations
+        if (!EcoSystem.getInstance().checkIfUserIsUnique(userName)) {
+            JOptionPane.showMessageDialog(this, "Username '" + userName + "' is already taken. Please choose another.", "Duplicate Username", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        // Prevent assigning multiple user accounts to the same employee
+        for (UserAccount existing : organization.getUserAccountDirectory().getUserAccountList()) {
+            if (existing.getEmployee() == employee) {
+                JOptionPane.showMessageDialog(this, employee.getName() + " already has an account (" + existing.getUsername() + ").", "Duplicate Account", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
         
         organization.getUserAccountDirectory().createUserAccount(userName, password, employee, role);
         
