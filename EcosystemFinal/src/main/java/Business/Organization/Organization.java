@@ -13,6 +13,7 @@ import java.util.ArrayList;
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public abstract class Organization {
 
@@ -24,13 +25,26 @@ public abstract class Organization {
     private static int counter = 0;
     
     public enum Type {
-        // TODO: review this when we implement the ecosystem
-        Admin("Admin Organization"), Doctor("Doctor Organization"), Lab("Lab Organization");
+        Admin("Admin Organization"),
+        PlatformOperations("Platform Operations Organization"),
+        SupportRefund("Support & Refund Organization"),
+        PackingFulfillment("Packing & Fulfillment Organization"),
+        StockInventory("Stock & Inventory Organization"),
+        CustomsClearance("Customs Clearance Organization"),
+        LastMileDelivery("Last-Mile Delivery Organization");
+        
         private String value;
+        
         private Type(String value) {
             this.value = value;
         }
+        
         public String getValue() {
+            return value;
+        }
+        
+        @Override
+        public String toString() {
             return value;
         }
     }

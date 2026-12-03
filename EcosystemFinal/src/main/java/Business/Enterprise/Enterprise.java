@@ -11,6 +11,7 @@ import Business.Organization.OrganizationDirectory;
 /**
  *
  * @author MyPC1
+ * @author Chinh Nguyen (update)
  */
 public abstract class Enterprise extends Organization{
     
@@ -22,8 +23,9 @@ public abstract class Enterprise extends Organization{
     }
     
     public enum EnterpriseType{
-        // TODO: review this later
-        Hospital("Hospital");
+        FoodOrderingPlatform("Food Ordering Platform"),
+        OverseasFoodSupplier("Overseas Food Supplier"),
+        CrossBorderDeliveryCarrier("Cross-Border Delivery Carrier");
         
         private String value;
         

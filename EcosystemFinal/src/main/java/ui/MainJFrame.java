@@ -18,6 +18,7 @@ import javax.swing.JPanel;
 /**
  *
  * @author Lingfeng
+ * @author Chinh Nguyen (update)
  */
 public class MainJFrame extends javax.swing.JFrame {
 
@@ -145,6 +146,7 @@ public class MainJFrame extends javax.swing.JFrame {
         char[] passwordCharArray = passwordField.getPassword();
         String password = String.valueOf(passwordCharArray);
         
+        // Empty username/password validation
         if (userName.isEmpty() || password.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Please enter both username and password.", "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
