@@ -1,12 +1,12 @@
 package Business.WorkQueue;
 
+import java.util.UUID;
+
 /**
  *
  * @author Chinh Nguyen
  */
 public class OrderModificationRequest extends WorkRequest {
-
-    private static int counter = 1000;
 
     private String modId;
     private String orderId;
@@ -14,7 +14,7 @@ public class OrderModificationRequest extends WorkRequest {
 
     public OrderModificationRequest(String orderId, String actionType, String details) {
         super();
-        this.modId = "MOD-" + (++counter);
+        this.modId = "MOD-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
         this.orderId = orderId;
         this.actionType = actionType;
         this.setStatus("Requested");
@@ -45,4 +45,5 @@ public class OrderModificationRequest extends WorkRequest {
     public String toString() {
         return modId;
     }
+    
 }

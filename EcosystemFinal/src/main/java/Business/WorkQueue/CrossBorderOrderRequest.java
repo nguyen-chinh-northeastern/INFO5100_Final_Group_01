@@ -1,21 +1,23 @@
 package Business.WorkQueue;
 
+import java.util.UUID;
+
 /**
  *
  * @author Chinh Nguyen
  */
 public class CrossBorderOrderRequest extends WorkRequest {
 
-    private static int counter = 1000;
-
     private String orderId;
     private String foodItem;
+    private int quantity;
     private String destinationCountry;
 
-    public CrossBorderOrderRequest(String foodItem, String destinationCountry) {
+    public CrossBorderOrderRequest(String foodItem, int quantity, String destinationCountry) {
         super();
-        this.orderId = "ORD-" + (++counter);
+        this.orderId = "ORD-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
         this.foodItem = foodItem;
+        this.quantity = quantity;
         this.destinationCountry = destinationCountry;
         this.setStatus("Submitted");
         this.setMessage(foodItem + " -> " + destinationCountry);
@@ -36,6 +38,14 @@ public class CrossBorderOrderRequest extends WorkRequest {
     public void setFoodItem(String foodItem) {
         this.foodItem = foodItem;
     }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
     
     public String getDestinationCountry() {
         return destinationCountry;
@@ -49,4 +59,5 @@ public class CrossBorderOrderRequest extends WorkRequest {
     public String toString() {
         return orderId;
     }
+    
 }

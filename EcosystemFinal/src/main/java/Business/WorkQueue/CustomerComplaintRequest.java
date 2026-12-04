@@ -1,12 +1,12 @@
 package Business.WorkQueue;
 
+import java.util.UUID;
+
 /**
  *
  * @author Chinh Nguyen
  */
 public class CustomerComplaintRequest extends WorkRequest {
-
-    private static int counter = 1000;
 
     private String complaintId;
     private String orderId;
@@ -14,7 +14,7 @@ public class CustomerComplaintRequest extends WorkRequest {
 
     public CustomerComplaintRequest(String orderId, double refundAmount, String reason) {
         super();
-        this.complaintId = "CMP-" + (++counter);
+        this.complaintId = "CMP-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
         this.orderId = orderId;
         this.refundAmount = refundAmount;
         this.setStatus("Logged");
@@ -49,4 +49,5 @@ public class CustomerComplaintRequest extends WorkRequest {
     public String toString() {
         return complaintId;
     }
+    
 }

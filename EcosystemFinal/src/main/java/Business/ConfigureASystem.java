@@ -13,6 +13,7 @@ import Business.Role.RefundAuditorRole;
 import Business.Role.Role;
 import Business.Role.SystemAdminRole;
 import Business.UserAccount.UserAccount;
+import Business.WorkQueue.CrossBorderOrderRequest;
 import com.github.javafaker.Faker;
 
 /**
@@ -70,6 +71,9 @@ public class ConfigureASystem {
         UserAccount auditorAcc = createStaffAccount(supportRefundOrg, "auditor", "pass123",
                 faker.name().fullName(), new RefundAuditorRole());
         
+        // Seed sample platform work requests
+        seedPlatformRequests(coordinatorAcc, supportAcc, auditorAcc, platformOpsOrg, supportRefundOrg, packingOrg);
+        
         return system;
     }
     
@@ -81,6 +85,22 @@ public class ConfigureASystem {
     private static UserAccount createStaffAccount(Organization org, String username, String password, String fullName, Role role) {
         Employee emp = org.getEmployeeDirectory().createEmployee(fullName);
         return org.getUserAccountDirectory().createUserAccount(username, password, emp, role);
+    }
+
+    private static void seedPlatformRequests(UserAccount coordinatorAcc, UserAccount supportAcc, UserAccount auditorAcc, Organization platformOpsOrg, Organization supportRefundOrg, Organization packingOrg) {
+        
+        // Workflow 1: Cross-Enterprise Order Dispatch (Coordinator -> Supplier Packing Org)
+        CrossBorderOrderRequest order1 = new CrossBorderOrderRequest("Tokyo Matcha Snack Box", 2, "United States");
+        order1.setSender(coordinatorAcc);
+        coordinatorAcc.getWorkQueue().getWorkRequestList().add(order1);
+        packingOrg.getWorkQueue().getWorkRequestList().add(order1);
+
+        CrossBorderOrderRequest order2 = new CrossBorderOrderRequest("Belgian Truffle Assortment", 1, "Canada");
+        order2.setSender(coordinatorAcc);
+        order2.setStatus("Packed & Sealed");
+        coordinatorAcc.getWorkQueue().getWorkRequestList().add(order2);
+        packingOrg.getWorkQueue().getWorkRequestList().add(order2);
+        
     }
     
 }
