@@ -6,8 +6,14 @@ import Business.Enterprise.EnterpriseDirectory;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
+import Business.Role.AdminRole;
+import Business.Role.CustomerSupportRole;
+import Business.Role.OrderCoordinatorRole;
+import Business.Role.RefundAuditorRole;
+import Business.Role.Role;
 import Business.Role.SystemAdminRole;
 import Business.UserAccount.UserAccount;
+import com.github.javafaker.Faker;
 
 /**
  *
@@ -20,6 +26,7 @@ public class ConfigureASystem {
         
         // Note: delete Databank.db4o each time we add more data
         EcoSystem system = EcoSystem.getInstance();
+        Faker faker = new Faker();
         
         // Create a network
         Network network = system.createAndAddNetwork();
@@ -50,7 +57,30 @@ public class ConfigureASystem {
         // Create user account
         UserAccount ua = system.getUserAccountDirectory().createUserAccount("sysadmin", "sysadmin", employee, new SystemAdminRole());
         
+        // Enterprise 1 admin
+        createEnterpriseAdmin(platformEnt, "platformadmin", "pass123", faker.name().fullName());
+        
+        // Organization 1 account
+        UserAccount coordinatorAcc = createStaffAccount(platformOpsOrg, "coordinator", "pass123",
+                faker.name().fullName(), new OrderCoordinatorRole());
+        
+        // Organization 2 accounts
+        UserAccount supportAcc = createStaffAccount(supportRefundOrg, "support", "pass123",
+                faker.name().fullName(), new CustomerSupportRole());
+        UserAccount auditorAcc = createStaffAccount(supportRefundOrg, "auditor", "pass123",
+                faker.name().fullName(), new RefundAuditorRole());
+        
         return system;
+    }
+    
+    private static UserAccount createEnterpriseAdmin(Enterprise enterprise, String username, String password, String fullName) {
+        Employee emp = enterprise.getEmployeeDirectory().createEmployee(fullName);
+        return enterprise.getUserAccountDirectory().createUserAccount(username, password, emp, new AdminRole());
+    }
+
+    private static UserAccount createStaffAccount(Organization org, String username, String password, String fullName, Role role) {
+        Employee emp = org.getEmployeeDirectory().createEmployee(fullName);
+        return org.getUserAccountDirectory().createUserAccount(username, password, emp, role);
     }
     
 }
