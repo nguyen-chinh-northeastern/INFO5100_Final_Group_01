@@ -8,7 +8,9 @@ import Business.Organization.PackingFulfillmentOrganization;
 import Business.Organization.PlatformOperationsOrganization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
+import Business.WorkQueue.OrderModificationRequest;
 import Business.WorkQueue.WorkRequest;
+import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
@@ -31,6 +33,12 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     public OrderCoordinatorWorkAreaJPanel(JPanel userProcessContainer, UserAccount account,
             PlatformOperationsOrganization organization, Enterprise enterprise, EcoSystem business) {
         initComponents();
+        tblEscalations.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                displaySelectedEscalationDetails();
+            }
+        });
+        
         this.userProcessContainer = userProcessContainer;
         this.userAccount = account;
         this.organization = organization;
@@ -57,12 +65,34 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         crossBorderPanel = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblOrders = new javax.swing.JTable();
+        dispatchPanel = new javax.swing.JPanel();
+        cmbFoodItem = new javax.swing.JComboBox<>();
+        spnQuantity = new javax.swing.JSpinner();
+        cmbCountry = new javax.swing.JComboBox<>();
         chkCompliance = new javax.swing.JCheckBox();
         btnDispatch = new javax.swing.JButton();
-        cmbFoodItem = new javax.swing.JComboBox<>();
-        cmbCountry = new javax.swing.JComboBox<>();
-        spnQuantity = new javax.swing.JSpinner();
         supportPanel = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblEscalations = new javax.swing.JTable();
+        detailPanel = new javax.swing.JPanel();
+        lblEscReqId = new javax.swing.JLabel();
+        txtEscReqId = new javax.swing.JTextField();
+        lblEscOrderId = new javax.swing.JLabel();
+        txtEscOrderId = new javax.swing.JTextField();
+        lblEscAction = new javax.swing.JLabel();
+        txtEscAction = new javax.swing.JTextField();
+        lblEscSupportAgent = new javax.swing.JLabel();
+        txtEscSupportAgent = new javax.swing.JTextField();
+        lblEscCoordinator = new javax.swing.JLabel();
+        txtEscCoordinator = new javax.swing.JTextField();
+        lblEscDetails = new javax.swing.JLabel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        txtEscDetails = new javax.swing.JTextArea();
+        lblOpsNote = new javax.swing.JLabel();
+        txtOpsNote = new javax.swing.JTextField();
+        btnAssign = new javax.swing.JButton();
+        btnConfirm = new javax.swing.JButton();
+        btnDeny = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -76,7 +106,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                 refreshJButtonActionPerformed(evt);
             }
         });
-        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 80, -1, -1));
+        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 30, -1, -1));
 
         tblOrders.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -99,9 +129,14 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         });
         jScrollPane1.setViewportView(tblOrders);
         if (tblOrders.getColumnModel().getColumnCount() > 0) {
-            tblOrders.getColumnModel().getColumn(1).setPreferredWidth(120);
-            tblOrders.getColumnModel().getColumn(2).setPreferredWidth(20);
+            tblOrders.getColumnModel().getColumn(5).setHeaderValue("Details / Reply");
         }
+
+        dispatchPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Dispatch New Cross-Border Order"));
+
+        cmbFoodItem.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        cmbCountry.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         chkCompliance.setText("Import Rules Verified");
 
@@ -112,9 +147,39 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
 
-        cmbFoodItem.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        cmbCountry.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        javax.swing.GroupLayout dispatchPanelLayout = new javax.swing.GroupLayout(dispatchPanel);
+        dispatchPanel.setLayout(dispatchPanelLayout);
+        dispatchPanelLayout.setHorizontalGroup(
+            dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(dispatchPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(chkCompliance)
+                    .addGroup(dispatchPanelLayout.createSequentialGroup()
+                        .addComponent(cmbFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnDispatch)
+                            .addGroup(dispatchPanelLayout.createSequentialGroup()
+                                .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(32, 32, 32)
+                                .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                .addContainerGap(278, Short.MAX_VALUE))
+        );
+        dispatchPanelLayout.setVerticalGroup(
+            dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(dispatchPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(cmbFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(chkCompliance)
+                .addGap(18, 18, 18)
+                .addComponent(btnDispatch)
+                .addContainerGap(79, Short.MAX_VALUE))
+        );
 
         javax.swing.GroupLayout crossBorderPanelLayout = new javax.swing.GroupLayout(crossBorderPanel);
         crossBorderPanel.setLayout(crossBorderPanelLayout);
@@ -124,19 +189,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                 .addContainerGap()
                 .addGroup(crossBorderPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1)
-                    .addGroup(crossBorderPanelLayout.createSequentialGroup()
-                        .addGroup(crossBorderPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(chkCompliance)
-                            .addGroup(crossBorderPanelLayout.createSequentialGroup()
-                                .addComponent(cmbFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addGroup(crossBorderPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(btnDispatch)
-                                    .addGroup(crossBorderPanelLayout.createSequentialGroup()
-                                        .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(32, 32, 32)
-                                        .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                        .addGap(0, 44, Short.MAX_VALUE)))
+                    .addComponent(dispatchPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         crossBorderPanelLayout.setVerticalGroup(
@@ -145,33 +198,199 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                 .addContainerGap()
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(crossBorderPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(cmbFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(chkCompliance)
-                .addGap(18, 18, 18)
-                .addComponent(btnDispatch)
-                .addContainerGap(19, Short.MAX_VALUE))
+                .addComponent(dispatchPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(151, Short.MAX_VALUE))
         );
 
         tabbedPane.addTab("Cross-Border Dispatch", crossBorderPanel);
+
+        tblEscalations.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Request ID", "Order ID", "Action", "Support Agent", "Coordinator", "Status"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblEscalations.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane2.setViewportView(tblEscalations);
+
+        detailPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Selected Escalation Details"));
+
+        lblEscReqId.setText("Request ID:");
+
+        txtEscReqId.setEditable(false);
+
+        lblEscOrderId.setText("Order ID:");
+
+        txtEscOrderId.setEditable(false);
+
+        lblEscAction.setText("Action:");
+
+        txtEscAction.setEditable(false);
+
+        lblEscSupportAgent.setText("Support Agent:");
+
+        txtEscSupportAgent.setEditable(false);
+
+        lblEscCoordinator.setText("Coordinator:");
+
+        txtEscCoordinator.setEditable(false);
+
+        lblEscDetails.setText("Details:");
+
+        txtEscDetails.setEditable(false);
+        txtEscDetails.setColumns(20);
+        txtEscDetails.setLineWrap(true);
+        txtEscDetails.setRows(4);
+        txtEscDetails.setWrapStyleWord(true);
+        jScrollPane3.setViewportView(txtEscDetails);
+
+        javax.swing.GroupLayout detailPanelLayout = new javax.swing.GroupLayout(detailPanel);
+        detailPanel.setLayout(detailPanelLayout);
+        detailPanelLayout.setHorizontalGroup(
+            detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(detailPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(detailPanelLayout.createSequentialGroup()
+                        .addGroup(detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblEscReqId)
+                            .addComponent(lblEscAction))
+                        .addGap(18, 18, 18)
+                        .addGroup(detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(detailPanelLayout.createSequentialGroup()
+                                .addComponent(txtEscReqId, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(lblEscOrderId)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtEscOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(txtEscAction)))
+                    .addGroup(detailPanelLayout.createSequentialGroup()
+                        .addComponent(lblEscSupportAgent)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtEscSupportAgent, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblEscCoordinator)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtEscCoordinator, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(detailPanelLayout.createSequentialGroup()
+                        .addComponent(lblEscDetails)
+                        .addGap(18, 18, 18)
+                        .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 630, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(63, 63, Short.MAX_VALUE))
+        );
+
+        detailPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblEscAction, lblEscDetails, lblEscReqId, lblEscSupportAgent});
+
+        detailPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblEscCoordinator, lblEscOrderId});
+
+        detailPanelLayout.setVerticalGroup(
+            detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(detailPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblEscReqId)
+                    .addComponent(txtEscReqId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblEscOrderId)
+                    .addComponent(txtEscOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblEscAction)
+                    .addComponent(txtEscAction, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblEscSupportAgent)
+                    .addComponent(txtEscSupportAgent, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblEscCoordinator)
+                    .addComponent(txtEscCoordinator, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(detailPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblEscDetails)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        lblOpsNote.setText("Ops Note:");
+
+        btnAssign.setText("Assign to Me");
+        btnAssign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAssignActionPerformed(evt);
+            }
+        });
+
+        btnConfirm.setText("Apply Change");
+        btnConfirm.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnConfirmActionPerformed(evt);
+            }
+        });
+
+        btnDeny.setText("Deny Request");
+        btnDeny.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDenyActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout supportPanelLayout = new javax.swing.GroupLayout(supportPanel);
         supportPanel.setLayout(supportPanelLayout);
         supportPanelLayout.setHorizontalGroup(
             supportPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 570, Short.MAX_VALUE)
+            .addGroup(supportPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(supportPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane2)
+                    .addComponent(detailPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(supportPanelLayout.createSequentialGroup()
+                        .addGap(15, 15, 15)
+                        .addComponent(lblOpsNote)
+                        .addGap(41, 41, 41)
+                        .addGroup(supportPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(supportPanelLayout.createSequentialGroup()
+                                .addComponent(btnAssign, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(70, 70, 70)
+                                .addComponent(btnConfirm, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(70, 70, 70)
+                                .addComponent(btnDeny, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(txtOpsNote, javax.swing.GroupLayout.PREFERRED_SIZE, 630, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
         );
         supportPanelLayout.setVerticalGroup(
             supportPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 369, Short.MAX_VALUE)
+            .addGroup(supportPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(detailPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(supportPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblOpsNote)
+                    .addComponent(txtOpsNote, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(supportPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnDeny)
+                    .addComponent(btnConfirm)
+                    .addComponent(btnAssign))
+                .addContainerGap(60, Short.MAX_VALUE))
         );
 
         tabbedPane.addTab("Support Escalations", supportPanel);
 
-        add(tabbedPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 120, 570, 400));
+        add(tabbedPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 70, 820, 640));
     }// </editor-fold>//GEN-END:initComponents
 
     private void refreshJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshJButtonActionPerformed
@@ -221,26 +440,78 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         
     }//GEN-LAST:event_btnDispatchActionPerformed
 
+    private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
+        
+        OrderModificationRequest req = getSelectedEscalation();
+        if (req == null) {
+            JOptionPane.showMessageDialog(this, "Please select an escalation row first.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (req.getStatus().startsWith("Change ")) {
+            JOptionPane.showMessageDialog(this, "This escalation has already been finalized.", "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        req.setReceiver(userAccount);
+        req.setStatus("In Progress");
+        populateAllTables();
+        
+    }//GEN-LAST:event_btnAssignActionPerformed
+
+    private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
+        
+        resolveEscalation("Change Applied");
+        
+    }//GEN-LAST:event_btnConfirmActionPerformed
+
+    private void btnDenyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDenyActionPerformed
+        
+        resolveEscalation("Change Denied");
+        
+    }//GEN-LAST:event_btnDenyActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAssign;
+    private javax.swing.JButton btnConfirm;
+    private javax.swing.JButton btnDeny;
     private javax.swing.JButton btnDispatch;
     private javax.swing.JCheckBox chkCompliance;
     private javax.swing.JComboBox<String> cmbCountry;
     private javax.swing.JComboBox<String> cmbFoodItem;
     private javax.swing.JPanel crossBorderPanel;
+    private javax.swing.JPanel detailPanel;
+    private javax.swing.JPanel dispatchPanel;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel lblEscAction;
+    private javax.swing.JLabel lblEscCoordinator;
+    private javax.swing.JLabel lblEscDetails;
+    private javax.swing.JLabel lblEscOrderId;
+    private javax.swing.JLabel lblEscReqId;
+    private javax.swing.JLabel lblEscSupportAgent;
+    private javax.swing.JLabel lblOpsNote;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JButton refreshJButton;
     private javax.swing.JSpinner spnQuantity;
     private javax.swing.JPanel supportPanel;
     private javax.swing.JTabbedPane tabbedPane;
+    private javax.swing.JTable tblEscalations;
     private javax.swing.JTable tblOrders;
+    private javax.swing.JTextField txtEscAction;
+    private javax.swing.JTextField txtEscCoordinator;
+    private javax.swing.JTextArea txtEscDetails;
+    private javax.swing.JTextField txtEscOrderId;
+    private javax.swing.JTextField txtEscReqId;
+    private javax.swing.JTextField txtEscSupportAgent;
+    private javax.swing.JTextField txtOpsNote;
     // End of variables declaration//GEN-END:variables
 
     /**
      * Populates the outbound cross-border order table from the coordinator's personal WorkQueue.
      */
-    public void populateAllTables() {
+    public final void populateAllTables() {
         
         // Outbound Cross-Border Orders (stored on coordinator's WorkQueue)
         DefaultTableModel orderModel = (DefaultTableModel) tblOrders.getModel();
@@ -260,6 +531,25 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             }
         }
         
+        // Inbound Support Escalations (stored on organization's shared WorkQueue)
+        DefaultTableModel escModel = (DefaultTableModel) tblEscalations.getModel();
+        escModel.setRowCount(0);
+
+        for (WorkRequest wr : organization.getWorkQueue().getWorkRequestList()) {
+            if (wr instanceof OrderModificationRequest) {
+                OrderModificationRequest req = (OrderModificationRequest) wr;
+                escModel.addRow(new Object[]{
+                    req,
+                    req.getOrderId(),
+                    req.getActionType(),
+                    req.getSender() != null ? req.getSender().getUsername() : "N/A",
+                    req.getReceiver() != null ? req.getReceiver().getUsername() : "Unassigned",
+                    req.getStatus()
+                });
+            }
+        }
+        
+        clearEscalationDetails();
     }
 
     /**
@@ -315,5 +605,86 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         for (String country : DESTINATION_COUNTRIES) {
             cmbCountry.addItem(country);
         }
+    }
+
+    /**
+     * Retrieves the currently selected OrderModificationRequest from tblEscalations
+     */
+    private OrderModificationRequest getSelectedEscalation() {
+        
+        int row = tblEscalations.getSelectedRow();
+        if (row < 0) return null;
+        return (OrderModificationRequest) tblEscalations.getValueAt(row, 0);
+        
+    }
+
+    /**
+     * Resolves an assigned order modification escalation with the specified status.
+     */
+    private void resolveEscalation(String decisionStatus) {
+        
+        OrderModificationRequest req = getSelectedEscalation();
+        if (req == null) {
+            return;
+        }
+        
+        if (req.getReceiver() == null) {
+            JOptionPane.showMessageDialog(this, "Click 'Assign to Me' before resolving this request.", "Unassigned Request", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        if (req.getStatus().startsWith("Change ")) {
+            JOptionPane.showMessageDialog(this, "This escalation has already been finalized.", "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        String note = txtOpsNote.getText();
+        if (!note.isEmpty()) {
+            req.setMessage(req.getMessage() + " | Ops: " + note);
+        }
+        req.setStatus(decisionStatus);
+        req.setResolveDate(new Date());
+
+        txtOpsNote.setText("");
+        populateAllTables();
+        JOptionPane.showMessageDialog(this, req.getModId() + " marked as '" + decisionStatus + "'.");
+        
+    }
+
+    /**
+     * Clears all read-only fields in the escalation detail group box
+     * when no row is selected or after the table refreshes.
+     */
+    private void clearEscalationDetails() {
+        
+        txtEscReqId.setText("");
+        txtEscOrderId.setText("");
+        txtEscAction.setText("");
+        txtEscSupportAgent.setText("");
+        txtEscCoordinator.setText("");
+        txtEscDetails.setText("");
+        
+    }
+
+    /**
+     * Populates the read-only detail group box with all attributes of the
+     * currently selected OrderModificationRequest.
+     */
+    private void displaySelectedEscalationDetails() {
+        
+        int row = tblEscalations.getSelectedRow();
+        if (row < 0) {
+            clearEscalationDetails();
+            return;
+        }
+
+        OrderModificationRequest req = (OrderModificationRequest) tblEscalations.getValueAt(row, 0);
+        txtEscReqId.setText(req.getModId());
+        txtEscOrderId.setText(req.getOrderId());
+        txtEscAction.setText(req.getActionType());
+        txtEscSupportAgent.setText(req.getSender() != null ? req.getSender().getUsername() : "N/A");
+        txtEscCoordinator.setText(req.getReceiver() != null ? req.getReceiver().getUsername() : "Unassigned");
+        txtEscDetails.setText(req.getMessage() != null ? req.getMessage() : "");
+        
     }
 }

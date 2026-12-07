@@ -14,6 +14,7 @@ import Business.Role.Role;
 import Business.Role.SystemAdminRole;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
+import Business.WorkQueue.OrderModificationRequest;
 import com.github.javafaker.Faker;
 
 /**
@@ -100,6 +101,12 @@ public class ConfigureASystem {
         order2.setStatus("Packed & Sealed");
         coordinatorAcc.getWorkQueue().getWorkRequestList().add(order2);
         packingOrg.getWorkQueue().getWorkRequestList().add(order2);
+        
+        // Workflow 2: Cross-Org Order Modification (Support -> Platform Operations Coordinator)
+        OrderModificationRequest mod1 = new OrderModificationRequest(order1.getOrderId(), "Update Delivery Address", "Change street to 360 Huntington Ave, Boston");
+        mod1.setSender(supportAcc);
+        supportAcc.getWorkQueue().getWorkRequestList().add(mod1);
+        platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod1);
         
     }
     
