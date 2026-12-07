@@ -66,8 +66,10 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblOrders = new javax.swing.JTable();
         dispatchPanel = new javax.swing.JPanel();
+        lblFoodItem = new javax.swing.JLabel();
         cmbFoodItem = new javax.swing.JComboBox<>();
         spnQuantity = new javax.swing.JSpinner();
+        lblDestination = new javax.swing.JLabel();
         cmbCountry = new javax.swing.JComboBox<>();
         chkCompliance = new javax.swing.JCheckBox();
         btnDispatch = new javax.swing.JButton();
@@ -134,7 +136,11 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         dispatchPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Dispatch New Cross-Border Order"));
 
+        lblFoodItem.setText("Food Item:");
+
         cmbFoodItem.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        lblDestination.setText("Destination:");
 
         cmbCountry.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
@@ -153,6 +159,8 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(dispatchPanelLayout.createSequentialGroup()
                 .addContainerGap()
+                .addComponent(lblFoodItem)
+                .addGap(18, 18, 18)
                 .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(chkCompliance)
                     .addGroup(dispatchPanelLayout.createSequentialGroup()
@@ -162,9 +170,11 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                             .addComponent(btnDispatch)
                             .addGroup(dispatchPanelLayout.createSequentialGroup()
                                 .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(32, 32, 32)
+                                .addGap(18, 18, 18)
+                                .addComponent(lblDestination)
+                                .addGap(18, 18, 18)
                                 .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(278, Short.MAX_VALUE))
+                .addContainerGap(135, Short.MAX_VALUE))
         );
         dispatchPanelLayout.setVerticalGroup(
             dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -173,7 +183,9 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                 .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblFoodItem)
+                    .addComponent(lblDestination))
                 .addGap(18, 18, 18)
                 .addComponent(chkCompliance)
                 .addGap(18, 18, 18)
@@ -485,12 +497,14 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel lblDestination;
     private javax.swing.JLabel lblEscAction;
     private javax.swing.JLabel lblEscCoordinator;
     private javax.swing.JLabel lblEscDetails;
     private javax.swing.JLabel lblEscOrderId;
     private javax.swing.JLabel lblEscReqId;
     private javax.swing.JLabel lblEscSupportAgent;
+    private javax.swing.JLabel lblFoodItem;
     private javax.swing.JLabel lblOpsNote;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JButton refreshJButton;
@@ -509,7 +523,8 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Populates the outbound cross-border order table from the coordinator's personal WorkQueue.
+     * Populates the outbound cross-border order table from the coordinator's personal WorkQueue
+     * and inbound support escalation table from the organization's shared WorkQueue.
      */
     public final void populateAllTables() {
         

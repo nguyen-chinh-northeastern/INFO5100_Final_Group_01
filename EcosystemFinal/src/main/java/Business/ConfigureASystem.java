@@ -14,6 +14,7 @@ import Business.Role.Role;
 import Business.Role.SystemAdminRole;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
+import Business.WorkQueue.CustomerComplaintRequest;
 import Business.WorkQueue.OrderModificationRequest;
 import com.github.javafaker.Faker;
 
@@ -107,6 +108,13 @@ public class ConfigureASystem {
         mod1.setSender(supportAcc);
         supportAcc.getWorkQueue().getWorkRequestList().add(mod1);
         platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod1);
+        
+        // Workflow 3: Intra-Org Customer Complaints (Support -> Refund Auditor)
+        CustomerComplaintRequest comp1 = new CustomerComplaintRequest(order2.getOrderId(), 34.50, "Truffles damaged during delivery.");
+        comp1.setSender(supportAcc);
+        comp1.setStatus("Logged");
+        supportAcc.getWorkQueue().getWorkRequestList().add(comp1);
+        supportRefundOrg.getWorkQueue().getWorkRequestList().add(comp1);
         
     }
     
