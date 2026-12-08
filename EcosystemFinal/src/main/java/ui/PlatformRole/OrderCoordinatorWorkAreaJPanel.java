@@ -9,6 +9,7 @@ import Business.Organization.PlatformOperationsOrganization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.OrderModificationRequest;
+import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
 import java.util.Date;
 import javax.swing.JOptionPane;
@@ -532,7 +533,8 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         DefaultTableModel orderModel = (DefaultTableModel) tblOrders.getModel();
         orderModel.setRowCount(0);
 
-        for (WorkRequest wr : userAccount.getWorkQueue().getWorkRequestList()) {
+        WorkQueue wq = userAccount.getWorkQueue();
+        for (WorkRequest wr : wq.getWorkRequestList()) {
             if (wr instanceof CrossBorderOrderRequest) {
                 CrossBorderOrderRequest req = (CrossBorderOrderRequest) wr;
                 orderModel.addRow(new Object[]{
@@ -550,7 +552,8 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         DefaultTableModel escModel = (DefaultTableModel) tblEscalations.getModel();
         escModel.setRowCount(0);
 
-        for (WorkRequest wr : organization.getWorkQueue().getWorkRequestList()) {
+        wq = organization.getWorkQueue();
+        for (WorkRequest wr : wq.getWorkRequestList()) {
             if (wr instanceof OrderModificationRequest) {
                 OrderModificationRequest req = (OrderModificationRequest) wr;
                 escModel.addRow(new Object[]{

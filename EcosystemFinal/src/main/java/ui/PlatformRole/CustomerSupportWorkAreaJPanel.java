@@ -6,10 +6,12 @@ import Business.Enterprise.EnterpriseDirectory;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
+import Business.Organization.PlatformOperationsOrganization;
 import Business.Organization.SupportRefundOrganization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.CustomerComplaintRequest;
+import Business.WorkQueue.OrderModificationRequest;
 import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
 import java.util.LinkedHashSet;
@@ -43,7 +45,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         this.business = business;
 
         lblTitle.setText("Customer Support - " + enterprise.getName());
-        populateDropdown();
+        populateDropdowns();
         populateAllTables();
     }
 
@@ -71,6 +73,16 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         lblComplaintReason = new javax.swing.JLabel();
         txtComplaintReason = new javax.swing.JTextField();
         escalationPanel = new javax.swing.JPanel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        tblEscalations = new javax.swing.JTable();
+        newEscalationPanel = new javax.swing.JPanel();
+        cmbEscOrderId = new javax.swing.JComboBox<>();
+        btnSubmitEscalation = new javax.swing.JButton();
+        lblEscOrderId = new javax.swing.JLabel();
+        lblActionType = new javax.swing.JLabel();
+        lblEscInstructions = new javax.swing.JLabel();
+        txtEscInstructions = new javax.swing.JTextField();
+        cmbActionType = new javax.swing.JComboBox<>();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -194,15 +206,113 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
         tabbedPane.addTab("Customer Complaints & Refunds", complaintPanel);
 
+        tblEscalations.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Request ID", "Order ID", "Action", "Coordinator", "Status", "Instructions / Ops Reply"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblEscalations.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jScrollPane2.setViewportView(tblEscalations);
+
+        newEscalationPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Escalate Order Hold / Modification to Operations"));
+
+        cmbEscOrderId.setEditable(true);
+        cmbEscOrderId.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        btnSubmitEscalation.setText("Escalate to Coordinator");
+        btnSubmitEscalation.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSubmitEscalationActionPerformed(evt);
+            }
+        });
+
+        lblEscOrderId.setText("Order ID:");
+
+        lblActionType.setText("Action Type:");
+
+        lblEscInstructions.setText("Instructions:");
+
+        cmbActionType.setEditable(true);
+        cmbActionType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+
+        javax.swing.GroupLayout newEscalationPanelLayout = new javax.swing.GroupLayout(newEscalationPanel);
+        newEscalationPanel.setLayout(newEscalationPanelLayout);
+        newEscalationPanelLayout.setHorizontalGroup(
+            newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(newEscalationPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(newEscalationPanelLayout.createSequentialGroup()
+                        .addGap(268, 268, 268)
+                        .addComponent(btnSubmitEscalation))
+                    .addGroup(newEscalationPanelLayout.createSequentialGroup()
+                        .addComponent(lblEscOrderId)
+                        .addGap(18, 18, 18)
+                        .addComponent(cmbEscOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(45, 45, 45)
+                        .addComponent(lblActionType)
+                        .addGap(18, 18, 18)
+                        .addComponent(cmbActionType, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(newEscalationPanelLayout.createSequentialGroup()
+                        .addComponent(lblEscInstructions)
+                        .addGap(18, 18, 18)
+                        .addComponent(txtEscInstructions, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(170, Short.MAX_VALUE))
+        );
+
+        newEscalationPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblEscInstructions, lblEscOrderId});
+
+        newEscalationPanelLayout.setVerticalGroup(
+            newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(newEscalationPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(cmbEscOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblEscOrderId)
+                    .addComponent(lblActionType)
+                    .addComponent(cmbActionType, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblEscInstructions)
+                    .addComponent(txtEscInstructions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(19, 19, 19)
+                .addComponent(btnSubmitEscalation)
+                .addContainerGap(79, Short.MAX_VALUE))
+        );
+
         javax.swing.GroupLayout escalationPanelLayout = new javax.swing.GroupLayout(escalationPanel);
         escalationPanel.setLayout(escalationPanelLayout);
         escalationPanelLayout.setHorizontalGroup(
             escalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 800, Short.MAX_VALUE)
+            .addGroup(escalationPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(escalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 788, Short.MAX_VALUE)
+                    .addComponent(newEscalationPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
         escalationPanelLayout.setVerticalGroup(
             escalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 569, Short.MAX_VALUE)
+            .addGroup(escalationPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(newEscalationPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(108, Short.MAX_VALUE))
         );
 
         tabbedPane.addTab("Order Hold / Modifications", escalationPanel);
@@ -212,7 +322,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
     private void refreshJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshJButtonActionPerformed
         
-        populateDropdown();
+        populateDropdowns();
         populateAllTables();
         
     }//GEN-LAST:event_refreshJButtonActionPerformed
@@ -261,29 +371,77 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         
     }//GEN-LAST:event_btnSubmitComplaintActionPerformed
 
+    private void btnSubmitEscalationActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitEscalationActionPerformed
+        
+        Object selectedOrder = cmbEscOrderId.getEditor().getItem();
+        String orderId = selectedOrder != null ? selectedOrder.toString() : "";
+        String actionType = (String) cmbActionType.getSelectedItem();
+        String instructions = txtEscInstructions.getText();
+
+        if (orderId.isEmpty() || actionType == null || instructions.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter an Order ID, Action Type, and Instructions.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Organization opsOrg = findPlatformOperationsOrganization();
+        if (opsOrg == null) {
+            JOptionPane.showMessageDialog(this, "Platform Operations organization not found.", "Routing Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        OrderModificationRequest openEsc = findOpenEscalation(opsOrg, orderId);
+        if (openEsc != null) {
+            JOptionPane.showMessageDialog( this, "Order " + orderId + " already has an open escalation.", "Duplicate Escalation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        OrderModificationRequest request = new OrderModificationRequest(orderId, actionType, instructions);
+        request.setSender(userAccount);
+
+        userAccount.getWorkQueue().getWorkRequestList().add(request);
+        opsOrg.getWorkQueue().getWorkRequestList().add(request);
+
+        txtEscInstructions.setText("");
+        populateAllTables();
+
+        JOptionPane.showMessageDialog(this, "Escalation " + request.getModId() + " sent to Platform Operations.");
+        
+    }//GEN-LAST:event_btnSubmitEscalationActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnSubmitComplaint;
+    private javax.swing.JButton btnSubmitEscalation;
+    private javax.swing.JComboBox<String> cmbActionType;
     private javax.swing.JComboBox<String> cmbComplaintOrderId;
+    private javax.swing.JComboBox<String> cmbEscOrderId;
     private javax.swing.JPanel complaintPanel;
     private javax.swing.JPanel escalationPanel;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblActionType;
     private javax.swing.JLabel lblComplaintOrderId;
     private javax.swing.JLabel lblComplaintReason;
+    private javax.swing.JLabel lblEscInstructions;
+    private javax.swing.JLabel lblEscOrderId;
     private javax.swing.JLabel lblRefundAmount;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JPanel newComplaintPanel;
+    private javax.swing.JPanel newEscalationPanel;
     private javax.swing.JButton refreshJButton;
     private javax.swing.JTabbedPane tabbedPane;
     private javax.swing.JTable tblComplaints;
+    private javax.swing.JTable tblEscalations;
     private javax.swing.JTextField txtComplaintReason;
+    private javax.swing.JTextField txtEscInstructions;
     private javax.swing.JTextField txtRefundAmount;
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Populates the Order ID dropdown with existing cross-border orders.
+     * Populates the complaint/escalation Order ID dropdowns with existing cross-border order Ids
+     * and modification action dropdown from pre-defined list.
      */
-    private void populateDropdown() {
+    private void populateDropdowns() {
         
         Set<String> knownOrderIds = new LinkedHashSet<>();
         for (Network network : business.getNetworkList()) {
@@ -305,15 +463,26 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
             knownOrderIds.add("ORD-1001");
         }
 
+        // Order Ids for complaint and escalation dropdowns
         cmbComplaintOrderId.removeAllItems();
         for (String id : knownOrderIds) {
             cmbComplaintOrderId.addItem(id);
+        }
+        cmbEscOrderId.removeAllItems();
+        for (String id : knownOrderIds) {
+            cmbEscOrderId.addItem(id);
+        }
+        
+        // Action type dropdown
+        cmbActionType.removeAllItems();
+        for (String action : ACTION_TYPES) {
+            cmbActionType.addItem(action);
         }
         
     }
 
     /**
-     * Populates outbound request table from the support agent's personal WorkQueue.
+     * Populates outbound request tables from the support agent's personal WorkQueue.
      */
     private void populateAllTables() {
         
@@ -321,7 +490,8 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         DefaultTableModel complaintModel = (DefaultTableModel) tblComplaints.getModel();
         complaintModel.setRowCount(0);
 
-        for (WorkRequest wr : userAccount.getWorkQueue().getWorkRequestList()) {
+        WorkQueue wq = userAccount.getWorkQueue();
+        for (WorkRequest wr : wq.getWorkRequestList()) {
             if (wr instanceof CustomerComplaintRequest) {
                 CustomerComplaintRequest req = (CustomerComplaintRequest) wr;
                 complaintModel.addRow(new Object[]{
@@ -329,6 +499,24 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                     req.getOrderId(),
                     String.format("$%.2f", req.getRefundAmount()),
                     req.getReceiver() != null ? req.getReceiver().getUsername() : "Pending Audit",
+                    req.getStatus(),
+                    req.getMessage()
+                });
+            }
+        }
+        
+        // Order Modification Escalations (Tab 2)
+        DefaultTableModel escModel = (DefaultTableModel) tblEscalations.getModel();
+        escModel.setRowCount(0);
+
+        for (WorkRequest wr : wq.getWorkRequestList()) {
+            if (wr instanceof OrderModificationRequest) {
+                OrderModificationRequest req = (OrderModificationRequest) wr;
+                escModel.addRow(new Object[]{
+                    req,
+                    req.getOrderId(),
+                    req.getActionType(),
+                    req.getReceiver() != null ? req.getReceiver().getUsername() : "Pending Ops",
                     req.getStatus(),
                     req.getMessage()
                 });
@@ -352,5 +540,61 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
             }
         }
         return null;
+    }
+    
+    // Supported order modification actions for operations escalation.
+    private static final String[] ACTION_TYPES = {
+        "Hold Shipment",
+        "Cancel Order",
+        "Update Delivery Address"
+    };
+
+    /**
+     * Finds PlatformOperationsOrganization within the current enterprise
+     * or across the ecosystem to route order modification escalations.
+     */
+    private Organization findPlatformOperationsOrganization() {
+        
+        // Search within the current enterprise
+        OrganizationDirectory od = enterprise.getOrganizationDirectory();
+        for (Organization org : od.getOrganizationList()) {
+            if (org instanceof PlatformOperationsOrganization) {
+                return org;
+            }
+        }
+        
+        // Search from the ecosystem
+        for (Network network : business.getNetworkList()) {
+            EnterpriseDirectory ed = network.getEnterpriseDirectory();
+            for (Enterprise ent : ed.getEnterpriseList()) {
+                OrganizationDirectory eod = ent.getOrganizationDirectory();
+                for (Organization org : eod.getOrganizationList()) {
+                    if (org instanceof PlatformOperationsOrganization) {
+                        return org;
+                    }
+                }
+            }
+        }
+        return null;
+        
+    }
+
+    /**
+     * Checks whether an open OrderModificationRequest already exists
+     * for the specified order ID in PlatformOperationsOrganization.
+     */
+    private OrderModificationRequest findOpenEscalation(Organization opsOrg, String orderId) {
+        
+        for (WorkRequest wr : opsOrg.getWorkQueue().getWorkRequestList()) {
+            if (wr instanceof OrderModificationRequest) {
+                OrderModificationRequest existing = (OrderModificationRequest) wr;
+                if (existing.getOrderId().equalsIgnoreCase(orderId)
+                        && !existing.getStatus().startsWith("Change ")) {
+                    return existing;
+                }
+            }
+        }
+        return null;
+        
     }
 }
