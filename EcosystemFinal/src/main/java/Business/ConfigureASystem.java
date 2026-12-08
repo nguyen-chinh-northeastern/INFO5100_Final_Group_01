@@ -6,6 +6,10 @@ import Business.Enterprise.EnterpriseDirectory;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
+import Business.Role.AdminRole;
+import Business.Role.CustomsOfficerRole;
+import Business.Role.DeliveryRiderRole;
+import Business.Role.DispatcherRole;
 import Business.Role.SystemAdminRole;
 import Business.UserAccount.UserAccount;
 
@@ -49,6 +53,22 @@ public class ConfigureASystem {
         
         // Create user account
         UserAccount ua = system.getUserAccountDirectory().createUserAccount("sysadmin", "sysadmin", employee, new SystemAdminRole());
+        
+        // Enterprise 3 Accounts
+        Employee customsEmp = customsOrg.getEmployeeDirectory().createEmployee("Ali Customs");
+        customsOrg.getUserAccountDirectory().createUserAccount("customs", "customs", customsEmp, new CustomsOfficerRole());
+
+        Employee dispatcherEmp = lastMileOrg.getEmployeeDirectory().createEmployee("Ben Dispatch");
+        lastMileOrg.getUserAccountDirectory().createUserAccount("dispatcher", "dispatcher", dispatcherEmp, new DispatcherRole());
+
+        Employee riderEmp1 = lastMileOrg.getEmployeeDirectory().createEmployee("Charlie Deliver");
+        lastMileOrg.getUserAccountDirectory().createUserAccount("rider1", "rider1", riderEmp1, new DeliveryRiderRole());
+
+        Employee riderEmp2 = lastMileOrg.getEmployeeDirectory().createEmployee("Danny Rider");
+        lastMileOrg.getUserAccountDirectory().createUserAccount("rider2", "rider2", riderEmp2, new DeliveryRiderRole());
+        // End new Enterprise 3 employees
+        
+        
         
         return system;
     }
