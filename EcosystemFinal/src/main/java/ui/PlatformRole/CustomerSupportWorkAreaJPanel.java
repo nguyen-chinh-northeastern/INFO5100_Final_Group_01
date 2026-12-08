@@ -246,7 +246,6 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
         lblEscInstructions.setText("Instructions:");
 
-        cmbActionType.setEditable(true);
         cmbActionType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         javax.swing.GroupLayout newEscalationPanelLayout = new javax.swing.GroupLayout(newEscalationPanel);
@@ -266,7 +265,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                         .addGap(45, 45, 45)
                         .addComponent(lblActionType)
                         .addGap(18, 18, 18)
-                        .addComponent(cmbActionType, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(cmbActionType, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(newEscalationPanelLayout.createSequentialGroup()
                         .addComponent(lblEscInstructions)
                         .addGap(18, 18, 18)
