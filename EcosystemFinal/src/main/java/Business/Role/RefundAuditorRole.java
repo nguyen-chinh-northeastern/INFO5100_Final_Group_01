@@ -3,8 +3,10 @@ package Business.Role;
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
+import Business.Organization.SupportRefundOrganization;
 import Business.UserAccount.UserAccount;
 import javax.swing.JPanel;
+import ui.PlatformRole.RefundAuditorWorkAreaJPanel;
 
 /**
  *
@@ -14,7 +16,9 @@ public class RefundAuditorRole extends Role {
 
     @Override
     public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
-        // TODO
+        if (organization instanceof SupportRefundOrganization supportRefundOrganization) {
+            return new RefundAuditorWorkAreaJPanel(userProcessContainer, account, supportRefundOrganization, enterprise, business);
+        }
         return null;
     }
     
