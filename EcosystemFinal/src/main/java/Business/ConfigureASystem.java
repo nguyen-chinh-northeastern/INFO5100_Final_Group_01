@@ -121,7 +121,9 @@ public class ConfigureASystem {
         for (int i = 0; i < 20; i++) {
             String item = foodCatalog[faker.random().nextInt(foodCatalog.length)];
             int qty = faker.number().numberBetween(1, 100);
-            String country = faker.country().name();
+            String country = PlatformConstants.DESTINATION_COUNTRIES[
+                    faker.random().nextInt(PlatformConstants.DESTINATION_COUNTRIES.length)
+            ];
             String status = orderStatuses[i % orderStatuses.length];
 
             CrossBorderOrderRequest order = new CrossBorderOrderRequest(item, qty, country);

@@ -7,17 +7,36 @@ import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
 import Business.PlatformConstants;
+import Business.UserAccount.UserAccount;
+import Business.UserAccount.UserAccountDirectory;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.CustomerComplaintRequest;
 import Business.WorkQueue.OrderModificationRequest;
+import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
+import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
 import javax.swing.JPanel;
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.data.category.DefaultCategoryDataset;
+import org.jfree.data.general.DefaultPieDataset;
 
 /**
  *
@@ -61,7 +80,7 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
         lblTitle = new javax.swing.JLabel();
         btnBack = new javax.swing.JButton();
         refreshJButton = new javax.swing.JButton();
-        jPanel1 = new javax.swing.JPanel();
+        kpiPanel = new javax.swing.JPanel();
         lblTotalOrders = new javax.swing.JLabel();
         lblTotalOrdersVal = new javax.swing.JLabel();
         lblTotalUnits = new javax.swing.JLabel();
@@ -74,6 +93,8 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
         lblApprovedPayoutVal = new javax.swing.JLabel();
         lblEscRate = new javax.swing.JLabel();
         lblEscRateVal = new javax.swing.JLabel();
+        countryChartPanel = new javax.swing.JPanel();
+        workflowChartPanel = new javax.swing.JPanel();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -97,7 +118,7 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
         });
         add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(750, 30, -1, -1));
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Enterprise Operational KPIs", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 12))); // NOI18N
+        kpiPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Enterprise Operational KPIs", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
         lblTotalOrders.setText("Total Orders Dispatched:");
 
@@ -129,22 +150,22 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
         lblEscRateVal.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblEscRateVal.setText("000000");
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
+        javax.swing.GroupLayout kpiPanelLayout = new javax.swing.GroupLayout(kpiPanel);
+        kpiPanel.setLayout(kpiPanelLayout);
+        kpiPanelLayout.setHorizontalGroup(
+            kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(kpiPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblTotalOrders)
                     .addComponent(lblTotalClaims))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblTotalClaimsVal)
                     .addComponent(lblTotalOrdersVal, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(kpiPanelLayout.createSequentialGroup()
                         .addComponent(lblTotalUnits)
                         .addGap(18, 18, 18)
                         .addComponent(lblTotalUnitsVal, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -152,7 +173,7 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
                         .addComponent(lblDeliveryRate)
                         .addGap(18, 18, 18)
                         .addComponent(lblDeliveryRateVal, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGroup(kpiPanelLayout.createSequentialGroup()
                         .addComponent(lblApprovedPayout)
                         .addGap(18, 18, 18)
                         .addComponent(lblApprovedPayoutVal)
@@ -163,21 +184,21 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
                 .addContainerGap(76, Short.MAX_VALUE))
         );
 
-        jPanel1Layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblApprovedPayout, lblTotalUnits});
+        kpiPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblApprovedPayout, lblTotalUnits});
 
-        jPanel1Layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblDeliveryRate, lblEscRate});
+        kpiPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblDeliveryRate, lblEscRate});
 
-        jPanel1Layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblTotalClaims, lblTotalOrders});
+        kpiPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblTotalClaims, lblTotalOrders});
 
-        jPanel1Layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblApprovedPayoutVal, lblTotalUnitsVal});
+        kpiPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblApprovedPayoutVal, lblTotalUnitsVal});
 
-        jPanel1Layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblDeliveryRateVal, lblEscRateVal});
+        kpiPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblDeliveryRateVal, lblEscRateVal});
 
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
+        kpiPanelLayout.setVerticalGroup(
+            kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(kpiPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblTotalOrders)
                     .addComponent(lblTotalOrdersVal)
                     .addComponent(lblTotalUnits)
@@ -185,17 +206,23 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
                     .addComponent(lblDeliveryRate)
                     .addComponent(lblDeliveryRateVal))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblTotalClaims)
                     .addComponent(lblTotalClaimsVal)
                     .addComponent(lblApprovedPayout)
                     .addComponent(lblApprovedPayoutVal)
                     .addComponent(lblEscRate)
                     .addComponent(lblEscRateVal))
-                .addContainerGap(21, Short.MAX_VALUE))
+                .addContainerGap(17, Short.MAX_VALUE))
         );
 
-        add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 120, 820, 100));
+        add(kpiPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 120, 820, 100));
+
+        countryChartPanel.setLayout(new java.awt.BorderLayout());
+        add(countryChartPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 240, 400, 450));
+
+        workflowChartPanel.setLayout(new java.awt.BorderLayout());
+        add(workflowChartPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 240, 500, 450));
     }// </editor-fold>//GEN-END:initComponents
 
     private void refreshJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshJButtonActionPerformed
@@ -214,7 +241,8 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBack;
-    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel countryChartPanel;
+    private javax.swing.JPanel kpiPanel;
     private javax.swing.JLabel lblApprovedPayout;
     private javax.swing.JLabel lblApprovedPayoutVal;
     private javax.swing.JLabel lblDeliveryRate;
@@ -229,6 +257,7 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblTotalUnits;
     private javax.swing.JLabel lblTotalUnitsVal;
     private javax.swing.JButton refreshJButton;
+    private javax.swing.JPanel workflowChartPanel;
     // End of variables declaration//GEN-END:variables
 
     /**
@@ -237,7 +266,16 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
     private void populateAnalytics() {
         
         Set<WorkRequest> uniqueRequests = collectUniqueWorkRequests();
-
+        populateKpiSummary(uniqueRequests);
+        populateCharts(uniqueRequests);
+        
+    }
+    
+    /**
+     * Computes enterprise operational KPIs and updates the top summary labels.
+     */
+    private void populateKpiSummary(Set<WorkRequest> uniqueRequests) {
+        
         int totalOrders = 0;
         int totalUnits = 0;
         int deliveredOrders = 0;
@@ -288,6 +326,64 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
         lblEscRateVal.setText(String.format("%.1f%% (%d/%d)", escResolutionRate, resolvedEscalations, totalEscalations));
         
     }
+    
+    /**
+     * Aggregates destination and lifecycle metrics and renders both JFreeChart panels.
+     */
+    private void populateCharts(Set<WorkRequest> uniqueRequests) {
+        
+        // Map country -> [orderCount, deliveredCount]
+        Map<String, int[]> countryMap = new HashMap<>();
+
+        Map<String, Integer> orderStatusCounts = initStatusMap(
+                PlatformConstants.ORDER_SUBMITTED,
+                PlatformConstants.ORDER_PACKED,
+                PlatformConstants.ORDER_IN_TRANSIT,
+                PlatformConstants.ORDER_DELIVERED
+        );
+        Map<String, Integer> claimStatusCounts = initStatusMap(
+                PlatformConstants.CLAIM_LOGGED,
+                PlatformConstants.CLAIM_UNDER_REVIEW,
+                PlatformConstants.CLAIM_APPROVED,
+                PlatformConstants.CLAIM_REJECTED
+        );
+        Map<String, Integer> escStatusCounts = initStatusMap(
+                PlatformConstants.ESC_REQUESTED,
+                PlatformConstants.ESC_IN_PROGRESS,
+                PlatformConstants.ESC_APPLIED,
+                PlatformConstants.ESC_DENIED
+        );
+
+        for (WorkRequest wr : uniqueRequests) {
+            String status = wr.getStatus() != null ? wr.getStatus() : "Unknown";
+
+            if (wr instanceof CrossBorderOrderRequest) {
+                CrossBorderOrderRequest ord = (CrossBorderOrderRequest) wr;
+                int count = orderStatusCounts.getOrDefault(status, 0);
+                orderStatusCounts.put(status, count + 1);
+
+                String country = ord.getDestinationCountry() != null ? ord.getDestinationCountry() : "Unknown";
+                int[] metrics = countryMap.get(country);
+                if (metrics == null) {
+                    metrics = new int[2];
+                    countryMap.put(country, metrics);
+                }
+                metrics[0] += 1;
+                if (PlatformConstants.ORDER_DELIVERED.equalsIgnoreCase(status)) {
+                    metrics[1] += 1;
+                }
+            } else if (wr instanceof CustomerComplaintRequest) {
+                int count = claimStatusCounts.getOrDefault(status, 0);
+                claimStatusCounts.put(status, count + 1);
+            } else if (wr instanceof OrderModificationRequest) {
+                int count = escStatusCounts.getOrDefault(status, 0);
+                escStatusCounts.put(status, count + 1);
+            }
+        }
+
+        renderCountryBarChart(countryMap);
+        renderWorkflowPieChart(orderStatusCounts, claimStatusCounts, escStatusCounts);
+    }
 
     /**
      * Collects all unique WorkRequest objects across the target enterprise.
@@ -325,8 +421,130 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
         if (od == null) return;
         
         for (Organization org : od.getOrganizationList()) {
-            if (org != null && org.getWorkQueue() != null) {
-                unique.addAll(org.getWorkQueue().getWorkRequestList());
+            if (org == null) {
+                continue;
+            }
+            // Collect from the organization's shared queue
+            WorkQueue wq = org.getWorkQueue();
+            if (wq != null) {
+                unique.addAll(wq.getWorkRequestList());
+            }
+            // Collect from individual user out-queues
+            UserAccountDirectory uad = org.getUserAccountDirectory();
+            if (uad != null) {
+                for (UserAccount ua : uad.getUserAccountList()) {
+                    if (ua != null && ua.getWorkQueue() != null) {
+                        unique.addAll(ua.getWorkQueue().getWorkRequestList());
+                    }
+                }
+            }
+        }
+        
+    }
+    
+    /**
+     * Initializes a status map with the given status names.
+     */
+    private Map<String, Integer> initStatusMap(String... statuses) {
+        
+        Map<String, Integer> map = new LinkedHashMap<>();
+        for (String s : statuses) {
+            map.put(s, 0);
+        }
+        return map;
+        
+    }
+    
+    /**
+     * Renders a vertical bar chart comparing dispatched vs delivered orders
+     * across destination countries.
+     */
+    private void renderCountryBarChart(Map<String, int[]> countryMap) {
+        
+        List<Map.Entry<String, int[]>> entries = new ArrayList<>(countryMap.entrySet());
+        Collections.sort(entries, new Comparator<>() {
+            @Override
+            public int compare(Map.Entry<String, int[]> a, Map.Entry<String, int[]> b) {
+                // Compare by total orders
+                int orders = Integer.compare(b.getValue()[0], a.getValue()[0]);
+                if (orders != 0) return orders;
+                // If equals, compare by delivered
+                return Integer.compare(b.getValue()[1], a.getValue()[1]);
+            }
+        });
+        
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        int limit = Math.min(6, entries.size());
+        for (int i = 0; i < limit; i++) {
+            Map.Entry<String, int[]> entry = entries.get(i);
+            String country = entry.getKey();
+            int[] metrics = entry.getValue();
+            dataset.addValue(metrics[0], "Total Orders", country);
+            dataset.addValue(metrics[1], "Delivered", country);
+        }
+
+        JFreeChart barChart = ChartFactory.createBarChart(
+                "Top Cross-Border Destinations",
+                "Destination",
+                "Orders",
+                dataset,
+                PlotOrientation.HORIZONTAL,
+                true, true, false
+        );
+        barChart.setBackgroundPaint(Color.WHITE);
+
+        CategoryPlot plot = barChart.getCategoryPlot();
+        plot.setBackgroundPaint(Color.WHITE);
+        plot.getRangeAxis().setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+        
+        BarRenderer renderer = (BarRenderer) plot.getRenderer();
+        renderer.setSeriesPaint(0, new Color(41, 128, 185));
+        renderer.setSeriesPaint(1, new Color(39, 174, 96));
+
+        ChartPanel chartPanel = new ChartPanel(barChart);
+        countryChartPanel.removeAll();
+        countryChartPanel.setLayout(new BorderLayout());
+        countryChartPanel.add(chartPanel, BorderLayout.CENTER);
+        countryChartPanel.revalidate();
+        countryChartPanel.repaint();
+        
+    }
+    
+    /**
+     * Renders a pie chart summarizing request volume across all platform workflows.
+     */
+    private void renderWorkflowPieChart(Map<String, Integer> orderCounts, Map<String, Integer> claimCounts, Map<String, Integer> escCounts) {
+
+        DefaultPieDataset<String> dataset = new DefaultPieDataset<>();
+        addEntriesToDataset(dataset, "Order: ", orderCounts);
+        addEntriesToDataset(dataset, "Claim: ", claimCounts);
+        addEntriesToDataset(dataset, "Escalation: ", escCounts);
+
+        JFreeChart pieChart = ChartFactory.createPieChart(
+                "Platform Request Lifecycle Distribution",
+                dataset,
+                true, true, false
+        );
+        pieChart.setBackgroundPaint(Color.WHITE);
+
+        ChartPanel chartPanel = new ChartPanel(pieChart);
+        workflowChartPanel.removeAll();
+        workflowChartPanel.setLayout(new BorderLayout());
+        workflowChartPanel.add(chartPanel, BorderLayout.CENTER);
+        workflowChartPanel.revalidate();
+        workflowChartPanel.repaint();
+        
+    }
+    
+    /**
+     * Adds entries from the given status map to a pie chart dataset.
+     */
+    private void addEntriesToDataset(DefaultPieDataset<String> dataset, String prefix, Map<String, Integer> counts) {
+        
+        for (Map.Entry<String, Integer> entry : counts.entrySet()) {
+            int count = entry.getValue();
+            if (count > 0) {
+                dataset.setValue(prefix + entry.getKey(), count);
             }
         }
         
