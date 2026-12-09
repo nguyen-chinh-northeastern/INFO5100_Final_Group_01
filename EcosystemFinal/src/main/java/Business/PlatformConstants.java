@@ -41,6 +41,7 @@ public class PlatformConstants {
         "South Korea"
     };
 
+    // Common complaint reasons
     public static final String[] COMPLAINT_REASONS = {
         "Cold-pack insulation compromised during customs hold; items melted.",
         "Outer shipping carton crushed in transit; units damaged.",
