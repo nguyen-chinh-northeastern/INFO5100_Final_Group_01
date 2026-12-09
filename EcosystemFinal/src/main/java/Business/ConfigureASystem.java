@@ -17,6 +17,10 @@ import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.CustomerComplaintRequest;
 import Business.WorkQueue.OrderModificationRequest;
 import com.github.javafaker.Faker;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Random;
 
 /**
  *
@@ -29,7 +33,8 @@ public class ConfigureASystem {
         
         // Note: delete Databank.db4o each time we add more data
         EcoSystem system = EcoSystem.getInstance();
-        Faker faker = new Faker();
+        // Fixed seed for reproducible demo data
+        Faker faker = new Faker(new Random(42));
         
         // Create a network
         Network network = system.createAndAddNetwork();
@@ -73,8 +78,14 @@ public class ConfigureASystem {
         UserAccount auditorAcc = createStaffAccount(supportRefundOrg, "auditor", "pass123",
                 faker.name().fullName(), new RefundAuditorRole());
         
+        // Seed extra employees
+        for (int i = 0; i < 4; i++) {
+            platformOpsOrg.getEmployeeDirectory().createEmployee(faker.name().fullName());
+            supportRefundOrg.getEmployeeDirectory().createEmployee(faker.name().fullName());
+        }
+        
         // Seed sample platform work requests
-        seedPlatformRequests(coordinatorAcc, supportAcc, auditorAcc, platformOpsOrg, supportRefundOrg, packingOrg);
+        seedPlatformRequests(coordinatorAcc, supportAcc, auditorAcc, platformOpsOrg, supportRefundOrg, packingOrg, faker);
         
         return system;
     }
@@ -89,7 +100,7 @@ public class ConfigureASystem {
         return org.getUserAccountDirectory().createUserAccount(username, password, emp, role);
     }
 
-    private static void seedPlatformRequests(UserAccount coordinatorAcc, UserAccount supportAcc, UserAccount auditorAcc, Organization platformOpsOrg, Organization supportRefundOrg, Organization packingOrg) {
+    private static void seedPlatformRequests(UserAccount coordinatorAcc, UserAccount supportAcc, UserAccount auditorAcc, Organization platformOpsOrg, Organization supportRefundOrg, Organization packingOrg, Faker faker) {
         
         // Workflow 1: Cross-Enterprise Order Dispatch (Coordinator -> Supplier Packing Org)
         CrossBorderOrderRequest order1 = new CrossBorderOrderRequest("Tokyo Matcha Snack Box", 2, "United States");
@@ -103,11 +114,71 @@ public class ConfigureASystem {
         coordinatorAcc.getWorkQueue().getWorkRequestList().add(order2);
         packingOrg.getWorkQueue().getWorkRequestList().add(order2);
         
+        // 20 more generated Cross-Enterprise Orders
+        String[] foodCatalog = PlatformConstants.FOOD_ITEMS;
+        String[] orderStatuses = PlatformConstants.ORDER_STATUSES;
+        List<CrossBorderOrderRequest> seededOrders = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            String item = foodCatalog[faker.random().nextInt(foodCatalog.length)];
+            int qty = faker.number().numberBetween(1, 100);
+            String country = faker.country().name();
+            String status = orderStatuses[i % orderStatuses.length];
+
+            CrossBorderOrderRequest order = new CrossBorderOrderRequest(item, qty, country);
+            order.setSender(coordinatorAcc);
+            order.setStatus(status);
+            if ("Delivered".equals(status)) {
+                order.setResolveDate(new Date());
+            }
+
+            coordinatorAcc.getWorkQueue().getWorkRequestList().add(order);
+            if (packingOrg != null) {
+                packingOrg.getWorkQueue().getWorkRequestList().add(order);
+            }
+            seededOrders.add(order);
+        }
+        
         // Workflow 2: Cross-Org Order Modification (Support -> Platform Operations Coordinator)
         OrderModificationRequest mod1 = new OrderModificationRequest(order1.getOrderId(), "Update Delivery Address", "Change street to 360 Huntington Ave, Boston");
         mod1.setSender(supportAcc);
         supportAcc.getWorkQueue().getWorkRequestList().add(mod1);
         platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod1);
+        
+        // 6 more order modification escalations across statuses
+        String[] actionTypes = PlatformConstants.MODIFICATION_ACTIONS;
+        String[] escStatuses = {
+            PlatformConstants.ESC_REQUESTED,
+            PlatformConstants.ESC_REQUESTED,
+            PlatformConstants.ESC_IN_PROGRESS,
+            PlatformConstants.ESC_APPLIED,
+            PlatformConstants.ESC_APPLIED,
+            PlatformConstants.ESC_DENIED
+        };
+        for (int i = 0; i < escStatuses.length; i++) {
+            CrossBorderOrderRequest targetOrder = seededOrders.get(i + 8);
+            String action = actionTypes[i % actionTypes.length];
+            String instructions = "Update Delivery Address".equals(action)
+                    ? "Reroute to " + faker.address().streetAddress() + ", " + faker.address().city()
+                    : "Customer requested " + action.toLowerCase() + " (" + faker.company().name() + ")";
+            String status = escStatuses[i];
+
+            OrderModificationRequest mod = new OrderModificationRequest(
+                    targetOrder.getOrderId(), action, instructions
+            );
+            mod.setSender(supportAcc);
+            mod.setStatus(status);
+
+            if (!"Requested".equals(status)) {
+                mod.setReceiver(coordinatorAcc);
+            }
+            if (status.startsWith("Change ")) {
+                mod.setMessage(mod.getMessage() + " | Ops: " + faker.lorem().sentence(5));
+                mod.setResolveDate(new Date());
+            }
+
+            supportAcc.getWorkQueue().getWorkRequestList().add(mod);
+            platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod);
+        }
         
         // Workflow 3: Intra-Org Customer Complaints (Support -> Refund Auditor)
         CustomerComplaintRequest comp1 = new CustomerComplaintRequest(order2.getOrderId(), 34.50, "Truffles damaged during delivery.");
@@ -115,6 +186,43 @@ public class ConfigureASystem {
         comp1.setStatus("Logged");
         supportAcc.getWorkQueue().getWorkRequestList().add(comp1);
         supportRefundOrg.getWorkQueue().getWorkRequestList().add(comp1);
+        
+        // 8 more customer refund claims across all audit statuses
+        String[] claimStatuses = {
+            PlatformConstants.CLAIM_LOGGED,
+            PlatformConstants.CLAIM_LOGGED,
+            PlatformConstants.CLAIM_UNDER_REVIEW,
+            PlatformConstants.CLAIM_APPROVED,
+            PlatformConstants.CLAIM_APPROVED,
+            PlatformConstants.CLAIM_APPROVED,
+            PlatformConstants.CLAIM_REJECTED,
+            PlatformConstants.CLAIM_REJECTED
+        };
+        String[] complaintReasons = PlatformConstants.COMPLAINT_REASONS;
+        for (int i = 0; i < claimStatuses.length; i++) {
+            CrossBorderOrderRequest targetOrder = seededOrders.get(i);
+            double refundAmt = Math.round(faker.number().randomDouble(2, 15, 145) * 100.0) / 100.0;
+            String customerName = faker.name().fullName();
+            String reason = complaintReasons[i % complaintReasons.length] + " (Customer: " + customerName + ")";
+            String status = claimStatuses[i];
+
+            CustomerComplaintRequest claim = new CustomerComplaintRequest(
+                    targetOrder.getOrderId(), refundAmt, reason
+            );
+            claim.setSender(supportAcc);
+            claim.setStatus(status);
+
+            if (!"Logged".equals(status)) {
+                claim.setReceiver(auditorAcc);
+            }
+            if (status.startsWith("Refund ")) {
+                claim.setMessage(claim.getMessage() + " | Audit: " + faker.lorem().sentence(6));
+                claim.setResolveDate(new Date());
+            }
+
+            supportAcc.getWorkQueue().getWorkRequestList().add(claim);
+            supportRefundOrg.getWorkQueue().getWorkRequestList().add(claim);
+        }
         
     }
     

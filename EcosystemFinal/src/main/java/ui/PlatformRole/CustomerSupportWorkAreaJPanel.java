@@ -8,6 +8,7 @@ import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
 import Business.Organization.PlatformOperationsOrganization;
 import Business.Organization.SupportRefundOrganization;
+import Business.PlatformConstants;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.CustomerComplaintRequest;
@@ -474,7 +475,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         
         // Action type dropdown
         cmbActionType.removeAllItems();
-        for (String action : ACTION_TYPES) {
+        for (String action : PlatformConstants.MODIFICATION_ACTIONS) {
             cmbActionType.addItem(action);
         }
         
@@ -540,13 +541,6 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         }
         return null;
     }
-    
-    // Supported order modification actions for operations escalation.
-    private static final String[] ACTION_TYPES = {
-        "Hold Shipment",
-        "Cancel Order",
-        "Update Delivery Address"
-    };
 
     /**
      * Finds PlatformOperationsOrganization within the current enterprise
