@@ -6,6 +6,7 @@ import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Organization.PackingFulfillmentOrganization;
 import Business.Organization.PlatformOperationsOrganization;
+import Business.PlatformConstants;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.OrderModificationRequest;
@@ -143,6 +144,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         lblDestination.setText("Destination:");
 
+        cmbCountry.setEditable(true);
         cmbCountry.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         chkCompliance.setText("Import Rules Verified");
@@ -586,28 +588,6 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         }
         return null;
     }
-    
-    // Predefined catalog of cross-border food items available for dispatch
-    private static final String[] FOOD_ITEMS = {
-        "Tokyo Matcha Snack Box",
-        "Belgian Truffle Assortment",
-        "Korean Spicy Ramen Variety Pack",
-        "Italian Artisanal Olive Oil & Pasta Set",
-        "French Macaron Cold-Pack Box",
-        "Taiwanese Pineapple Cake Gift Box",
-        "Spanish Iberico Tapas Selection"
-    };
-
-    // Predefined destination countries for cross-border food delivery
-    private static final String[] DESTINATION_COUNTRIES = {
-        "United States",
-        "Canada",
-        "United Kingdom",
-        "Germany",
-        "Australia",
-        "Singapore",
-        "Japan"
-    };
 
     /**
      * Clears and populates the food item and destination country combo boxes
@@ -615,12 +595,12 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
      */
     private void populateComboBoxes() {
         cmbFoodItem.removeAllItems();
-        for (String item : FOOD_ITEMS) {
+        for (String item : PlatformConstants.FOOD_ITEMS) {
             cmbFoodItem.addItem(item);
         }
 
         cmbCountry.removeAllItems();
-        for (String country : DESTINATION_COUNTRIES) {
+        for (String country : PlatformConstants.DESTINATION_COUNTRIES) {
             cmbCountry.addItem(country);
         }
     }
