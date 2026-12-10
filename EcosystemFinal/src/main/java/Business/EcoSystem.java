@@ -65,7 +65,7 @@ public class EcoSystem extends Organization {
             return false;
         }
         // Check every Enterprise and Organization across all Networks
-        if (networkList != null) return true;
+        if (networkList == null) return true;
         for (Network network : networkList) {
             EnterpriseDirectory ed = network.getEnterpriseDirectory();
             if (ed == null) continue;

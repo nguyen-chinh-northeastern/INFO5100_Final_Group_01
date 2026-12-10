@@ -108,7 +108,7 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, true, true
+                false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -199,8 +199,12 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
         Network network = (Network) networkJComboBox.getSelectedItem();
         Enterprise.EnterpriseType type = (Enterprise.EnterpriseType) enterpriseTypeJComboBox.getSelectedItem();
 
-        if (network == null || type == null) {
-            JOptionPane.showMessageDialog(null, "Invalid Input!");
+        if (network == null) {
+            JOptionPane.showMessageDialog(this, "Please select or create a Network first.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (type == null) {
+            JOptionPane.showMessageDialog(this, "Please select an Enterprise Type.", "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -210,17 +214,23 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
             return;
         }
         
+        EnterpriseDirectory ed = network.getEnterpriseDirectory();
+        if (ed == null) {
+            return;
+        }
+        
         // Prevent duplicate enterprise names within the same network
-        for (Enterprise existing : network.getEnterpriseDirectory().getEnterpriseList()) {
+        for (Enterprise existing : ed.getEnterpriseList()) {
             if (existing.getName() != null && existing.getName().equalsIgnoreCase(name)) {
                 JOptionPane.showMessageDialog(this, "An enterprise named '" + name + "' already exists in " + network.getName() + ".", "Duplicate Entry", JOptionPane.WARNING_MESSAGE);
                 return;
             }
         }
 
-        Enterprise enterprise = network.getEnterpriseDirectory().createAndAddEnterprise(name, type);
-
+        Enterprise enterprise = ed.createAndAddEnterprise(name, type);
+        nameJTextField.setText("");
         populateTable();
+        JOptionPane.showMessageDialog(this, "Enterprise '" + name + "' created successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
 
     }//GEN-LAST:event_submitJButtonActionPerformed
 

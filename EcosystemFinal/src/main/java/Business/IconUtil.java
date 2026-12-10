@@ -45,7 +45,6 @@ public final class IconUtil {
      */
     public static void setLabelIcon(JLabel label, String fileName, int width, int height) {
         ImageIcon icon = loadIcon(fileName, width, height);
-        System.out.println(icon);
         if (icon != null) {
             label.setIcon(icon);
             label.setText("");

@@ -7,6 +7,7 @@ package ui.SystemAdminWorkArea;
 
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
+import Business.IconUtil;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import java.awt.CardLayout;
@@ -31,11 +32,18 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
         initComponents();
         this.userProcessContainer = userProcessContainer;
         this.ecosystem = ecosystem;
-        jSplitPane.setDividerLocation(200);
+        jSplitPane.setDividerLocation(300);
         populateTree();
+        
+        IconUtil.setButtonIcon(btnManageNetwork, "icon_admin.png", 18);
+        IconUtil.setButtonIcon(btnManageEnterprise, "icon_admin.png", 18);
+        IconUtil.setButtonIcon(btnManageAdmin, "icon_admin.png", 18);
     }
     
     public final void populateTree() {
+        
+        if (ecosystem == null) return;
+        
         DefaultTreeModel model = (DefaultTreeModel) jTree.getModel();
         ArrayList<Network> networkList = ecosystem.getNetworkList();
         ArrayList<Enterprise> enterpriseList;
@@ -60,6 +68,9 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
             networkNode = new DefaultMutableTreeNode(network.getName());
             networks.insert(networkNode, i);
             
+            if (network.getEnterpriseDirectory() == null || network.getEnterpriseDirectory().getEnterpriseList() == null) {
+                continue;
+            }
             enterpriseList = network.getEnterpriseDirectory().getEnterpriseList();
             for (int j = 0; j < enterpriseList.size(); j++) {
                 enterprise = enterpriseList.get(j);
@@ -75,6 +86,10 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
             }
         }
         model.reload();
+        
+        for (int i = 0; i < jTree.getRowCount(); i++) {
+            jTree.expandRow(i);
+        }
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -123,6 +138,7 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
         lblSelectedNode.setText("<View_selected_node>");
 
         btnManageNetwork.setText("Manage Network");
+        btnManageNetwork.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnManageNetwork.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnManageNetworkActionPerformed(evt);
@@ -130,6 +146,7 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
         });
 
         btnManageEnterprise.setText("Manage Enterprise");
+        btnManageEnterprise.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnManageEnterprise.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnManageEnterpriseActionPerformed(evt);
@@ -158,9 +175,8 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
                         .addGap(91, 91, 91)
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(btnManageAdmin)
-                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(btnManageEnterprise, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnManageNetwork, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))))
+                            .addComponent(btnManageEnterprise, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnManageNetwork, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
                 .addContainerGap(239, Short.MAX_VALUE))
         );
 
@@ -213,6 +229,8 @@ public class SystemAdminWorkAreaJPanel extends javax.swing.JPanel {
         DefaultMutableTreeNode selectedNode = (DefaultMutableTreeNode)jTree.getLastSelectedPathComponent();
         if (selectedNode != null){
             lblSelectedNode.setText(selectedNode.toString());
+        } else {
+            lblSelectedNode.setText("None");
         }
     }//GEN-LAST:event_jTreeValueChanged
 
