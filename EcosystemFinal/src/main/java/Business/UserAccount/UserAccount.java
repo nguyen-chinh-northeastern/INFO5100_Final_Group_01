@@ -7,10 +7,13 @@ package Business.UserAccount;
 import Business.Employee.Employee;
 import Business.Role.Role;
 import Business.WorkQueue.WorkQueue;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class UserAccount {
     
@@ -19,6 +22,7 @@ public class UserAccount {
     private Employee employee;
     private Role role;
     private WorkQueue workQueue;
+    private List<String> supportedStorageTypes = new ArrayList<>();
 
     public UserAccount() {
         workQueue = new WorkQueue();
@@ -36,8 +40,43 @@ public class UserAccount {
         return password;
     }
 
+    public List<String> getSupportedStorageTypes() {
+        if(supportedStorageTypes == null){
+            supportedStorageTypes = new ArrayList<>();
+        }
+        return supportedStorageTypes;
+    }
+
+    public void setSupportedStorageTypes(List<String> supportedStorageTypes) {
+        this.supportedStorageTypes = supportedStorageTypes;
+    }
+    
+    public void addSupportedStorageType(String storageType) {
+    if (storageType != null && !getSupportedStorageTypes().contains(storageType)) {
+        getSupportedStorageTypes().add(storageType);
+    }
+}
+
+    public boolean supportsStorage(String requiredStorage) {
+        if (requiredStorage == null || requiredStorage.isEmpty() || "Ambient (Dry)".equalsIgnoreCase(requiredStorage)) {
+            return true; // Any rider can carry standard dry goods
+        }
+        return getSupportedStorageTypes().contains(requiredStorage);
+    }
+
+    public String getEquipmentSummary() {
+        if (getSupportedStorageTypes().isEmpty()) {
+            return "Standard (Ambient Only)";
+        }
+        return String.join(", ", getSupportedStorageTypes());
+    }
+
+    /**
+     * Hashes the given plaintext password using PasswordUtil
+     * and stores the resulting salted SHA-512 credential on this account.
+     */
     public void setPassword(String password) {
-        this.password = password;
+        this.password = PasswordUtil.hashPassword(password);
     }
 
     public Role getRole() {
