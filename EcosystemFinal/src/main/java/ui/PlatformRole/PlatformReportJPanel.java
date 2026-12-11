@@ -25,7 +25,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 import javax.swing.JPanel;
 import org.jfree.chart.ChartFactory;
@@ -116,7 +115,7 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
                 refreshJButtonActionPerformed(evt);
             }
         });
-        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(750, 30, -1, -1));
+        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(850, 30, -1, -1));
 
         kpiPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Enterprise Operational KPIs", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
 
@@ -162,17 +161,17 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addGroup(kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblTotalClaimsVal)
-                    .addComponent(lblTotalOrdersVal, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblTotalOrdersVal, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(kpiPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(kpiPanelLayout.createSequentialGroup()
                         .addComponent(lblTotalUnits)
                         .addGap(18, 18, 18)
-                        .addComponent(lblTotalUnitsVal, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblTotalUnitsVal, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(lblDeliveryRate)
                         .addGap(18, 18, 18)
-                        .addComponent(lblDeliveryRateVal, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(lblDeliveryRateVal, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(kpiPanelLayout.createSequentialGroup()
                         .addComponent(lblApprovedPayout)
                         .addGap(18, 18, 18)
@@ -181,7 +180,7 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
                         .addComponent(lblEscRate)
                         .addGap(18, 18, 18)
                         .addComponent(lblEscRateVal)))
-                .addContainerGap(76, Short.MAX_VALUE))
+                .addContainerGap(117, Short.MAX_VALUE))
         );
 
         kpiPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblApprovedPayout, lblTotalUnits});
@@ -216,7 +215,7 @@ public class PlatformReportJPanel extends javax.swing.JPanel {
                 .addContainerGap(17, Short.MAX_VALUE))
         );
 
-        add(kpiPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 120, 820, 100));
+        add(kpiPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 120, 920, 100));
 
         countryChartPanel.setLayout(new java.awt.BorderLayout());
         add(countryChartPanel, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 240, 400, 450));

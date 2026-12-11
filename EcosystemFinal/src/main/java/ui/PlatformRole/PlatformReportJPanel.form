@@ -53,7 +53,7 @@
       </Events>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="750" y="30" width="-1" height="-1"/>
+          <AbsoluteConstraints x="850" y="30" width="-1" height="-1"/>
         </Constraint>
       </Constraints>
     </Component>
@@ -69,7 +69,7 @@
       </Properties>
       <Constraints>
         <Constraint layoutClass="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout" value="org.netbeans.modules.form.compat2.layouts.DesignAbsoluteLayout$AbsoluteConstraintsDescription">
-          <AbsoluteConstraints x="30" y="120" width="820" height="100"/>
+          <AbsoluteConstraints x="30" y="120" width="920" height="100"/>
         </Constraint>
       </Constraints>
 
@@ -85,18 +85,18 @@
                   <EmptySpace type="separate" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
                       <Component id="lblTotalClaimsVal" min="-2" max="-2" attributes="0"/>
-                      <Component id="lblTotalOrdersVal" min="-2" pref="80" max="-2" attributes="0"/>
+                      <Component id="lblTotalOrdersVal" min="-2" pref="100" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
                       <Group type="102" attributes="0">
                           <Component id="lblTotalUnits" linkSize="1" min="-2" max="-2" attributes="0"/>
                           <EmptySpace type="separate" max="-2" attributes="0"/>
-                          <Component id="lblTotalUnitsVal" linkSize="4" min="-2" pref="81" max="-2" attributes="0"/>
+                          <Component id="lblTotalUnitsVal" linkSize="4" min="-2" pref="100" max="-2" attributes="0"/>
                           <EmptySpace type="separate" max="-2" attributes="0"/>
                           <Component id="lblDeliveryRate" linkSize="2" min="-2" max="-2" attributes="0"/>
                           <EmptySpace type="separate" max="-2" attributes="0"/>
-                          <Component id="lblDeliveryRateVal" linkSize="5" min="-2" pref="80" max="-2" attributes="0"/>
+                          <Component id="lblDeliveryRateVal" linkSize="5" min="-2" pref="100" max="-2" attributes="0"/>
                       </Group>
                       <Group type="102" attributes="0">
                           <Component id="lblApprovedPayout" linkSize="1" min="-2" max="-2" attributes="0"/>
@@ -108,7 +108,7 @@
                           <Component id="lblEscRateVal" linkSize="5" min="-2" max="-2" attributes="0"/>
                       </Group>
                   </Group>
-                  <EmptySpace pref="76" max="32767" attributes="0"/>
+                  <EmptySpace pref="117" max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>

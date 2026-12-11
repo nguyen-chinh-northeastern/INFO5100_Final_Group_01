@@ -3,6 +3,7 @@ package ui.PlatformRole;
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Enterprise.EnterpriseDirectory;
+import Business.IconUtil;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
@@ -48,6 +49,8 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         lblTitle.setText("Customer Support - " + enterprise.getName());
         populateDropdowns();
         populateAllTables();
+        IconUtil.setButtonIcon(btnSubmitComplaint, "icon_refund.png", 18);
+        IconUtil.setButtonIcon(btnSubmitEscalation, "icon_refund.png", 18);
     }
 
     /**
@@ -88,6 +91,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblTitle.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(0, 153, 51));
         lblTitle.setText("Customer Support Work Area");
         add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 30, -1, -1));
 

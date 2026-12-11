@@ -2,6 +2,7 @@ package ui.PlatformRole;
 
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
+import Business.IconUtil;
 import Business.Organization.SupportRefundOrganization;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CustomerComplaintRequest;
@@ -44,6 +45,8 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
 
         lblTitle.setText("Refund Auditor - " + enterprise.getName());
         populateClaimsTable();
+        IconUtil.setButtonIcon(btnApprove, "icon_approve.png", 18);
+        IconUtil.setButtonIcon(btnReject, "icon_deny.png", 18);
     }
 
     /**
@@ -84,6 +87,7 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblTitle.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(204, 0, 0));
         lblTitle.setText("Refund Auditor Work Area");
         add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 30, -1, -1));
 

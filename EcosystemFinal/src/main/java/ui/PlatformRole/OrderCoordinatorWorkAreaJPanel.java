@@ -2,6 +2,7 @@ package ui.PlatformRole;
 
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
+import Business.IconUtil;
 import Business.Network.Network;
 import Business.Organization.Organization;
 import Business.Organization.PackingFulfillmentOrganization;
@@ -50,6 +51,9 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         lblTitle.setText("Order Coordinator - " + enterprise.getName());
         populateComboBoxes();
         populateAllTables();
+        IconUtil.setButtonIcon(btnDispatch, "icon_order.png", 18);
+        IconUtil.setButtonIcon(btnConfirm, "icon_approve.png", 18);
+        IconUtil.setButtonIcon(btnDeny, "icon_deny.png", 18);
     }
 
     /**
@@ -101,6 +105,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblTitle.setFont(new java.awt.Font("Tahoma", 1, 24)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(0, 0, 255));
         lblTitle.setText("Order Coordinator Work Area");
         add(lblTitle, new org.netbeans.lib.awtextra.AbsoluteConstraints(80, 30, -1, -1));
 
@@ -377,9 +382,9 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                             .addGroup(supportPanelLayout.createSequentialGroup()
                                 .addComponent(btnAssign, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(70, 70, 70)
-                                .addComponent(btnConfirm, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(70, 70, 70)
-                                .addComponent(btnDeny, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(btnConfirm, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(60, 60, 60)
+                                .addComponent(btnDeny, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(txtOpsNote, javax.swing.GroupLayout.PREFERRED_SIZE, 630, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())

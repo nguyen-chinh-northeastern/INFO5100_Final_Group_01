@@ -169,7 +169,9 @@ public class ManageNetworkJPanel extends javax.swing.JPanel {
         Network network = system.createAndAddNetwork();
         network.setName(name);
 
+        txtNetworkName.setText("");
         populateNetworkTable();
+        JOptionPane.showMessageDialog(this, "Network \"" + name + "\" added successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
     }//GEN-LAST:event_btnSubmitActionPerformed
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
