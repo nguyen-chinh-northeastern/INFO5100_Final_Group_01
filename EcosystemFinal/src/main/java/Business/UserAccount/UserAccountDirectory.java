@@ -11,6 +11,7 @@ import java.util.ArrayList;
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class UserAccountDirectory {
     
@@ -24,9 +25,14 @@ public class UserAccountDirectory {
         return userAccountList;
     }
     
+    /**
+     * Authenticates a user against this directory by matching the given username
+     * and verifying the plaintext password against the account's salted SHA-512 hash.
+     */
     public UserAccount authenticateUser(String username, String password) {
         for (UserAccount ua : userAccountList)
-            if (ua.getUsername().equals(username) && ua.getPassword().equals(password)) {
+            if (ua.getUsername().equals(username) &&
+                    PasswordUtil.verifyPassword(password, ua.getPassword())) {
                 return ua;
             }
         return null;

@@ -11,6 +11,7 @@ import Business.WorkQueue.WorkQueue;
 /**
  *
  * @author raunak
+ * @author Chinh Nguyen (update)
  */
 public class UserAccount {
     
@@ -36,8 +37,12 @@ public class UserAccount {
         return password;
     }
 
+    /**
+     * Hashes the given plaintext password using PasswordUtil
+     * and stores the resulting salted SHA-512 credential on this account.
+     */
     public void setPassword(String password) {
-        this.password = password;
+        this.password = PasswordUtil.hashPassword(password);
     }
 
     public Role getRole() {
