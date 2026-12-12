@@ -4,9 +4,11 @@
  */
 package ui.DeliveryCarrierEnterprise.DispatcherRole;
 
+import Business.DeliveryCarrier.DeliveryRiderProfile;
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.IconUtil;
+import Business.Organization.LastMileDeliveryOrganization;
 import Business.Organization.Organization;
 import Business.Role.DeliveryRiderRole;
 import Business.UserAccount.UserAccount;
@@ -153,16 +155,18 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
 
         // Prevent assigning riders without required cold-chain equipment
         String reqStorage = selectedReq.getStorageRequirement();
-        if (!selectedRider.supportsStorage(reqStorage)) {
+        DeliveryRiderProfile riderProfile = getRiderProfile(selectedRider);
+        if (!riderProfile.supportsStorage(reqStorage)) {
             JOptionPane.showMessageDialog(
                     this,
                     "Equipment Mismatch: " + selectedRider.getUsername() + " is only equipped for ["
-                    + selectedRider.getEquipmentSummary() + "].\nThis package requires [" + reqStorage + "].",
+                    + riderProfile.getEquipmentSummary() + "].\nThis package requires [" + reqStorage + "].",
                     "Incompatible Rider Equipment",
                     JOptionPane.ERROR_MESSAGE
             );
             return;
         }
+
 
         // [UPDATED]: Check expiry BEFORE modifying receiver/status so cancelling leaves the request untouched
         if (selectedReq.getMaxHoldHours() > 0 && selectedReq.getRemainingHoldHours() <= 0) {
@@ -194,8 +198,16 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         populateTable();
         populateRiderStatsTable();
     }
+    
+        private DeliveryRiderProfile getRiderProfile(UserAccount rider) {
+        if (organization instanceof LastMileDeliveryOrganization && rider != null) {
+            return ((LastMileDeliveryOrganization) organization).getOrCreateRiderProfile(rider);
+        }
+        return new DeliveryRiderProfile(rider);
+    }
 
-        private void populateRiderStatsTable() {
+
+            private void populateRiderStatsTable() {
         DefaultTableModel model = (DefaultTableModel) tblRiderStats.getModel();
         model.setRowCount(0);
 
@@ -208,42 +220,31 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
                 continue;
             }
 
-            int totalAssigned = 0;
-            int deliveredCount = 0;
+            DeliveryRiderProfile profile = getRiderProfile(ua);
+            int totalAssigned = profile.getTotalDeliveriesAssigned();
+            int deliveredCount = profile.getCompletedDeliveriesCount();
             int activeLoad = 0;
-            double totalTimeRatio = 0.0;
-            int timedDeliveries = 0;
 
             if (ua.getWorkQueue() != null) {
                 for (WorkRequest wr : ua.getWorkQueue().getWorkRequestList()) {
                     if (wr instanceof LastMileDeliveryRequest) {
-                        LastMileDeliveryRequest req = (LastMileDeliveryRequest) wr;
-                        totalAssigned++;
-                        String status = req.getStatus() != null ? req.getStatus() : "";
-                        if ("Delivered".equalsIgnoreCase(status)) {
-                            deliveredCount++;
-                            double ratio = req.getDeliveryTimeVsEstimatePercent();
-                            if (ratio > 0) {
-                                totalTimeRatio += ratio;
-                                timedDeliveries++;
-                            }
-                        } else if ("Assigned".equalsIgnoreCase(status) || "Out for Delivery".equalsIgnoreCase(status)) {
+                        String status = wr.getStatus() != null ? wr.getStatus() : "";
+                        if ("Assigned".equalsIgnoreCase(status) || "Out for Delivery".equalsIgnoreCase(status)) {
                             activeLoad++;
                         }
                     }
                 }
             }
 
-            double successRate = totalAssigned > 0 ? (deliveredCount * 100.0 / totalAssigned) : 0.0;
-            String speedStr = timedDeliveries > 0
-                    ? String.format("%.1f%%", totalTimeRatio / timedDeliveries)
-                    : "N/A";
+            double successRate = profile.getCompletionRatePercent();
+            double avgSpeed = profile.getAvgTimeVsEstimatePercent();
+            String speedStr = avgSpeed > 0 ? String.format("%.1f%%", avgSpeed) : "N/A";
             String fullName = ua.getEmployee() != null ? ua.getEmployee().getName() : ua.getUsername();
 
             model.addRow(new Object[]{
                 ua.getUsername(),
                 fullName,
-                ua.getEquipmentSummary(),
+                profile.getEquipmentSummary(),
                 activeLoad + " active",
                 deliveredCount + " / " + totalAssigned,
                 String.format("%.1f%%", successRate),
@@ -313,17 +314,19 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         bottomPanel.add(new JLabel("Assign Delivery Rider:"));
 
         cmbRiders = new JComboBox<>();
-        cmbRiders.setRenderer(new javax.swing.DefaultListCellRenderer() {
+                cmbRiders.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof UserAccount) {
                     UserAccount rider = (UserAccount) value;
-                    setText(rider.getUsername() + " [" + rider.getEquipmentSummary() + "]");
+                    DeliveryRiderProfile profile = getRiderProfile(rider);
+                    setText(rider.getUsername() + " [" + profile.getEquipmentSummary() + "]");
                 }
                 return this;
             }
         });
+
         bottomPanel.add(cmbRiders);
 
         btnAssign = new JButton("Assign to Rider");

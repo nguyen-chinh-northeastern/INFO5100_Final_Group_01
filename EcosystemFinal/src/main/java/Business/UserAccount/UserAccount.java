@@ -40,36 +40,6 @@ public class UserAccount {
         return password;
     }
 
-    public List<String> getSupportedStorageTypes() {
-        if(supportedStorageTypes == null){
-            supportedStorageTypes = new ArrayList<>();
-        }
-        return supportedStorageTypes;
-    }
-
-    public void setSupportedStorageTypes(List<String> supportedStorageTypes) {
-        this.supportedStorageTypes = supportedStorageTypes;
-    }
-    
-    public void addSupportedStorageType(String storageType) {
-    if (storageType != null && !getSupportedStorageTypes().contains(storageType)) {
-        getSupportedStorageTypes().add(storageType);
-    }
-}
-
-    public boolean supportsStorage(String requiredStorage) {
-        if (requiredStorage == null || requiredStorage.isEmpty() || "Ambient (Dry)".equalsIgnoreCase(requiredStorage)) {
-            return true; // Any rider can carry standard dry goods
-        }
-        return getSupportedStorageTypes().contains(requiredStorage);
-    }
-
-    public String getEquipmentSummary() {
-        if (getSupportedStorageTypes().isEmpty()) {
-            return "Standard (Ambient Only)";
-        }
-        return String.join(", ", getSupportedStorageTypes());
-    }
 
     /**
      * Hashes the given plaintext password using PasswordUtil
@@ -98,6 +68,8 @@ public class UserAccount {
     public WorkQueue getWorkQueue() {
         return workQueue;
     }
+    
+    
 
     @Override
     public String toString() {

@@ -1,9 +1,12 @@
 package Business.Organization;
 
+import Business.DeliveryCarrier.DeliveryRiderProfile;
 import Business.Role.DeliveryRiderRole;
 import Business.Role.DispatcherRole;
 import Business.Role.Role;
+import Business.UserAccount.UserAccount;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -12,8 +15,35 @@ import java.util.ArrayList;
  */
 public class LastMileDeliveryOrganization extends Organization {
 
+    
+    private List<DeliveryRiderProfile> riderProfiles = new ArrayList<>();
+    
     public LastMileDeliveryOrganization() {
         super(Type.LastMileDelivery.getValue());
+    }
+    
+     public List<DeliveryRiderProfile> getRiderProfiles() {
+        if (riderProfiles == null) {
+            riderProfiles = new ArrayList<>();
+        }
+        return riderProfiles;
+    }
+
+    /**
+     * Finds or creates a DeliveryRiderProfile for the given rider UserAccount.
+     */
+    public DeliveryRiderProfile getOrCreateRiderProfile(UserAccount riderAccount) {
+        if (riderAccount == null) {
+            return null;
+        }
+        for (DeliveryRiderProfile profile : getRiderProfiles()) {
+            if (profile.getRiderAccount() == riderAccount) {
+                return profile;
+            }
+        }
+        DeliveryRiderProfile newProfile = new DeliveryRiderProfile(riderAccount);
+        getRiderProfiles().add(newProfile);
+        return newProfile;
     }
 
     @Override
