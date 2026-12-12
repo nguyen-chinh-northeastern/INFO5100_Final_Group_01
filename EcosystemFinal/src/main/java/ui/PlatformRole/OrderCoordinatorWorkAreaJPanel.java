@@ -13,6 +13,7 @@ import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.OrderModificationRequest;
 import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
 import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -101,6 +102,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         btnAssign = new javax.swing.JButton();
         btnConfirm = new javax.swing.JButton();
         btnDeny = new javax.swing.JButton();
+        btnViewPlatformAnalytics = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -115,7 +117,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                 refreshJButtonActionPerformed(evt);
             }
         });
-        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 30, -1, -1));
+        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 30, -1, -1));
 
         tblOrders.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -411,6 +413,14 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         tabbedPane.addTab("Support Escalations", supportPanel);
 
         add(tabbedPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 70, 820, 640));
+
+        btnViewPlatformAnalytics.setText("View Platform Analytics");
+        btnViewPlatformAnalytics.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnViewPlatformAnalyticsActionPerformed(evt);
+            }
+        });
+        add(btnViewPlatformAnalytics, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 30, 180, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     private void refreshJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshJButtonActionPerformed
@@ -490,12 +500,21 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         
     }//GEN-LAST:event_btnDenyActionPerformed
 
+    private void btnViewPlatformAnalyticsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewPlatformAnalyticsActionPerformed
+
+        PlatformReportJPanel reportPanel = new PlatformReportJPanel(userProcessContainer, enterprise, business);
+        userProcessContainer.add("PlatformReportJPanel", reportPanel);
+        ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
+
+    }//GEN-LAST:event_btnViewPlatformAnalyticsActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAssign;
     private javax.swing.JButton btnConfirm;
     private javax.swing.JButton btnDeny;
     private javax.swing.JButton btnDispatch;
+    private javax.swing.JButton btnViewPlatformAnalytics;
     private javax.swing.JCheckBox chkCompliance;
     private javax.swing.JComboBox<String> cmbCountry;
     private javax.swing.JComboBox<String> cmbFoodItem;
