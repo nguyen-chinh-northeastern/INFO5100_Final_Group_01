@@ -49,5 +49,5 @@ public class CustomerComplaintRequest extends WorkRequest {
     public String toString() {
         return complaintId;
     }
-    
+
 }

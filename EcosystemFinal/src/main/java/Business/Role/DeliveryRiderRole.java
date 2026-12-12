@@ -5,17 +5,18 @@ import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
 import javax.swing.JPanel;
+import ui.DeliveryCarrierEnterprise.DeliveryRiderRole.DeliveryRiderWorkAreaJPanel;
 
 /**
  *
  * @author Chinh Nguyen
+ * @author rmacc (Updated from stub)
  */
 public class DeliveryRiderRole extends Role {
 
     @Override
     public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
-        // TODO
-        return null;
+        return new DeliveryRiderWorkAreaJPanel(userProcessContainer, account, organization, enterprise, business);
     }
     
     @Override

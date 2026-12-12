@@ -7,6 +7,8 @@ package Business.UserAccount;
 import Business.Employee.Employee;
 import Business.Role.Role;
 import Business.WorkQueue.WorkQueue;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  *
@@ -20,6 +22,7 @@ public class UserAccount {
     private Employee employee;
     private Role role;
     private WorkQueue workQueue;
+    private List<String> supportedStorageTypes = new ArrayList<>();
 
     public UserAccount() {
         workQueue = new WorkQueue();
@@ -64,6 +67,8 @@ public class UserAccount {
     public WorkQueue getWorkQueue() {
         return workQueue;
     }
+    
+    
 
     @Override
     public String toString() {

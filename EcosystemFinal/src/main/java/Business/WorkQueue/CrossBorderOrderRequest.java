@@ -30,11 +30,11 @@ public class CrossBorderOrderRequest extends WorkRequest {
     public void setOrderId(String orderId) {
         this.orderId = orderId;
     }
-    
+
     public String getFoodItem() {
         return foodItem;
     }
-    
+
     public void setFoodItem(String foodItem) {
         this.foodItem = foodItem;
     }
@@ -46,11 +46,11 @@ public class CrossBorderOrderRequest extends WorkRequest {
     public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
-    
+
     public String getDestinationCountry() {
         return destinationCountry;
     }
-    
+
     public void setDestinationCountry(String destinationCountry) {
         this.destinationCountry = destinationCountry;
     }
@@ -59,5 +59,5 @@ public class CrossBorderOrderRequest extends WorkRequest {
     public String toString() {
         return orderId;
     }
-    
+
 }

@@ -30,14 +30,15 @@ public class UserAccountDirectory {
      * and verifying the plaintext password against the account's salted SHA-512 hash.
      */
     public UserAccount authenticateUser(String username, String password) {
-        for (UserAccount ua : userAccountList)
+        for (UserAccount ua : userAccountList) {
             if (ua.getUsername().equals(username) &&
                     PasswordUtil.verifyPassword(password, ua.getPassword())) {
                 return ua;
             }
+        }
         return null;
     }
-    
+
     public UserAccount createUserAccount(String username, String password, Employee employee, Role role) {
         UserAccount userAccount = new UserAccount();
         userAccount.setUsername(username);

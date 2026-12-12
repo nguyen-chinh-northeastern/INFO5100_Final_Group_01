@@ -34,7 +34,7 @@ public final class IconUtil {
      */
     public static void setButtonIcon(JButton button, String fileName, int size) {
         ImageIcon icon = loadIcon(fileName, size, size);
-        if (icon != null) {
+        if (icon != null && button != null) {
             button.setIcon(icon);
             button.setIconTextGap(8);
         }
@@ -45,7 +45,7 @@ public final class IconUtil {
      */
     public static void setLabelIcon(JLabel label, String fileName, int width, int height) {
         ImageIcon icon = loadIcon(fileName, width, height);
-        if (icon != null) {
+        if (icon != null && label != null) {
             label.setIcon(icon);
             label.setText("");
         }
