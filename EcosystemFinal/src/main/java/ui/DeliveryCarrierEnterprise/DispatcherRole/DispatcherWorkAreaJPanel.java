@@ -6,6 +6,7 @@ package ui.DeliveryCarrierEnterprise.DispatcherRole;
 
 import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
+import Business.IconUtil;
 import Business.Organization.Organization;
 import Business.Role.DeliveryRiderRole;
 import Business.UserAccount.UserAccount;
@@ -13,6 +14,7 @@ import Business.WorkQueue.LastMileDeliveryRequest;
 import Business.WorkQueue.WorkRequest;
 import MapRouter.MapRouter;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import javax.swing.BorderFactory;
@@ -22,7 +24,9 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
 import ui.DeliveryCarrierEnterprise.RouteTrackerPanel;
@@ -38,16 +42,17 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
     private Organization organization; // LastMileDeliveryOrganization
     private Enterprise enterprise;
     private EcoSystem business;
-    
-    
-    // new declarations, not taken from existing code
+    private JTabbedPane tabbedPane;
     private JTable tblDispatch;
+    private JTable tblRiderStats;
+
+    // new declarations, not taken from existing code
     private JComboBox<UserAccount> cmbRiders;
     private JButton btnAssign;
     private JButton btnRefresh;
-    
+
     private RouteTrackerPanel routeTrackerPanel;
-    
+
     /**
      * Creates new form DispatcherWorkAreaJPanel
      */
@@ -58,13 +63,13 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         this.organization = organization;
         this.enterprise = enterprise;
         this.business = business;
-        
+
         initCustomComponents();
         populateRiderComboBox();
         populateTable();
+        populateRiderStatsTable();
+
     }
-    
-    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -105,7 +110,7 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         DefaultTableModel model = (DefaultTableModel) tblDispatch.getModel();
         model.setRowCount(0);
 
-         if (organization == null || organization.getWorkQueue() == null) {
+        if (organization == null || organization.getWorkQueue() == null) {
             return;
         }
 
@@ -125,8 +130,8 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             }
         }
     }
-        
-     private void btnAssignActionPerformed() {
+
+    private void btnAssignActionPerformed() {
         int selectedRow = tblDispatch.getSelectedRow();
         if (selectedRow < 0) {
             JOptionPane.showMessageDialog(this, "Please select a delivery request from the table.", "Validation Error", JOptionPane.WARNING_MESSAGE);
@@ -136,7 +141,7 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         LastMileDeliveryRequest selectedReq = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
         UserAccount selectedRider = (UserAccount) cmbRiders.getSelectedItem();
 
-         if (selectedRider == null) {
+        if (selectedRider == null) {
             JOptionPane.showMessageDialog(this, "No Delivery Rider available to assign.", "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -146,14 +151,27 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
+        // Prevent assigning riders without required cold-chain equipment
+        String reqStorage = selectedReq.getStorageRequirement();
+        if (!selectedRider.supportsStorage(reqStorage)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Equipment Mismatch: " + selectedRider.getUsername() + " is only equipped for ["
+                    + selectedRider.getEquipmentSummary() + "].\nThis package requires [" + reqStorage + "].",
+                    "Incompatible Rider Equipment",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
         // [UPDATED]: Check expiry BEFORE modifying receiver/status so cancelling leaves the request untouched
         if (selectedReq.getMaxHoldHours() > 0 && selectedReq.getRemainingHoldHours() <= 0) {
             int choice = JOptionPane.showConfirmDialog(
-                this,
-                "Warning: This package (" + selectedReq.getStorageRequirement() + ") has exceeded its dispatch hold window and may be expired. Assign anyway?",
-                "Expiry Warning",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE
+                    this,
+                    "Warning: This package (" + selectedReq.getStorageRequirement() + ") has exceeded its dispatch hold window and may be expired. Assign anyway?",
+                    "Expiry Warning",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
             );
             if (choice != JOptionPane.YES_OPTION) {
                 return;
@@ -168,15 +186,71 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         selectedReq.setReceiver(selectedRider);
         selectedReq.setStatus("Assigned");
 
-       if (!selectedRider.getWorkQueue().getWorkRequestList().contains(selectedReq)) {
+        if (!selectedRider.getWorkQueue().getWorkRequestList().contains(selectedReq)) {
             selectedRider.getWorkQueue().getWorkRequestList().add(selectedReq);
         }
 
         JOptionPane.showMessageDialog(this, "Order assigned to " + selectedRider.getUsername() + ".");
         populateTable();
+        populateRiderStatsTable();
     }
 
-  
+        private void populateRiderStatsTable() {
+        DefaultTableModel model = (DefaultTableModel) tblRiderStats.getModel();
+        model.setRowCount(0);
+
+        if (organization == null || organization.getUserAccountDirectory() == null) {
+            return;
+        }
+
+        for (UserAccount ua : organization.getUserAccountDirectory().getUserAccountList()) {
+            if (!(ua.getRole() instanceof DeliveryRiderRole)) {
+                continue;
+            }
+
+            int totalAssigned = 0;
+            int deliveredCount = 0;
+            int activeLoad = 0;
+            double totalTimeRatio = 0.0;
+            int timedDeliveries = 0;
+
+            if (ua.getWorkQueue() != null) {
+                for (WorkRequest wr : ua.getWorkQueue().getWorkRequestList()) {
+                    if (wr instanceof LastMileDeliveryRequest) {
+                        LastMileDeliveryRequest req = (LastMileDeliveryRequest) wr;
+                        totalAssigned++;
+                        String status = req.getStatus() != null ? req.getStatus() : "";
+                        if ("Delivered".equalsIgnoreCase(status)) {
+                            deliveredCount++;
+                            double ratio = req.getDeliveryTimeVsEstimatePercent();
+                            if (ratio > 0) {
+                                totalTimeRatio += ratio;
+                                timedDeliveries++;
+                            }
+                        } else if ("Assigned".equalsIgnoreCase(status) || "Out for Delivery".equalsIgnoreCase(status)) {
+                            activeLoad++;
+                        }
+                    }
+                }
+            }
+
+            double successRate = totalAssigned > 0 ? (deliveredCount * 100.0 / totalAssigned) : 0.0;
+            String speedStr = timedDeliveries > 0
+                    ? String.format("%.1f%%", totalTimeRatio / timedDeliveries)
+                    : "N/A";
+            String fullName = ua.getEmployee() != null ? ua.getEmployee().getName() : ua.getUsername();
+
+            model.addRow(new Object[]{
+                ua.getUsername(),
+                fullName,
+                ua.getEquipmentSummary(),
+                activeLoad + " active",
+                deliveredCount + " / " + totalAssigned,
+                String.format("%.1f%%", successRate),
+                speedStr
+            });
+        }
+    }
 
     private void initCustomComponents() {
         setLayout(new BorderLayout(15, 15));
@@ -184,16 +258,22 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
 
         // Header
         JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel lblTitle = new JLabel("Logistics Dispatcher Work Area - " + (enterprise != null ? enterprise.getName() : ""));
-        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 20));
+        JLabel lblTitle = new JLabel("Logistics Dispatcher - " + (enterprise != null ? enterprise.getName() : ""));
+        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 24));
+        lblTitle.setForeground(new Color(51, 51, 153));
         topPanel.add(lblTitle, BorderLayout.WEST);
 
-       btnRefresh = new JButton("Refresh");
-        btnRefresh.addActionListener(e -> populateTable());
+        btnRefresh = new JButton("Refresh");
+        btnRefresh.addActionListener(e -> {
+            populateTable();
+            populateRiderStatsTable();
+        });
         topPanel.add(btnRefresh, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
 
-        // Table (Column 0 holds the LastMileDeliveryRequest object via toString())
+        // --- TAB 1: Dispatch & Route Assignment ---
+        JPanel dispatchTab = new JPanel(new BorderLayout(10, 10));
+
         tblDispatch = new JTable(new DefaultTableModel(
             new Object[][]{},
             new String[]{
@@ -212,57 +292,93 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
                 return false;
             }
         });
-        add(new JScrollPane(tblDispatch), BorderLayout.CENTER);
-        
+        tblDispatch.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
         tblDispatch.getSelectionModel().addListSelectionListener(e -> {
-        if (!e.getValueIsAdjusting() && tblDispatch.getSelectedRow() >= 0) {
-        LastMileDeliveryRequest selected = (LastMileDeliveryRequest) tblDispatch.getValueAt(tblDispatch.getSelectedRow(), 0);
-        routeTrackerPanel.setRequest(selected);
+            if (!e.getValueIsAdjusting() && tblDispatch.getSelectedRow() >= 0) {
+                LastMileDeliveryRequest selected = (LastMileDeliveryRequest) tblDispatch.getValueAt(tblDispatch.getSelectedRow(), 0);
+                routeTrackerPanel.setRequest(selected);
             }
         });
-        
-        // Map Tracker Panel
-        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
-        centerPanel.add(new JScrollPane(tblDispatch), BorderLayout.CENTER); // Use tblMyDeliveries in DeliveryRiderWorkAreaJPanel
 
+        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
+        centerPanel.add(new JScrollPane(tblDispatch), BorderLayout.CENTER);
         routeTrackerPanel = new RouteTrackerPanel();
         centerPanel.add(routeTrackerPanel, BorderLayout.SOUTH);
+        dispatchTab.add(centerPanel, BorderLayout.CENTER);
 
-        add(centerPanel, BorderLayout.CENTER);
-
-
-         // Bottom Assignment Controls
+        // Bottom Assignment Controls
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
+        bottomPanel.setBorder(BorderFactory.createTitledBorder("Assign Last-Mile Rider & Inspect Route"));
         bottomPanel.add(new JLabel("Assign Delivery Rider:"));
 
         cmbRiders = new JComboBox<>();
+        cmbRiders.setRenderer(new javax.swing.DefaultListCellRenderer() {
+            @Override
+            public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof UserAccount) {
+                    UserAccount rider = (UserAccount) value;
+                    setText(rider.getUsername() + " [" + rider.getEquipmentSummary() + "]");
+                }
+                return this;
+            }
+        });
         bottomPanel.add(cmbRiders);
 
         btnAssign = new JButton("Assign to Rider");
         btnAssign.addActionListener(e -> btnAssignActionPerformed());
+        IconUtil.setButtonIcon(btnAssign, "icon_order.png", 18);
         bottomPanel.add(btnAssign);
-        
+
         JButton btnViewMap = new JButton("View Route on Map");
-btnViewMap.addActionListener(e -> {
-    int selectedRow = tblDispatch.getSelectedRow(); // Use tblMyDeliveries in DeliveryRiderWorkAreaJPanel
-    if (selectedRow < 0) {
-        JOptionPane.showMessageDialog(this, "Please select an order to view its route.", "Validation Error", JOptionPane.WARNING_MESSAGE);
-        return;
-    }
-    LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
+        btnViewMap.addActionListener(e -> {
+            int selectedRow = tblDispatch.getSelectedRow();
+            if (selectedRow < 0) {
+                JOptionPane.showMessageDialog(this, "Please select an order to view its route.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
+            String customsPort = "LAX International Cargo Terminal, Los Angeles, CA";
+            String dispatchHub = "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
+            MapRouter.openDeliveryRoute(customsPort, dispatchHub, req.getDeliveryAddress());
+        });
+        bottomPanel.add(btnViewMap);
+        dispatchTab.add(bottomPanel, BorderLayout.SOUTH);
 
-    // Example hubs in Los Angeles (can also be stored as fields on LastMileDeliveryRequest)
-    String customsPort = "LAX International Cargo Terminal, Los Angeles, CA";
-    String dispatchHub = "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
+        // --- TAB 2: Rider Performance & Equipment ---
+        JPanel statsTab = new JPanel(new BorderLayout(10, 10));
+        statsTab.setBorder(BorderFactory.createTitledBorder("Delivery Rider Equipment & SLA Performance Metrics"));
 
-    MapRouter.openDeliveryRoute(customsPort, dispatchHub, req.getDeliveryAddress());
-    });
-    bottomPanel.add(btnViewMap);
+        tblRiderStats = new JTable(new DefaultTableModel(
+            new Object[][]{},
+            new String[]{
+                "Rider Username",
+                "Full Name",
+                "Equipped Storage Types",
+                "Active Load",
+                "Completed / Total",
+                "Success Rate",
+                "Avg Time vs. Estimate"
+            }
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
+        tblRiderStats.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        statsTab.add(new JScrollPane(tblRiderStats), BorderLayout.CENTER);
 
-    add(bottomPanel, BorderLayout.SOUTH);
+        tabbedPane = new JTabbedPane();
+        tabbedPane.addTab("Dispatch & Route Assignment", dispatchTab);
+        tabbedPane.addTab("Rider Performance & Equipment", statsTab);
+        add(tabbedPane, BorderLayout.CENTER);
     }
 
     
+
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     // End of variables declaration//GEN-END:variables

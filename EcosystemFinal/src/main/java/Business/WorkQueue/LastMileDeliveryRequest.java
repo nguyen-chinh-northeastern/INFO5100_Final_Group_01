@@ -1,6 +1,8 @@
 package Business.WorkQueue;
 
+import java.awt.Image;
 import java.util.Date;
+import javax.swing.ImageIcon;
 
 /**
  *
@@ -19,6 +21,35 @@ public class LastMileDeliveryRequest extends WorkRequest {
     private Date dispatchArrivalTime;    // Timestamp when package arrived at dispatch facility
     private double customsToHubHours;    // Transit leg 1: Customs -> Dispatch Facility
     private double hubToCustomerHours;   // Transit leg 2: Dispatch Facility -> Delivery Address
+
+    private Date outForDeliveryTime;
+
+    private byte[] deliveryPhotoBytes;
+
+    public byte[] getDeliveryPhotoBytes() {
+        return deliveryPhotoBytes;
+    }
+
+    public void setDeliveryPhotoBytes(byte[] deliveryPhotoBytes) {
+        this.deliveryPhotoBytes = deliveryPhotoBytes;
+    }
+
+    public Date getOutForDeliveryTime() {
+        return outForDeliveryTime;
+    }
+
+    public void setOutForDeliveryTime(Date outForDeliveryTime) {
+        this.outForDeliveryTime = outForDeliveryTime;
+    }
+
+    public ImageIcon getDeliveryPhoto() {
+        if (deliveryPhotoBytes == null || deliveryPhotoBytes.length == 0) {
+            return null;
+        }
+        ImageIcon raw = new ImageIcon(deliveryPhotoBytes);
+        Image scaled = raw.getImage().getScaledInstance(150, 150, Image.SCALE_SMOOTH);
+        return new ImageIcon(scaled);
+    }
 
     // Calculates total estimated transit hours across both legs
     public double getTotalTransitHours() {
@@ -123,6 +154,25 @@ public class LastMileDeliveryRequest extends WorkRequest {
     public void setHubToCustomerHours(double hubToCustomerHours) {
         this.hubToCustomerHours = hubToCustomerHours;
     }
+
+    public double getActualLastMileHours() {
+        if (outForDeliveryTime == null || getResolveDate() == null) {
+            return -1.0;
+        }
+        long diffMillis = getResolveDate().getTime() - outForDeliveryTime.getTime();
+        double hours = Math.max(0.1, diffMillis / (1000.0 * 60.0 * 60.0));
+        return Math.round(hours * 100.0) / 100.0;
+    }
+
+    public double getDeliveryTimeVsEstimatePercent() {
+        double actual = getActualLastMileHours();
+        if (actual < 0 || hubToCustomerHours <= 0) {
+            return -1.0;
+        }
+        return Math.round((actual / hubToCustomerHours) * 1000.0) / 10.0;
+    }
+    
+    
 
     @Override
     public String toString() {
