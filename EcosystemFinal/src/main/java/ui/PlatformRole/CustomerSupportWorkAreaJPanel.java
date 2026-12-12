@@ -16,6 +16,7 @@ import Business.WorkQueue.CustomerComplaintRequest;
 import Business.WorkQueue.OrderModificationRequest;
 import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import javax.swing.JOptionPane;
@@ -87,6 +88,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         lblEscInstructions = new javax.swing.JLabel();
         txtEscInstructions = new javax.swing.JTextField();
         cmbActionType = new javax.swing.JComboBox<>();
+        btnViewPlatformAnalytics = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -101,7 +103,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                 refreshJButtonActionPerformed(evt);
             }
         });
-        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 30, -1, -1));
+        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 30, -1, -1));
 
         tblComplaints.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -322,6 +324,14 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         tabbedPane.addTab("Order Hold / Modifications", escalationPanel);
 
         add(tabbedPane, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 70, 800, 600));
+
+        btnViewPlatformAnalytics.setText("View Platform Analytics");
+        btnViewPlatformAnalytics.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnViewPlatformAnalyticsActionPerformed(evt);
+            }
+        });
+        add(btnViewPlatformAnalytics, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 30, 180, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     private void refreshJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshJButtonActionPerformed
@@ -412,10 +422,18 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         
     }//GEN-LAST:event_btnSubmitEscalationActionPerformed
 
+    private void btnViewPlatformAnalyticsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewPlatformAnalyticsActionPerformed
+
+        PlatformReportJPanel reportPanel = new PlatformReportJPanel(userProcessContainer, enterprise, business);
+        userProcessContainer.add("PlatformReportJPanel", reportPanel);
+        ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
+    }//GEN-LAST:event_btnViewPlatformAnalyticsActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnSubmitComplaint;
     private javax.swing.JButton btnSubmitEscalation;
+    private javax.swing.JButton btnViewPlatformAnalytics;
     private javax.swing.JComboBox<String> cmbActionType;
     private javax.swing.JComboBox<String> cmbComplaintOrderId;
     private javax.swing.JComboBox<String> cmbEscOrderId;

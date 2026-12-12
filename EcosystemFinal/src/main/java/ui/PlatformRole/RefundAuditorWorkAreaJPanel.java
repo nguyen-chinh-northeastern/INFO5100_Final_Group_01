@@ -8,6 +8,7 @@ import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CustomerComplaintRequest;
 import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
 import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -83,6 +84,7 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
         btnAssign = new javax.swing.JButton();
         btnApprove = new javax.swing.JButton();
         btnReject = new javax.swing.JButton();
+        btnViewPlatformAnalytics = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -97,7 +99,7 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
                 refreshJButtonActionPerformed(evt);
             }
         });
-        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(780, 30, -1, -1));
+        add(refreshJButton, new org.netbeans.lib.awtextra.AbsoluteConstraints(580, 30, -1, -1));
 
         tblClaims.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -260,6 +262,14 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         add(btnReject, new org.netbeans.lib.awtextra.AbsoluteConstraints(540, 650, -1, -1));
+
+        btnViewPlatformAnalytics.setText("View Platform Analytics");
+        btnViewPlatformAnalytics.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnViewPlatformAnalyticsActionPerformed(evt);
+            }
+        });
+        add(btnViewPlatformAnalytics, new org.netbeans.lib.awtextra.AbsoluteConstraints(670, 30, 180, -1));
     }// </editor-fold>//GEN-END:initComponents
 
     private void refreshJButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshJButtonActionPerformed
@@ -302,11 +312,19 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
         
     }//GEN-LAST:event_btnRejectActionPerformed
 
+    private void btnViewPlatformAnalyticsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewPlatformAnalyticsActionPerformed
+
+        PlatformReportJPanel reportPanel = new PlatformReportJPanel(userProcessContainer, enterprise, business);
+        userProcessContainer.add("PlatformReportJPanel", reportPanel);
+        ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
+    }//GEN-LAST:event_btnViewPlatformAnalyticsActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnApprove;
     private javax.swing.JButton btnAssign;
     private javax.swing.JButton btnReject;
+    private javax.swing.JButton btnViewPlatformAnalytics;
     private javax.swing.JPanel detailPanel;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
