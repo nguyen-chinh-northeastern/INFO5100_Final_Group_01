@@ -117,20 +117,8 @@ public class ConfigureASystem {
         profile2.addSupportedStorageType("Frozen (-18°C)");
 
 
-
-        
         // Enterprise 1 admin
         createEnterpriseAdmin(platformEnt, "platformadmin", "pass123", faker.name().fullName());
-        
-        // Organization 1 account
-        UserAccount coordinatorAcc = createStaffAccount(platformOpsOrg, "coordinator", "pass123",
-                faker.name().fullName(), new OrderCoordinatorRole());
-        
-        // Organization 2 accounts
-        UserAccount supportAcc = createStaffAccount(supportRefundOrg, "support", "pass123",
-                faker.name().fullName(), new CustomerSupportRole());
-        UserAccount auditorAcc = createStaffAccount(supportRefundOrg, "auditor", "pass123",
-                faker.name().fullName(), new RefundAuditorRole());
         
         // Seed extra employees
         for (int i = 0; i < 4; i++) {
