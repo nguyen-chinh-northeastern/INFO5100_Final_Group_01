@@ -26,11 +26,16 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
+import Business.DeliveryCarrier.DeliveryRiderProfile;
+import Business.Organization.LastMileDeliveryOrganization;
+
+
 
 /**
  *
  * @author rrheg
  * @author Chinh Nguyen (update)
+ * @author Rachel Macaulay (update)
  */
 public class ConfigureASystem {
 
@@ -99,14 +104,18 @@ public class ConfigureASystem {
         // Enterprise 3 admin 
         createEnterpriseAdmin(carrierEnt, "carrieradmin", "carrieradmin", faker.name().fullName());
 
-        // seed rider performance and equipment
-        riderUa1.addSupportedStorageType("Ambient (Dry)");
-        riderUa1.addSupportedStorageType("Refrigerated (2-8°C)"); // Insulated cooler bag
-        riderUa2.addSupportedStorageType("Ambient (Dry)");
-        riderUa2.addSupportedStorageType("Refrigerated (2-8°C)");
-        riderUa2.addSupportedStorageType("Frozen (-18°C)");
-        
-        
+        // Seed rider equipment capabilities via DeliveryRiderProfile
+        LastMileDeliveryOrganization lmdOrg = (LastMileDeliveryOrganization) lastMileOrg;
+
+        DeliveryRiderProfile profile1 = lmdOrg.getOrCreateRiderProfile(riderUa1);
+        profile1.addSupportedStorageType("Ambient (Dry)");
+        profile1.addSupportedStorageType("Refrigerated (2-8°C)"); // Insulated cooler bag
+
+        DeliveryRiderProfile profile2 = lmdOrg.getOrCreateRiderProfile(riderUa2);
+        profile2.addSupportedStorageType("Ambient (Dry)");
+        profile2.addSupportedStorageType("Refrigerated (2-8°C)");
+        profile2.addSupportedStorageType("Frozen (-18°C)");
+
 
 
         

@@ -21,10 +21,10 @@ public class CustomerSupportRole extends Role {
         }
         return null;
     }
-
+    
     @Override
     public String toString() {
         return "Customer Support Agent";
     }
-
+    
 }

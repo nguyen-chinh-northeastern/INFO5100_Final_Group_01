@@ -21,10 +21,10 @@ public class OrderCoordinatorRole extends Role {
         }
         return null;
     }
-
+    
     @Override
     public String toString() {
         return "Order Coordinator";
     }
-
+    
 }

@@ -21,10 +21,10 @@ public class RefundAuditorRole extends Role {
         }
         return null;
     }
-
+    
     @Override
     public String toString() {
         return "Refund Auditor";
     }
-
+    
 }
