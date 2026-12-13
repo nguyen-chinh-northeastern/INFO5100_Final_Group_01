@@ -139,9 +139,6 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         jScrollPane1.setViewportView(tblOrders);
-        if (tblOrders.getColumnModel().getColumnCount() > 0) {
-            tblOrders.getColumnModel().getColumn(5).setHeaderValue("Details / Reply");
-        }
 
         dispatchPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Dispatch New Cross-Border Order"));
 
@@ -436,21 +433,29 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         String country = (String) cmbCountry.getSelectedItem();
         int quantity = (int) spnQuantity.getValue();
         if (foodItem == null || country == null) {
-            JOptionPane.showMessageDialog(this, "Please select a food item and destination country.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please select a food item and destination country.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (quantity <= 0) {
-            JOptionPane.showMessageDialog(this, "Please enter a positive number.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a positive number.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (!chkCompliance.isSelected()) {
-            JOptionPane.showMessageDialog(this, "Please verify import rules before dispatching.", "Compliance Required", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please verify import rules before dispatching.",
+                    "Compliance Required", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         Organization targetPackingOrg = findPackingOrganization();
         if (targetPackingOrg == null) {
-            JOptionPane.showMessageDialog(this, "No overseas food supplier packing organization found.", "Routing Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "No overseas food supplier packing organization found.",
+                    "Routing Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -474,17 +479,36 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         
         OrderModificationRequest req = getSelectedEscalation();
         if (req == null) {
-            JOptionPane.showMessageDialog(this, "Please select an escalation row first.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please select an escalation row first.",
+                    "No Selection", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (req.getStatus().startsWith("Change ")) {
-            JOptionPane.showMessageDialog(this, "This escalation has already been finalized.", "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+        
+        String status = req.getStatus();
+        if (status != null && status.startsWith("Change ")) {
+            JOptionPane.showMessageDialog(this,
+                    "This escalation has already been finalized.",
+                    "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        
+        UserAccount receiver = req.getReceiver();
+        if (receiver != null) {
+            String receiverStr = (receiver == userAccount) ? "you" : receiver.getUsername();
+            String msg = "This escalation is already assigned to " + receiverStr + ".";
+            JOptionPane.showMessageDialog(this, msg,
+                    "Already Assigned", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         req.setReceiver(userAccount);
         req.setStatus("In Progress");
         populateAllTables();
+        reselectEscalation(req);
+        JOptionPane.showMessageDialog(this,
+                req.getModId() + " assigned to you.",
+                "Assigned", JOptionPane.INFORMATION_MESSAGE);
         
     }//GEN-LAST:event_btnAssignActionPerformed
 
@@ -647,16 +671,30 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         
         OrderModificationRequest req = getSelectedEscalation();
         if (req == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select an escalation row first.",
+                    "No Selection", JOptionPane.WARNING_MESSAGE);
             return;
         }
         
-        if (req.getReceiver() == null) {
-            JOptionPane.showMessageDialog(this, "Click 'Assign to Me' before resolving this request.", "Unassigned Request", JOptionPane.WARNING_MESSAGE);
+        UserAccount receiver = req.getReceiver();
+        if (receiver == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Click 'Assign to Me' before resolving this request.",
+                    "Unassigned Request", JOptionPane.WARNING_MESSAGE);
+            return;
+        } else if (receiver != userAccount) {
+            JOptionPane.showMessageDialog(this,
+                    "This escalation is assigned to " + req.getReceiver().getUsername() + ".",
+                    "Access Denied", JOptionPane.WARNING_MESSAGE);
             return;
         }
         
-        if (req.getStatus().startsWith("Change ")) {
-            JOptionPane.showMessageDialog(this, "This escalation has already been finalized.", "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+        String status = req.getStatus();
+        if (status != null && status.startsWith("Change ")) {
+            JOptionPane.showMessageDialog(this,
+                    "This escalation has already been finalized.",
+                    "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
@@ -669,6 +707,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         txtOpsNote.setText("");
         populateAllTables();
+        reselectEscalation(req);
         JOptionPane.showMessageDialog(this, req.getModId() + " marked as '" + decisionStatus + "'.");
         
     }
@@ -707,6 +746,26 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         txtEscSupportAgent.setText(req.getSender() != null ? req.getSender().getUsername() : "N/A");
         txtEscCoordinator.setText(req.getReceiver() != null ? req.getReceiver().getUsername() : "Unassigned");
         txtEscDetails.setText(req.getMessage() != null ? req.getMessage() : "");
+        
+    }
+
+    /**
+     * Re-selects the given escalation row after table refresh so the detail box
+     * stays populated on screen.
+     */
+    private void reselectEscalation(OrderModificationRequest target) {
+        
+        if (target == null) return;
+        
+        tabbedPane.setSelectedComponent(supportPanel);
+        for (int i = 0; i < tblEscalations.getRowCount(); i++) {
+            if (tblEscalations.getValueAt(i, 0) == target) {
+                tblEscalations.setRowSelectionInterval(i, i);
+                tblEscalations.scrollRectToVisible(tblEscalations.getCellRect(i, 0, true));
+                displaySelectedEscalationDetails();
+                break;
+            }
+        }
         
     }
 }

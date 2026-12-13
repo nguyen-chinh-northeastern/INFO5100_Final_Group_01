@@ -4,6 +4,7 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.IconUtil;
 import Business.Organization.SupportRefundOrganization;
+import Business.PlatformConstants;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CustomerComplaintRequest;
 import Business.WorkQueue.WorkQueue;
@@ -245,7 +246,7 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
                 btnAssignActionPerformed(evt);
             }
         });
-        add(btnAssign, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 650, -1, -1));
+        add(btnAssign, new org.netbeans.lib.awtextra.AbsoluteConstraints(190, 650, -1, -1));
 
         btnApprove.setText("Approve Refund");
         btnApprove.addActionListener(new java.awt.event.ActionListener() {
@@ -253,7 +254,7 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
                 btnApproveActionPerformed(evt);
             }
         });
-        add(btnApprove, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 650, -1, -1));
+        add(btnApprove, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 650, -1, -1));
 
         btnReject.setText("Reject Refund");
         btnReject.addActionListener(new java.awt.event.ActionListener() {
@@ -280,35 +281,47 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
 
     private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
 
-        int selectedRow = tblClaims.getSelectedRow();
         CustomerComplaintRequest req = getSelectedClaim();
         if (req == null) {
             return;
         }
-        if (req.getStatus().startsWith("Refund ")) {
-            JOptionPane.showMessageDialog(this, "This refund claim has already been finalized.", "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+        
+        String status = req.getStatus();
+        if (status != null && status.startsWith("Refund ")) {
+            JOptionPane.showMessageDialog(this,
+                    "This refund claim has already been finalized.",
+                    "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        
+        UserAccount receiver = req.getReceiver();
+        if (receiver != null) {
+            String receiverStr = (receiver == userAccount) ? "you" : receiver.getUsername();
+            String msg = "This refund claim is already assigned to " + receiverStr + ".";
+            JOptionPane.showMessageDialog(this, msg,
+                    "Already Assigned", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         req.setReceiver(userAccount);
-        req.setStatus("Under Review");
+        req.setStatus(PlatformConstants.CLAIM_UNDER_REVIEW);
         populateClaimsTable();
-        
-        if (selectedRow >= 0 && selectedRow < tblClaims.getRowCount()) {
-            tblClaims.setRowSelectionInterval(selectedRow, selectedRow);
-        }
+        reselectClaim(req);
+        JOptionPane.showMessageDialog(this,
+                req.getComplaintId() + " assigned to you.",
+                "Assigned", JOptionPane.INFORMATION_MESSAGE);
         
     }//GEN-LAST:event_btnAssignActionPerformed
 
     private void btnApproveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnApproveActionPerformed
         
-        resolveClaim("Refund Approved");
+        resolveClaim(PlatformConstants.CLAIM_APPROVED);
         
     }//GEN-LAST:event_btnApproveActionPerformed
 
     private void btnRejectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectActionPerformed
         
-        resolveClaim("Refund Rejected");
+        resolveClaim(PlatformConstants.CLAIM_REJECTED);
         
     }//GEN-LAST:event_btnRejectActionPerformed
 
@@ -439,12 +452,25 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
         if (req == null) {
             return;
         }
-        if (req.getReceiver() == null) {
-            JOptionPane.showMessageDialog(this, "Click 'Assign to Me' before resolving this claim.", "Unassigned Claim", JOptionPane.WARNING_MESSAGE);
+        
+        UserAccount receiver = req.getReceiver();
+        if (receiver == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Click 'Assign to Me' before resolving this claim.",
+                    "Unassigned Claim", JOptionPane.WARNING_MESSAGE);
+            return;
+        } else if (receiver != userAccount) {
+            JOptionPane.showMessageDialog(this,
+                    "This claim is assigned to " + receiver.getUsername() + ".",
+                    "Access Denied", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (req.getStatus().startsWith("Refund ")) {
-            JOptionPane.showMessageDialog(this, "This refund claim has already been finalized.", "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
+        
+        String status = req.getStatus();
+        if (status != null && status.startsWith("Refund ")) {
+            JOptionPane.showMessageDialog(this,
+                    "This refund claim has already been finalized.",
+                    "Already Resolved", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
@@ -457,7 +483,27 @@ public class RefundAuditorWorkAreaJPanel extends javax.swing.JPanel {
 
         txtAuditNote.setText("");
         populateClaimsTable();
+        reselectClaim(req);
         JOptionPane.showMessageDialog(this, req.getComplaintId() + " marked as '" + decisionStatus + "'.");
+        
+    }
+
+    /**
+     * Re-selects the given claim row after table refresh so the detail box
+     * stays populated on screen.
+     */
+    private void reselectClaim(CustomerComplaintRequest target) {
+        
+        if (target == null) return;
+        
+        for (int i = 0; i < tblClaims.getRowCount(); i++) {
+            if (tblClaims.getValueAt(i, 0) == target) {
+                tblClaims.setRowSelectionInterval(i, i);
+                tblClaims.scrollRectToVisible(tblClaims.getCellRect(i, 0, true));
+                displaySelectedClaimDetails();
+                break;
+            }
+        }
         
     }
 }
