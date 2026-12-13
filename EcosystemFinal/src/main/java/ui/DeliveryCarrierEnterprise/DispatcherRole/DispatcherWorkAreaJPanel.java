@@ -251,67 +251,79 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
     }
 
     private void btnReportIssueActionPerformed() {
-        int selectedRow = tblDispatch.getSelectedRow();
-        if (selectedRow < 0) {
-            JOptionPane.showMessageDialog(this, "Please select a delivery order from the table to report an issue.", "Validation Error", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        LastMileDeliveryRequest selectedReq = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
-
-        String[] issueCategories = {
-            "No Rider in Destination Region",
-            "Missing Cold-Chain Equipment",
-            "Cold-Chain Hold Expired",
-            "Address / Customs Discrepancy"
-        };
-
-        String issueType = (String) JOptionPane.showInputDialog(
-                this,
-                "Select issue category for Order " + selectedReq.getOrderId() + " (" + selectedReq.getDeliveryAddress() + "):",
-                "Report Dispatch Issue to Admin",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                issueCategories,
-                issueCategories[0]
-        );
-        if (issueType == null) {
-            return;
-        }
-
-        String details = JOptionPane.showInputDialog(
-                this,
-                "Enter additional details for Enterprise Admin:",
-                "Issue Details",
-                JOptionPane.PLAIN_MESSAGE
-        );
-        if (details == null || details.trim().isEmpty()) {
-            return;
-        }
-
-        Business.WorkQueue.DispatchIssueRequest issue = new Business.WorkQueue.DispatchIssueRequest(
-                selectedReq.getOrderId(),
-                issueType,
-                details.trim()
-        );
-        issue.setSender(account);
-
-        // Route directly to the Enterprise's WorkQueue so Enterprise Admin ('carrieradmin') receives it
-        if (enterprise != null && enterprise.getWorkQueue() != null) {
-            enterprise.getWorkQueue().getWorkRequestList().add(issue);
-        }
-        if (account != null && account.getWorkQueue() != null) {
-            account.getWorkQueue().getWorkRequestList().add(issue);
-        }
-
+    int selectedRow = tblDispatch.getSelectedRow();
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(this, "Please select a delivery order from the table to report an issue.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+    LastMileDeliveryRequest selectedReq = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
+    if (selectedReq == null) {
+        JOptionPane.showMessageDialog(this, "Selected delivery record could not be loaded.", "Error", JOptionPane.ERROR_MESSAGE);
+        return;
+    }
+    String[] issueCategories = {
+        "No Rider in Destination Region",
+        "Missing Cold-Chain Equipment",
+        "Cold-Chain Hold Expired",
+        "Address / Customs Discrepancy"
+    };
+    String issueType = (String) JOptionPane.showInputDialog(
+            this,
+            "Select issue category for Order " + selectedReq.getOrderId() + " (" + selectedReq.getDeliveryAddress() + "):",
+            "Report Dispatch Issue to Admin",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            issueCategories,
+            issueCategories[0]
+    );
+    if (issueType == null) {
+        return; // User cancelled dialog
+    }
+    String details = JOptionPane.showInputDialog(
+            this,
+            "Enter additional details for Enterprise Admin (required):",
+            "Issue Details",
+            JOptionPane.PLAIN_MESSAGE
+    );
+    if (details == null) {
+        return; // User cancelled dialog
+    }
+    if (details.trim().isEmpty()) {
         JOptionPane.showMessageDialog(
                 this,
-                "Issue " + issue.getIssueId() + " (" + issueType + ") reported to "
-                + (enterprise != null ? enterprise.getName() : "Enterprise") + " Admin.",
-                "Issue Reported",
-                JOptionPane.INFORMATION_MESSAGE
+                "Issue description cannot be empty. Please enter details before submitting to Enterprise Admin.",
+                "Validation Error",
+                JOptionPane.WARNING_MESSAGE
         );
+        return;
     }
+    if (enterprise == null || enterprise.getWorkQueue() == null) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Unable to route issue: Enterprise queue is unavailable.",
+                "Routing Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
+    Business.WorkQueue.DispatchIssueRequest issue = new Business.WorkQueue.DispatchIssueRequest(
+            selectedReq.getOrderId(),
+            issueType,
+            details.trim()
+    );
+    issue.setSender(account);
+    enterprise.getWorkQueue().getWorkRequestList().add(issue);
+    if (account != null && account.getWorkQueue() != null) {
+        account.getWorkQueue().getWorkRequestList().add(issue);
+    }
+    JOptionPane.showMessageDialog(
+            this,
+            "Issue " + issue.getIssueId() + " (" + issueType + ") reported to "
+            + enterprise.getName() + " Admin.",
+            "Issue Reported",
+            JOptionPane.INFORMATION_MESSAGE
+    );
+}
 
     private DeliveryRiderProfile getRiderProfile(UserAccount rider) {
         if (organization instanceof LastMileDeliveryOrganization && rider != null) {
