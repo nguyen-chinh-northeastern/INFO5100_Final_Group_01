@@ -29,6 +29,7 @@ import javax.swing.JTable;
 /**
  *
  * @author Rachel Macaulay
+ * @author Chinh Nguyen (update)
  */
 public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -121,6 +122,17 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "This package has already been cleared and forwarded.", "Invalid Action", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        
+        if (selectedReq.getSourceOrder() != null) {
+            String orderStatus = selectedReq.getSourceOrder().getStatus();
+            if (Business.PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(orderStatus)
+                    || Business.PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(orderStatus)) {
+                JOptionPane.showMessageDialog(this,
+                        "Order " + selectedReq.getOrderId() + " is currently '" + orderStatus + "' and cannot be cleared.",
+                        "Order Blocked", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
 
         // Update CustomsClearanceRequest status with null check
         String officerName = (account != null) ? account.getUsername() : "Customs Officer";
@@ -195,6 +207,10 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
         selectedReq.setStatus("Held");
         selectedReq.setReceiver(account);
         selectedReq.setMessage("Held at Customs: " + reason.trim());
+        
+        if (selectedReq.getSourceOrder() != null) {
+            selectedReq.getSourceOrder().setStatus(Business.PlatformConstants.ORDER_ON_HOLD);
+        }
 
         JOptionPane.showMessageDialog(this, "Order " + selectedReq.getOrderId() + " placed on Customs Hold.");
         populateTable();
@@ -248,6 +264,7 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
                 return false;
             }
         });
+        tblCustoms.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(tblCustoms), BorderLayout.CENTER);
     }
 

@@ -486,6 +486,21 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
         
+        if ("Update Delivery Address".equalsIgnoreCase(actionType)) {
+            if (instructions.length() < 8 || !instructions.matches(".*\\d+.*") || !instructions.matches(".*[a-zA-Z]{2,}.*")) {
+                JOptionPane.showMessageDialog(this,
+                        "Please enter a valid street address including street number, street name, and city (e.g., 450 Market St, San Francisco, CA 94105).",
+                        "Invalid Address Format", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (instructions.contains("|")) {
+                JOptionPane.showMessageDialog(this,
+                        "Delivery address cannot contain the '|' character.",
+                        "Invalid Character", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        
         CrossBorderOrderRequest order = findOrderById(orderId);
         if (order == null) {
             JOptionPane.showMessageDialog(this,
@@ -493,10 +508,11 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                     "Invalid Order ID", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (PlatformConstants.ORDER_DELIVERED.equalsIgnoreCase(order.getStatus())) {
+        if (PlatformConstants.ORDER_DELIVERED.equalsIgnoreCase(order.getStatus())
+                || PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(order.getStatus())) {
             JOptionPane.showMessageDialog(this,
-                    "Order " + orderId + " has already been delivered and cannot be held, cancelled, or modified.",
-                    "Order Already Delivered", JOptionPane.WARNING_MESSAGE);
+                    "Order " + orderId + " is '" + order.getStatus() + "' and cannot be held, cancelled, or modified.",
+                    "Order Closed", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -694,7 +710,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
             if (wr instanceof CustomerComplaintRequest) {
                 CustomerComplaintRequest existing = (CustomerComplaintRequest) wr;
                 if (existing.getOrderId().equalsIgnoreCase(orderId)
-                        && !"Refund Rejected".equalsIgnoreCase(existing.getStatus())) {
+                        && !PlatformConstants.CLAIM_REJECTED.equalsIgnoreCase(existing.getStatus())) {
                     return existing;
                 }
             }

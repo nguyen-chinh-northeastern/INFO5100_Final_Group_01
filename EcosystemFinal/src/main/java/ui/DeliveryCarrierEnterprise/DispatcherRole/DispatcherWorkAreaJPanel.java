@@ -177,6 +177,20 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "This order has already been delivered.", "Invalid Action", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        
+        if (selectedReq.getSourceOrder() != null) {
+            String orderStatus = selectedReq.getSourceOrder().getStatus();
+            if (Business.PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(orderStatus)
+                    || Business.PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(orderStatus)) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Order " + selectedReq.getOrderId() + " is currently '" + orderStatus + "' and cannot be assigned to a rider.",
+                        "Order Blocked",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+        }
 
         // Prevent assigning riders without required cold-chain equipment
         String reqStorage = selectedReq.getStorageRequirement();
