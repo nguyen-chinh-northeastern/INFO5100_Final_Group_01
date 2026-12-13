@@ -9,7 +9,7 @@ INFO 5100 Final Project: Multi-Party Digital Ecosystem
 | Team Member Name | NUID | Assigned Role | Core Responsibilities |
 | :--- | :--- | :--- | :--- |
 | **Chinh Nguyen** | **3946343** | Enterprise 1: Food Ordering Platform | Reviews incoming customer orders, verifies destination country import rules, Dispatches orders to international food suppliers, and processes order hold or modification escalations |
-| **Lee Wang** | **3947002** | Enterprise 2: Overseas Food Supplier | Accepts food orders, assigns packing tickets, seals packaged food for export, dispatches shipments to customs|
+| **Lee Wang** | **3947002** | Enterprise 2: Overseas Food Supplier | Accepts food orders, assigns packing tickets, seals packaged food for export, dispatches shipments to customs |
 | **Rachel Macaulay** | **2082631** | Enterprise 3: Cross-Border Delivery Carrier | Verifies food import declarations and storage types, updates status based on successful clearance across the border or in event of a hold, assigns delivery to compatible DeliveryRiderProfile based on storage requirements, ensures timely assignment of a DeliveryRiderProfile to prevent spoilage, and tracks DeliveryRider performance |
 
 ---
@@ -52,6 +52,10 @@ git clone https://github.com/nguyen-chinh-northeastern/INFO5100_Final_Group_01.g
 
 4. **Run Application:**
 * Click the **Run Project** button (or press **F6**).
+
+### Contributing
+
+This GitHub repository includes an automated Claude code review workflow that triggers when a PR is created from a branch. The AI agent comments on the PR with code review findings, improving the quality of code that reaches human reviewers and reducing human reviewer workload.
 
 ---
 
@@ -231,7 +235,7 @@ The system initializes demo accounts via `ConfigureASystem` (with salted SHA-512
     * **Reproducible Seeded Data:** Used a fixed-seed `JavaFaker` instance (`new Faker(new Random(42))`) in `ConfigureASystem` so every team member tested against deterministic cross-border orders, regional hubs (`DestinationHubUtil`), cold-chain SLA windows, and rider performance histories.
 * **Team Collaboration Across Schedules**
   * **Challenge:** Team members worked on different schedules across enterprise modules (`PlatformRole`, `DeliveryCarrierEnterprise`, and `AdministrativeRole`), making synchronous sessions difficult.
-  * **Solution:** Divided ownership cleanly by enterprise package, aligned on shared `WorkQueue` handoff contracts early, and used asynchronous pull requests with peer code reviews before merging into `main`.
+  * **Solution:** Divided ownership cleanly by enterprise package, aligned on shared `WorkQueue` handoff contracts early, and used asynchronous pull requests with peer code reviews before merging into `main`. Implemented automated review agent as a first pass reviewer prior to human code review.
 
 ---
 
