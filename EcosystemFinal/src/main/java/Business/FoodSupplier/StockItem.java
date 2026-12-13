@@ -49,90 +49,46 @@ public class StockItem {
         this.lastUpdated = new Date();
     }
 
-    // =====================================================================
-    // TODO(Lee): behavior stubs. Each Javadoc has TASK / CONTRACT / PLAN.
-    // Contract tests: src/test/java/Business/FoodSupplier/StockItemContractTest.java
-    // Run them with:  mvn -f EcosystemFinal/pom.xml test -Pe2-contracts
-    // =====================================================================
-
     /**
      * Adds units delivered by an outside supplier to this stock line.
-     *
-     * <p><b>TASK (Lee):</b> Implement stock receiving for the Kitchen Inventory
-     * Clerk's "Receive Units" button.</p>
-     *
-     * <p><b>CONTRACT:</b></p>
-     * <ul>
-     *   <li>{@code units <= 0} → return {@code "Units received must be a positive number."}
-     *       and change nothing.</li>
-     *   <li>Otherwise → {@code quantityOnHand += units}, set {@code lastUpdated = new Date()},
-     *       return {@code null} (success).</li>
-     * </ul>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b></p>
-     * <ol>
-     *   <li>Guard: if {@code units <= 0} return the message above.</li>
-     *   <li>Increase {@code quantityOnHand} by {@code units}.</li>
-     *   <li>Stamp {@code lastUpdated}.</li>
-     *   <li>Return {@code null}.</li>
-     * </ol>
      *
      * @param units number of units received
      * @return {@code null} on success, otherwise a message for a WARNING dialog
      */
     public String receive(int units) {
-        // TODO(Lee): replace this stub with the CONTRACT above.
-        return SupplierWorkflow.NOT_IMPLEMENTED;
+        if (units <= 0) {
+            return "Units received must be a positive number.";
+        }
+        quantityOnHand += units;
+        lastUpdated = new Date();
+        return null;
     }
 
     /**
      * Removes units from this stock line because they were issued to the kitchen.
      *
-     * <p><b>TASK (Lee):</b> Implement stock issuing, used when the clerk fulfils an
-     * IngredientRestockRequest (see {@link SupplierWorkflow#issueStockForRestock}).</p>
-     *
-     * <p><b>CONTRACT:</b></p>
-     * <ul>
-     *   <li>{@code units <= 0} → return {@code "Units issued must be a positive number."},
-     *       change nothing.</li>
-     *   <li>{@code units > quantityOnHand} → return
-     *       {@code "Insufficient stock: only <quantityOnHand> <unit> of <name> on hand."}
-     *       (e.g. {@code "Insufficient stock: only 4 tins of Uji Matcha Powder on hand."}),
-     *       change nothing.</li>
-     *   <li>Otherwise → {@code quantityOnHand -= units}, stamp {@code lastUpdated},
-     *       return {@code null}.</li>
-     * </ul>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b></p>
-     * <ol>
-     *   <li>Guard non-positive units.</li>
-     *   <li>Guard insufficient stock (build the message with the current quantity, unit, name).</li>
-     *   <li>Subtract, stamp {@code lastUpdated}, return {@code null}.</li>
-     * </ol>
-     *
      * @param units number of units to issue
      * @return {@code null} on success, otherwise a message for an ERROR dialog
      */
     public String issue(int units) {
-        // TODO(Lee): replace this stub with the CONTRACT above.
-        return SupplierWorkflow.NOT_IMPLEMENTED;
+        if (units <= 0) {
+            return "Units issued must be a positive number.";
+        }
+        if (units > quantityOnHand) {
+            return "Insufficient stock: only " + quantityOnHand + " " + unit + " of " + name + " on hand.";
+        }
+        quantityOnHand -= units;
+        lastUpdated = new Date();
+        return null;
     }
 
     /**
      * Tells the clerk whether this line needs reordering.
      *
-     * <p><b>TASK (Lee):</b> Drive the "Stock Status" column (LOW / OK).</p>
-     *
-     * <p><b>CONTRACT:</b> return {@code true} when {@code quantityOnHand <= reorderLevel},
-     * otherwise {@code false}. (4 on hand with reorder level 10 → LOW; 10/10 → LOW; 11/10 → OK.)</p>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b> one comparison.</p>
-     *
      * @return {@code true} if the item is at or below its reorder level
      */
     public boolean isLowStock() {
-        // TODO(Lee): replace this stub with the CONTRACT above.
-        return false;
+        return quantityOnHand <= reorderLevel;
     }
 
     // =====================================================================
