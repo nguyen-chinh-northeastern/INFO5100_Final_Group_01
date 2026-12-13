@@ -199,10 +199,25 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
-        String reason = JOptionPane.showInputDialog(this, "Enter reason for customs hold:", "Customs Hold", JOptionPane.QUESTION_MESSAGE);
-        if (reason == null || reason.trim().isEmpty()) {
+        String reason = JOptionPane.showInputDialog(
+                this,
+                "Enter reason for customs hold (required):",
+                "Customs Hold",
+                JOptionPane.QUESTION_MESSAGE
+        );
+        if (reason == null) {
+            return; // User cancelled dialog
+        }
+        if (reason.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "A reason is required to place a package on Customs Hold.",
+                    "Validation Error",
+                    JOptionPane.WARNING_MESSAGE
+            );
             return;
         }
+
 
         selectedReq.setStatus("Held");
         selectedReq.setReceiver(account);
