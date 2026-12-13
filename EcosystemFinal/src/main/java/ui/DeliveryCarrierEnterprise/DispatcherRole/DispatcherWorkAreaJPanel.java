@@ -306,6 +306,15 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         );
         return;
     }
+    if (account == null) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Unable to report issue: Dispatcher account is unavailable.",
+                "Routing Error",
+                JOptionPane.ERROR_MESSAGE
+        );
+        return;
+    }
     Business.WorkQueue.DispatchIssueRequest issue = new Business.WorkQueue.DispatchIssueRequest(
             selectedReq.getOrderId(),
             issueType,
@@ -313,7 +322,7 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
     );
     issue.setSender(account);
     enterprise.getWorkQueue().getWorkRequestList().add(issue);
-    if (account != null && account.getWorkQueue() != null) {
+    if (account.getWorkQueue() != null) {
         account.getWorkQueue().getWorkRequestList().add(issue);
     }
     JOptionPane.showMessageDialog(
