@@ -19,7 +19,11 @@ import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.CustomerComplaintRequest;
 import Business.WorkQueue.CustomsClearanceRequest;
+import Business.WorkQueue.IngredientRestockRequest;
+import Business.WorkQueue.KitchenPrepTicketRequest;
 import Business.WorkQueue.LastMileDeliveryRequest;
+import Business.FoodSupplier.StockItem;
+import Business.Organization.StockInventoryOrganization;
 import Business.WorkQueue.OrderModificationRequest;
 import com.github.javafaker.Faker;
 import java.util.ArrayList;
@@ -35,6 +39,7 @@ import Business.DeliveryCarrier.DestinationHubUtil;
  * @author rrheg
  * @author Chinh Nguyen (update)
  * @author Rachel Macaulay (update)
+ * @author Lee Wang (update)
  */
 public class ConfigureASystem {
 
@@ -90,7 +95,7 @@ public class ConfigureASystem {
         // Enterprise 2 (Overseas Food Supplier) accounts
         UserAccount supplierAcc = createStaffAccount(packingOrg, "supplier", "pass123",
                 faker.name().fullName(), new Business.Role.RestaurantManagerRole());
-        UserAccount chefAcc = createStaffAccount(packingOrg, "chef", "pass123",
+        UserAccount chefAcc = createStaffAccount(packingOrg, "headchef", "pass123",
                 faker.name().fullName(), new Business.Role.HeadChefRole());
         UserAccount clerkAcc = createStaffAccount(inventoryOrg, "clerk", "pass123",
                 faker.name().fullName(), new Business.Role.KitchenInventoryClerkRole());
@@ -141,14 +146,36 @@ public class ConfigureASystem {
         }
 
         seedUnifiedEcosystemRequests(
-                coordinatorAcc, supportAcc, auditorAcc, supplierAcc, chefAcc,
+                coordinatorAcc, supportAcc, auditorAcc, supplierAcc, chefAcc, clerkAcc,
                 platformOpsOrg, supportRefundOrg, packingOrg, inventoryOrg,
                 customsOrg, lastMileOrg, customsUa,
                 riderUa1, riderUa2, riderUa3,
                 profile1, profile2, profile3, faker
         );
 
+        // Enterprise 2 admin (created last so earlier Faker names stay unchanged)
+        createEnterpriseAdmin(supplierEnt, "supplieradmin", "pass123", faker.name().fullName());
+
+        // Enterprise 2 stock & packaging catalog (Kitchen Inventory Clerk)
+        seedSupplierStock((StockInventoryOrganization) inventoryOrg);
+
         return system;
+    }
+
+    /**
+     * Seeds Global Snack Kitchen's stock catalog: 5 ingredients and 3 packaging
+     * supplies, three of them at or below their reorder level (LOW) for the demo.
+     */
+    private static void seedSupplierStock(StockInventoryOrganization inventoryOrg) {
+        List<StockItem> stock = inventoryOrg.getStockItems();
+        stock.add(new StockItem("Uji Matcha Powder", "Ingredient", "tins", 4, 10));            // LOW
+        stock.add(new StockItem("Belgian Dark Couverture", "Ingredient", "kg", 40, 15));
+        stock.add(new StockItem("Korean Gochugaru Flakes", "Ingredient", "kg", 25, 10));
+        stock.add(new StockItem("Sicilian Olive Oil", "Ingredient", "bottles", 60, 20));
+        stock.add(new StockItem("Almond Flour", "Ingredient", "kg", 8, 12));                    // LOW
+        stock.add(new StockItem("Vacuum Seal Pouches", "Packaging", "packs", 300, 100));
+        stock.add(new StockItem("Insulated Cold-Pack Liners", "Packaging", "units", 35, 50));   // LOW
+        stock.add(new StockItem("Export Cartons 40x30cm", "Packaging", "boxes", 120, 40));
     }
 
     private static UserAccount createEnterpriseAdmin(Enterprise enterprise, String username, String password, String fullName) {
@@ -163,7 +190,7 @@ public class ConfigureASystem {
 
     private static void seedUnifiedEcosystemRequests(
             UserAccount coordinatorAcc, UserAccount supportAcc, UserAccount auditorAcc,
-            UserAccount supplierAcc, UserAccount chefAcc,
+            UserAccount supplierAcc, UserAccount chefAcc, UserAccount clerkAcc,
             Organization platformOpsOrg, Organization supportRefundOrg,
             Organization packingOrg, Organization inventoryOrg,
             Organization customsOrg, Organization lastMileOrg, UserAccount customsUa,
@@ -436,15 +463,69 @@ public class ConfigureASystem {
         }
 
         // Workflow 4: Enterprise 2 Kitchen Prep & Ingredient Restock
-        Business.WorkQueue.KitchenPrepTicketRequest sampleTicket
-                = new Business.WorkQueue.KitchenPrepTicketRequest(order1, "Verify allergen seal & cold-pack");
+        // Prep tickets cover every stage so each supplier screen has something to act on:
+        //   order1 (Submitted)          -> Queued         (Head Chef can claim it)
+        //   seeded order #0 (Submitted) -> In Preparation (claimed by headchef; can be completed)
+        //   order2 + seeded #1, #2      -> Prepared       (Manager can Pack & Forward to Customs)
+        KitchenPrepTicketRequest sampleTicket = new KitchenPrepTicketRequest(order1, "Verify allergen seal & cold-pack");
         sampleTicket.setSender(supplierAcc);
+        order1.setReceiver(supplierAcc);
         packingOrg.getWorkQueue().getWorkRequestList().add(sampleTicket);
 
-        Business.WorkQueue.IngredientRestockRequest sampleRestock
-                = new Business.WorkQueue.IngredientRestockRequest("Uji Matcha Powder (5kg tins)", 15, "High", "Low stock for Tokyo Matcha Snack Box");
+        seedPrepTicket(packingOrg, seededOrders.get(0), "Double-wrap ramen packs against humidity",
+                PlatformConstants.TICKET_IN_PREP, supplierAcc, chefAcc);
+        seedPrepTicket(packingOrg, order2, "Ice-pack truffles; fragile label on all sides",
+                PlatformConstants.TICKET_PREPARED, supplierAcc, chefAcc);
+        seedPrepTicket(packingOrg, seededOrders.get(1), "Standard export packaging & seal",
+                PlatformConstants.TICKET_PREPARED, supplierAcc, chefAcc);
+        seedPrepTicket(packingOrg, seededOrders.get(2), "Gift-wrap and add bilingual ingredient label",
+                PlatformConstants.TICKET_PREPARED, supplierAcc, chefAcc);
+
+        // Restock requests in every state (names match the stock catalog seeded in seedSupplierStock)
+        IngredientRestockRequest sampleRestock = new IngredientRestockRequest(
+                "Uji Matcha Powder", 15, "High", "Low stock for Tokyo Matcha Snack Box");
         sampleRestock.setSender(chefAcc);
         inventoryOrg.getWorkQueue().getWorkRequestList().add(sampleRestock);
+
+        seedRestock(inventoryOrg, "Vacuum Seal Pouches", 50, "Standard",
+                "Weekly packing-line top-up", PlatformConstants.RESTOCK_REQUESTED, chefAcc, null, null);
+        seedRestock(inventoryOrg, "Insulated Cold-Pack Liners", 60, "Critical",
+                "Frozen macaron orders this week", PlatformConstants.RESTOCK_REQUESTED, chefAcc, null, null);
+        seedRestock(inventoryOrg, "Belgian Dark Couverture", 10, "High",
+                "Truffle assortment batch", PlatformConstants.RESTOCK_FULFILLED, chefAcc, clerkAcc,
+                "Issued from cold room B");
+        seedRestock(inventoryOrg, "Sicilian Pistachio Paste", 5, "Standard",
+                "Seasonal gift box trial", PlatformConstants.RESTOCK_DECLINED, chefAcc, clerkAcc,
+                "Not stocked; supplier backorder until next month");
+    }
+
+    /** Adds a kitchen prep ticket for an order in the given status (Enterprise 2 seed helper). */
+    private static void seedPrepTicket(Organization packingOrg, CrossBorderOrderRequest order, String notes,
+            String status, UserAccount manager, UserAccount chef) {
+        KitchenPrepTicketRequest ticket = new KitchenPrepTicketRequest(order, notes);
+        ticket.setSender(manager);
+        ticket.setStatus(status);
+        ticket.setReceiver(chef);
+        if (PlatformConstants.TICKET_PREPARED.equals(status)) {
+            ticket.setResolveDate(new Date());
+            order.setStatus(PlatformConstants.ORDER_PACKED);
+        }
+        order.setReceiver(manager);
+        packingOrg.getWorkQueue().getWorkRequestList().add(ticket);
+    }
+
+    /** Adds an ingredient restock request in the given status (Enterprise 2 seed helper). */
+    private static void seedRestock(Organization inventoryOrg, String item, int qty, String urgency, String notes,
+            String status, UserAccount chef, UserAccount clerk, String clerkNote) {
+        IngredientRestockRequest req = new IngredientRestockRequest(item, qty, urgency, notes);
+        req.setSender(chef);
+        req.setStatus(status);
+        if (clerk != null) {
+            req.setReceiver(clerk);
+            req.setResolveDate(new Date());
+            req.setMessage(notes + " | Clerk: " + clerkNote);
+        }
+        inventoryOrg.getWorkQueue().getWorkRequestList().add(req);
     }
 
 }

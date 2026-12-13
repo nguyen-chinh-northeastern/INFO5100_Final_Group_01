@@ -28,7 +28,7 @@ class WorkAreaSmokeTest {
 
     @BeforeAll
     static void seed() {
-        system = ConfigureASystem.configure();
+        system = TestEcosystem.get();
     }
 
     @Test
