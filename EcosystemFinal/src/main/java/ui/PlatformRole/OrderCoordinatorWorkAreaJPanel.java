@@ -10,6 +10,8 @@ import Business.Organization.PlatformOperationsOrganization;
 import Business.PlatformConstants;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
+import Business.WorkQueue.CustomsClearanceRequest;
+import Business.WorkQueue.LastMileDeliveryRequest;
 import Business.WorkQueue.OrderModificationRequest;
 import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
@@ -80,6 +82,10 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         cmbCountry = new javax.swing.JComboBox<>();
         chkCompliance = new javax.swing.JCheckBox();
         btnDispatch = new javax.swing.JButton();
+        lblRecipient = new javax.swing.JLabel();
+        txtRecipient = new javax.swing.JTextField();
+        lblAddress = new javax.swing.JLabel();
+        txtAddress = new javax.swing.JTextField();
         supportPanel = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblEscalations = new javax.swing.JTable();
@@ -160,29 +166,52 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
 
+        lblRecipient.setText("Recipient:");
+
+        lblAddress.setText("Delivery Address:");
+
         javax.swing.GroupLayout dispatchPanelLayout = new javax.swing.GroupLayout(dispatchPanel);
         dispatchPanel.setLayout(dispatchPanelLayout);
         dispatchPanelLayout.setHorizontalGroup(
             dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(dispatchPanelLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(lblFoodItem)
-                .addGap(18, 18, 18)
                 .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(chkCompliance)
                     .addGroup(dispatchPanelLayout.createSequentialGroup()
+                        .addComponent(lblFoodItem)
+                        .addGap(18, 18, 18)
                         .addComponent(cmbFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnDispatch)
                             .addGroup(dispatchPanelLayout.createSequentialGroup()
                                 .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, dispatchPanelLayout.createSequentialGroup()
+                                .addGap(0, 1, Short.MAX_VALUE)
+                                .addComponent(btnDispatch)
+                                .addContainerGap(310, Short.MAX_VALUE))))
+                    .addGroup(dispatchPanelLayout.createSequentialGroup()
+                        .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(dispatchPanelLayout.createSequentialGroup()
                                 .addComponent(lblDestination)
                                 .addGap(18, 18, 18)
-                                .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(135, Short.MAX_VALUE))
+                                .addComponent(cmbCountry, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(dispatchPanelLayout.createSequentialGroup()
+                                .addComponent(lblRecipient)
+                                .addGap(18, 18, 18)
+                                .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(chkCompliance)
+                                    .addGroup(dispatchPanelLayout.createSequentialGroup()
+                                        .addComponent(txtRecipient, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(lblAddress)
+                                        .addGap(18, 18, 18)
+                                        .addComponent(txtAddress, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
+
+        dispatchPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblFoodItem, lblRecipient});
+
         dispatchPanelLayout.setVerticalGroup(
             dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(dispatchPanelLayout.createSequentialGroup()
@@ -194,10 +223,16 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                     .addComponent(lblFoodItem)
                     .addComponent(lblDestination))
                 .addGap(18, 18, 18)
+                .addGroup(dispatchPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblRecipient)
+                    .addComponent(txtRecipient, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblAddress)
+                    .addComponent(txtAddress, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
                 .addComponent(chkCompliance)
                 .addGap(18, 18, 18)
                 .addComponent(btnDispatch)
-                .addContainerGap(79, Short.MAX_VALUE))
+                .addContainerGap(39, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout crossBorderPanelLayout = new javax.swing.GroupLayout(crossBorderPanel);
@@ -207,8 +242,8 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             .addGroup(crossBorderPanelLayout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(crossBorderPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1)
-                    .addComponent(dispatchPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(dispatchPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1))
                 .addContainerGap())
         );
         crossBorderPanelLayout.setVerticalGroup(
@@ -432,18 +467,30 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         String foodItem = (String) cmbFoodItem.getSelectedItem();
         String country = (String) cmbCountry.getSelectedItem();
         int quantity = (int) spnQuantity.getValue();
+        String recipient = txtRecipient.getText();
+        String address = txtAddress.getText();
+        
         if (foodItem == null || country == null) {
             JOptionPane.showMessageDialog(this,
                     "Please select a food item and destination country.",
                     "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        
+        if (recipient.isEmpty() || address.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please enter both Recipient Name and Delivery Address.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
         if (quantity <= 0) {
             JOptionPane.showMessageDialog(this,
                     "Please enter a positive number.",
                     "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        
         if (!chkCompliance.isSelected()) {
             JOptionPane.showMessageDialog(this,
                     "Please verify import rules before dispatching.",
@@ -459,7 +506,8 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
-        CrossBorderOrderRequest request = new CrossBorderOrderRequest(foodItem, quantity, country);
+        CrossBorderOrderRequest request = new CrossBorderOrderRequest(
+                foodItem, quantity, country, recipient, address);
         request.setSender(userAccount);
 
         userAccount.getWorkQueue().getWorkRequestList().add(request);
@@ -468,10 +516,13 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         cmbFoodItem.setSelectedIndex(0);
         cmbCountry.setSelectedIndex(0);
         spnQuantity.setValue(0);
+        txtRecipient.setText("");
+        txtAddress.setText("");
         chkCompliance.setSelected(false);
         populateAllTables();
 
-        JOptionPane.showMessageDialog(this, "Order " + request.getOrderId() + " dispatched to " + targetPackingOrg.getName() + ".");
+        JOptionPane.showMessageDialog(this, 
+                "Order " + request.getOrderId() + " dispatched to " + targetPackingOrg.getName() + ".");
         
     }//GEN-LAST:event_btnDispatchActionPerformed
 
@@ -548,6 +599,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JLabel lblAddress;
     private javax.swing.JLabel lblDestination;
     private javax.swing.JLabel lblEscAction;
     private javax.swing.JLabel lblEscCoordinator;
@@ -557,6 +609,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblEscSupportAgent;
     private javax.swing.JLabel lblFoodItem;
     private javax.swing.JLabel lblOpsNote;
+    private javax.swing.JLabel lblRecipient;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JButton refreshJButton;
     private javax.swing.JSpinner spnQuantity;
@@ -564,6 +617,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JTabbedPane tabbedPane;
     private javax.swing.JTable tblEscalations;
     private javax.swing.JTable tblOrders;
+    private javax.swing.JTextField txtAddress;
     private javax.swing.JTextField txtEscAction;
     private javax.swing.JTextField txtEscCoordinator;
     private javax.swing.JTextArea txtEscDetails;
@@ -571,6 +625,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JTextField txtEscReqId;
     private javax.swing.JTextField txtEscSupportAgent;
     private javax.swing.JTextField txtOpsNote;
+    private javax.swing.JTextField txtRecipient;
     // End of variables declaration//GEN-END:variables
 
     /**
@@ -699,11 +754,20 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         }
 
         String note = txtOpsNote.getText();
+        String rawMsg = req.getMessage() != null ? req.getMessage() : "";
         if (!note.isEmpty()) {
-            req.setMessage(req.getMessage() + " | Ops: " + note);
+            req.setMessage(rawMsg + " | Ops: " + note);
         }
         req.setStatus(decisionStatus);
         req.setResolveDate(new Date());
+        
+        if ("Change Applied".equals(decisionStatus)
+                && "Update Delivery Address".equalsIgnoreCase(req.getActionType())) {
+            String newAddress = !note.isEmpty() ? note : extractUpdatedAddress(rawMsg);
+            if (!newAddress.isEmpty()) {
+                syncUpdatedAddressAcrossEcosystem(req.getOrderId(), newAddress);
+            }
+        }
 
         txtOpsNote.setText("");
         populateAllTables();
@@ -767,5 +831,49 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             }
         }
         
+    }
+
+    /**
+     * Extracts the updated street address from a formatted escalation message
+     * (e.g., "Update Delivery Address: 123 Main St").
+     */
+    private String extractUpdatedAddress(String message) {
+        int colonIdx = message.indexOf(':');
+        if (colonIdx >= 0 && colonIdx + 1 < message.length()) {
+            return message.substring(colonIdx + 1).trim();
+        }
+        return "";
+    }
+
+    /**
+     * Propagates a confirmed delivery address change to all active
+     * CrossBorderOrderRequest, CustomsClearanceRequest, and LastMileDeliveryRequest
+     * instances matching the given order ID.
+     */
+    private void syncUpdatedAddressAcrossEcosystem(String orderId, String newAddress) {
+        if (orderId == null || business == null) {
+            return;
+        }
+        for (Network network : business.getNetworkList()) {
+            for (Enterprise ent : network.getEnterpriseDirectory().getEnterpriseList()) {
+                for (Organization org : ent.getOrganizationDirectory().getOrganizationList()) {
+                    if (org.getWorkQueue() == null) {
+                        continue;
+                    }
+                    for (WorkRequest wr : org.getWorkQueue().getWorkRequestList()) {
+                        if (wr instanceof CrossBorderOrderRequest cbo
+                                && orderId.equals(cbo.getOrderId())) {
+                            cbo.setDeliveryAddress(newAddress);
+                        } else if (wr instanceof CustomsClearanceRequest ccr
+                                && orderId.equals(ccr.getOrderId())) {
+                            ccr.setDeliveryAddress(newAddress);
+                        } else if (wr instanceof LastMileDeliveryRequest lmdr
+                                && orderId.equals(lmdr.getOrderId())) {
+                            lmdr.setDeliveryAddress(newAddress);
+                        }
+                    }
+                }
+            }
+        }
     }
 }

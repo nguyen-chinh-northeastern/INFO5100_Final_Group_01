@@ -170,12 +170,18 @@ public class ConfigureASystem {
         int[] holdWindows = {72, 24, 12};
 
         // Workflow 1: Cross-Enterprise Orders (Platform -> Supplier -> Customs -> Last-Mile)
-        CrossBorderOrderRequest order1 = new CrossBorderOrderRequest("Tokyo Matcha Snack Box", 2, "United States");
+        CrossBorderOrderRequest order1 = new CrossBorderOrderRequest(
+                "Tokyo Matcha Snack Box", 2, "United States",
+                "Hannah Abbott", "742 Evergreen Terrace, Los Angeles, CA 90012"
+        );
         order1.setSender(coordinatorAcc);
         coordinatorAcc.getWorkQueue().getWorkRequestList().add(order1);
         packingOrg.getWorkQueue().getWorkRequestList().add(order1);
 
-        CrossBorderOrderRequest order2 = new CrossBorderOrderRequest("Belgian Truffle Assortment", 1, "Canada");
+        CrossBorderOrderRequest order2 = new CrossBorderOrderRequest(
+                "Belgian Truffle Assortment", 1, "Canada",
+                "Liam Vance", "210 King Street West, Toronto, ON M5H 1K4"
+        );
         order2.setSender(coordinatorAcc);
         order2.setStatus("Packed & Sealed");
         coordinatorAcc.getWorkQueue().getWorkRequestList().add(order2);
@@ -213,6 +219,9 @@ public class ConfigureASystem {
             String recipient = faker.name().fullName();
             double hubToCustHours = Math.round((0.5 + faker.random().nextDouble() * 1.8) * 10.0) / 10.0;
 
+            order.setRecipientName(recipient);
+            order.setDeliveryAddress(routeInfo[2]);
+         
             if (i < 3) {
                 // Stage A: Still at Enterprise 1 & 2 ("Submitted" or "Packed & Sealed")
                 order.setStatus(i == 0 ? PlatformConstants.ORDER_SUBMITTED : PlatformConstants.ORDER_PACKED);
@@ -284,8 +293,14 @@ public class ConfigureASystem {
                     // Assigned or Out for Delivery with matching regional rider
                     int rIdx = i % riders.length;
                     UserAccount assignedRider = riders[rIdx];
+                    String region = profiles[rIdx].getServiceRegion();
+                    String[] riderRoute = DestinationHubUtil.resolveRegionalRoute(region, faker);
+
+                    order.setDestinationCountry(region);
+                    order.setDeliveryAddress(riderRoute[2]);
+                    order.setMessage(item + " -> " + region);
+                    
                     lmdr.setDestinationCountry(profiles[rIdx].getServiceRegion());
-                    String[] riderRoute = DestinationHubUtil.resolveRegionalRoute(profiles[rIdx].getServiceRegion(), faker);
                     lmdr.setCustomsPort(riderRoute[0]);
                     lmdr.setDispatchHub(riderRoute[1]);
                     lmdr.setDeliveryAddress(riderRoute[2]);
@@ -307,6 +322,10 @@ public class ConfigureASystem {
                 int safeStorageIdx = (assignedRider == riderUa1) ? (i % 2) : (i % storageTypes.length);
                 String region = riderProfile.getServiceRegion();
                 String[] riderRoute = DestinationHubUtil.resolveRegionalRoute(region, faker);
+
+                order.setDestinationCountry(region);
+                order.setDeliveryAddress(riderRoute[2]);
+                order.setMessage(item + " -> " + region);
 
                 double speedFactor = (assignedRider == riderUa3)
                         ? (0.75 + faker.random().nextDouble() * 0.17)

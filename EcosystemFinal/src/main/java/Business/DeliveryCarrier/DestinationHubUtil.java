@@ -9,14 +9,21 @@ import com.github.javafaker.Faker;
 /**
  *
  * @author Rachel Macaulay
+ * @author Chinh Nguyen (update)
  */
 
 public class DestinationHubUtil {
 
+    // Convenience overload for live orders when customer deliveryAddress is already provided
+    public static String[] resolveRegionalRoute(String destinationCountry) {
+        return resolveRegionalRoute(destinationCountry, null);
+    }
+    
     // Returns [customsPort, dispatchHub, fakerLocalAddress]
     public static String[] resolveRegionalRoute(String destinationCountry, Faker faker) {
         String country = destinationCountry != null ? destinationCountry.trim() : "United States";
-        String street = faker.address().streetAddress();
+        String street = (faker != null) ? faker.address().streetAddress() : "100 Central Logistics Way";
+        String zip = (faker != null) ? faker.number().digits(5) : "90012";
 
         switch (country) {
             case "Canada":
@@ -107,7 +114,7 @@ public class DestinationHubUtil {
                 return new String[]{
                     "LAX International Cargo Terminal, Los Angeles, CA",
                     "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA",
-                    street + ", Los Angeles, CA " + faker.number().digits(5)
+                    street + ", Los Angeles, CA " + zip
                 };
         }
     }

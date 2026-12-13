@@ -49,6 +49,7 @@ import ui.DeliveryCarrierEnterprise.RouteTrackerPanel;
 /**
  *
  * @author Rachel Macaulay
+ * @author Chinh Nguyen (update)
  */
 public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -442,8 +443,6 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
                 return;
             }
             LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
-            String customsPort = "LAX International Cargo Terminal, Los Angeles, CA";
-            String dispatchHub = "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
             MapRouter.openDeliveryRoute(req.getCustomsPort(), req.getDispatchHub(), req.getDeliveryAddress());
 
         });

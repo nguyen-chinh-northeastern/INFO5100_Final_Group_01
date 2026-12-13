@@ -554,11 +554,11 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
     }//GEN-LAST:event_btnQueryEscOrderActionPerformed
 
     private void cmbComplaintOrderIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbComplaintOrderIdActionPerformed
-        txtEscFoodItem.setText("");
+        txtComplaintFoodItem.setText("");
     }//GEN-LAST:event_cmbComplaintOrderIdActionPerformed
 
     private void cmbEscOrderIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbEscOrderIdActionPerformed
-        // TODO add your handling code here:
+        txtEscFoodItem.setText("");
     }//GEN-LAST:event_cmbEscOrderIdActionPerformed
 
 
@@ -774,20 +774,28 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
         String senderName = (order.getSender() != null) ? order.getSender().getUsername() : "N/A";
         String receiverName = (order.getReceiver() != null) ? order.getReceiver().getUsername() : "Unassigned";
-
+        String recipientName = (order.getRecipientName() != null && !order.getRecipientName().isEmpty())
+                ? order.getRecipientName() : "N/A";
+        String deliveryAddress = (order.getDeliveryAddress() != null && !order.getDeliveryAddress().isEmpty())
+                ? order.getDeliveryAddress() : "N/A";
+        
         String details = String.format(
                 """
                 Order ID: %s
                 Food Item: %s
                 Quantity: %d
+                Recipient: %s
                 Destination: %s
+                Delivery Address: %s
                 Current Status: %s
                 Dispatched By: %s
                 Current Handler: %s""",
                 order.getOrderId(),
                 order.getFoodItem(),
                 order.getQuantity(),
+                recipientName,
                 order.getDestinationCountry(),
+                deliveryAddress,
                 order.getStatus(),
                 senderName,
                 receiverName
