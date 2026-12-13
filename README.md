@@ -16,15 +16,18 @@ INFO 5100 Final Project: Multi-Party Digital Ecosystem
 
 ## 2. Project Overview
 
-The **Global Food Delivery Network** is a Java project that demonstrates the value of building an ecosystem that connects independent enterprises into a cooperative network. Food delivery applications bring value to consumers and restaurants by enabling customers to order food quickly and broadening supplier reach. While international delivery operates on a longer timescale, there is an opportunity to scale this model across national boundaries using strong software design principles. Today, when retail customers order packaged food products and snack boxes from small overseas suppliers, the ordering platform, the overseas food supplier, and the cross-border customs and delivery carriers operate in disconnected systems, leading to order delays, customs bottlenecks, and slow customer support. By applying object-oriented software engineering, we can create a scalable multi-enterprise platform that models distinct work request workflows, cross-border clearance rules, and role-based user permissions:
+The **Global Food Delivery Network** is a Java project that demonstrates the value of building an ecosystem that connects independent enterprises into a cooperative network. Food delivery applications bring value to consumers and restaurants by enabling customers to order food quickly and broadening supplier reach. While international delivery operates on a longer timescale, there is an opportunity to scale this model across national boundaries using strong software design principles. Today, when retail customers order packaged food products and snack boxes from small overseas suppliers, the ordering platform, the overseas food supplier, and the cross-border customs and delivery carriers operate in disconnected systems, leading to order delays, customs bottlenecks, and slow customer support. By applying object-oriented software engineering, the platform models distinct work request workflows, cross-border clearance rules, and role-based user permissions across three enterprises (`WorldBite App - US`, `Global Snack Kitchen - Asia/EU`, and `SwiftGlobal Logistics`):
 
-- **Enforce Secure Access Controls:** Authenticates credentials through a user account directory using salted SHA-512 hashing, enforcing role-based authorization in MainJFrame to ensure users only access their assigned work areas.
-- **Maintain Architectural Modularity:** Decouples core business domain entities from authentication logic and Swing UI presentation.
-- **Role-Based Functionality:** Utilizes class inheritance to dynamically render roles and their associated workflows
+- **Enforce Secure Access Controls:** Authenticates credentials through `UserAccountDirectory` using salted SHA-512 hashing (`PasswordUtil`), enforcing role-based authorization in `MainJFrame` so users only access their assigned work areas.
+- **Maintain Architectural Modularity:** Decouples core business domain entities (`Business.*`), persistence (`DB4OUtil`), route launching (`MapRouter`), and Swing UI presentation (`ui.*`).
+- **Role-Based Functionality:** Uses inheritance from `Role` and `Organization` to dynamically render role-specific work areas and workflows.
 - **Core Implemented Use Cases:**
-  - **Customer Order Dispatch:** TkTk.
-  - **Customer Refund Claim:** TkTk.
-  - **Order Hold / Modification Escalation:** TkTk.
+  - **Customer Order Dispatch & Fulfillment:** `OrderCoordinatorRole` dispatches `CrossBorderOrderRequest` orders to `PackingFulfillmentOrganization`, where `RestaurantManagerRole` and `HeadChefRole` coordinate `KitchenPrepTicketRequest` preparation and forward packed shipments as `CustomsClearanceRequest` records to `CustomsClearanceOrganization`.
+  - **Kitchen Ingredient Replenishment:** `HeadChefRole` submits `IngredientRestockRequest` tickets to `StockInventoryOrganization`, where `KitchenInventoryClerkRole` approves or declines restocking with stock notes.
+  - **Customs Clearance & Cold-Chain Last-Mile Delivery:** `CustomsOfficerRole` clears shipments into `LastMileDeliveryOrganization` as `LastMileDeliveryRequest` items with storage requirements (`Ambient (Dry)`, `Refrigerated (2-8°C)`, `Frozen (-18°C)`), hold windows (`72h`, `24h`, `12h`), and transit leg estimates for `DispatcherRole` and `DeliveryRiderRole`.
+  - **Customer Refund Claim:** `CustomerSupportRole` logs `CustomerComplaintRequest` items into `SupportRefundOrganization`, and `RefundAuditorRole` claims and approves or rejects refunds with audit notes.
+  - **Order Hold / Modification Escalation:** `CustomerSupportRole` escalates `OrderModificationRequest` items (`Hold Shipment`, `Cancel Order`, `Update Delivery Address`) to `PlatformOperationsOrganization`, where `OrderCoordinatorRole` applies changes and synchronizes status or address updates across active requests in the ecosystem.
+
 
 ---
 
@@ -103,6 +106,14 @@ o	Self-assigns compatible unassigned deliveries when maintaining good standing (
 ---
 
 ## 6. Usage Instructions
+1. Launch `MainJFrame` and sign in with one of the demo accounts below (pressing **Enter** submits the login form).
+2. To run an end-to-end cross-border order:
+   - Sign in as `coordinator` and dispatch a new order on **Cross-Border Dispatch** (recipient name, delivery address, positive quantity, and **Import Rules Verified** checked).
+   - Sign in as `supplier` to send a prep ticket to the kitchen (`chef` can claim and complete it, or submit an ingredient restock request handled by `clerk`), then click **Pack & Forward to Customs** with an origin country and storage requirement.
+   - Sign in as `customs` and click **Clear & Forward to Dispatch**.
+   - Sign in as `dispatcher`, select the cleared shipment, and assign it to a rider matching both the destination country and required storage type.
+   - Sign in as the assigned rider (`rider1`, `rider2`, or `rider3`), click **Start Delivery**, optionally attach a proof photo and doorstep note, and click **Confirm Delivered**.
+3. Click **Logout** or close the application window to persist all changes to `Databank.db4o` via `DB4OUtil`.
 
 
 ## 7. Testing Guide
@@ -110,7 +121,7 @@ o	Self-assigns compatible unassigned deliveries when maintaining good standing (
 ### 1. Pre-Configured Demo Credentials
 The system initializes demo accounts via `ConfigureASystem` (with salted SHA-512 password hashing and DB4O persistence) to test authentication, cross-enterprise work queues, and role-specific access boundaries:
 
-| Enterprise / Scope | Organization | Role | Username | Password |
+| **Enterprise / Scope** | **Organization** | **Role** | **Username** | **Password** |
 | :--- | :--- | :--- | :--- | :--- |
 | **System Level** | Ecosystem | System Admin | `sysadmin` | `sysadmin` |
 | **WorldBite App - US** | Enterprise Admin | Platform Admin | `platformadmin` | `pass123` |
@@ -118,46 +129,48 @@ The system initializes demo accounts via `ConfigureASystem` (with salted SHA-512
 | **WorldBite App - US** | Support & Refund | Customer Support Agent | `support` | `pass123` |
 | **WorldBite App - US** | Support & Refund | Refund Auditor | `auditor` | `pass123` |
 | **Global Snack Kitchen - Asia/EU** | Packing & Fulfillment | Restaurant Manager | `supplier` | `pass123` |
+| **Global Snack Kitchen - Asia/EU** | Packing & Fulfillment | Head Chef | `chef` | `pass123` |
+| **Global Snack Kitchen - Asia/EU** | Stock & Inventory | Kitchen Inventory Clerk | `clerk` | `pass123` |
 | **SwiftGlobal Logistics** | Enterprise Admin | Carrier Admin | `carrieradmin` | `carrieradmin` |
 | **SwiftGlobal Logistics** | Customs Clearance | Customs Officer | `customs` | `customs` |
 | **SwiftGlobal Logistics** | Last-Mile Delivery | Logistics Dispatcher | `dispatcher` | `dispatcher` |
-| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (US) | `rider1` | `rider1` |
-| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (CA) | `rider2` | `rider2` |
-| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (UK) | `rider3` | `rider3` |
+| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (United States: Ambient, Refrigerated) | `rider1` | `rider1` |
+| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (Canada: Ambient, Refrigerated, Frozen) | `rider2` | `rider2` |
+| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (United Kingdom: Ambient, Refrigerated, Frozen) | `rider3` | `rider3` |
 
 ---
 
 ### 2. Authentication and Roles
 
-* **Invalid Credentials**
-  * **Test Case Description:** Enter a valid username (e.g., `sysadmin`, `coordinator`, or `customs`) with an incorrect password and click **Login**.
-  * **Expected Result:** System displays an `"Invalid credentials"` alert and denies access.
-* **Empty Fields Validation**
-  * **Test Case Description:** Leave Username or Password blank and click **Login**.
-  * **Expected Result:** Validation warning prompts the user to enter both username and password.
-* **Valid Credentials & Role Routing**
-  * **Test Case Description:** Log in with each pre-configured role account.
-  * **Expected Result:** System authenticates against the SHA-512 hash and transitions via `CardLayout` to the corresponding role work area (`SystemAdminWorkAreaJPanel`, `OrderCoordinatorWorkAreaJPanel`, `CustomsOfficerWorkAreaJPanel`, etc.).
-* **Session Persistence on Logout / Exit**
-  * **Test Case Description:** Make a status change, click **Logout** (or close the window), and log back in.
-  * **Expected Result:** `DB4OUtil` persists the updated `EcoSystem` state to `Databank.db4o`, and changes remain intact upon re-login.
+- **Invalid Credentials**
+  - **Test Case Description:** Enter a valid username (e.g., `sysadmin`, `coordinator`, or `customs`) with an incorrect password and click **Login**.
+  - **Expected Result:** System displays an `"Invalid credentials"` alert and denies access.
+- **Empty Fields Validation**
+  - **Test Case Description:** Leave Username or Password blank and click **Login**.
+  - **Expected Result:** Validation warning prompts the user to enter both username and password.
+- **Valid Credentials & Role Routing**
+  - **Test Case Description:** Log in with each pre-configured role account (including `chef` and `clerk`).
+  - **Expected Result:** System authenticates against the salted SHA-512 hash and transitions via `CardLayout` to the corresponding role work area (`SystemAdminWorkAreaJPanel`, `OrderCoordinatorWorkAreaJPanel`, `HeadChefWorkAreaJPanel`, `KitchenInventoryClerkWorkAreaJPanel`, `CustomsOfficerWorkAreaJPanel`, etc.).
+- **Session Persistence on Logout / Exit**
+  - **Test Case Description:** Make a status change, click **Logout** (or close the window), and log back in.
+  - **Expected Result:** `DB4OUtil` persists the updated `EcoSystem` state to `Databank.db4o`, and changes remain intact upon re-login.
 
 ---
 
 ### 3. System & Enterprise Administrative Features
 
-* **System Admin — Manage Network / Enterprise / Enterprise Admin**
-  * **Test Case Description:** Log in as `sysadmin`. Create a new Network, add an Enterprise (`FoodOrderingPlatform`, `OverseasFoodSupplier`, or `CrossBorderDeliveryCarrier`), and assign an Enterprise Admin account.
-  * **Expected Result:** New entries appear in the respective tables and the Ecosystem `JTree` hierarchy updates automatically.
-  * **Duplicate / Empty Validation:** Submitting empty fields or duplicate network/enterprise/usernames displays a warning dialog and blocks creation.
-* **Enterprise Admin — Manage Organizations, Employees & Users**
-  * **Test Case Description:** Log in as `platformadmin`. Open **Manage Organization**, **Manage Employee**, and **Manage User** to add departments, register staff, and create user accounts.
-  * **Expected Result:** Organization dropdowns filter strictly to types valid for that Enterprise. Duplicate organization types, duplicate employee names in the same org, duplicate usernames across the ecosystem, and multiple accounts per employee are blocked.
-* **Carrier Admin — Manage Rider Profiles & Escalated Issues**
-  * **Test Case Description:** Log in as `carrieradmin` and open **Manage User**. Select a `DeliveryRiderRole` account, modify their **Service Region** or **Cold-Chain Equipment** checkboxes (`Ambient`, `Refrigerated`, `Frozen`), and click **Update Selected Rider Profile**. Also test deleting a rider with active deliveries vs. no active deliveries, and resolving an escalated dispatch issue.
-  * **Expected Result:** Rider region and equipment update immediately. Deletion is blocked if the rider has `"Assigned"` or `"Out for Delivery"` orders. Selected dispatch issues update to `"Resolved"`.
+- **System Admin — Manage Network / Enterprise / Enterprise Admin**
+  - **Test Case Description:** Log in as `sysadmin`. Create, update, or delete a Network, Enterprise (`FoodOrderingPlatform`, `OverseasFoodSupplier`, or `CrossBorderDeliveryCarrier`), and Enterprise Admin account.
+  - **Expected Result:** Changes update the tables and the Ecosystem `JTree` hierarchy automatically; duplicate/empty values and deletions of non-empty networks or enterprises are blocked.
+- **Enterprise Admin — Manage Organizations, Employees & Users**
+  - **Test Case Description:** Log in as `platformadmin`. Open **Manage Organization**, **Manage Employee**, and **Manage User** to add, update, or remove departments, staff, and user accounts.
+  - **Expected Result:** Organization dropdowns filter strictly to types valid for that Enterprise. Duplicate organization types, duplicate employee names in the same org, duplicate usernames across the ecosystem, multiple accounts per employee, and unsafe deletions are blocked.
+- **Carrier Admin — Manage Rider Profiles & Escalated Issues**
+  - **Test Case Description:** Log in as `carrieradmin` and open **Manage User**. Select a `DeliveryRiderRole` account, modify their **Service Region** or **Cold-Chain Equipment** checkboxes (`Ambient`, `Refrigerated`, `Frozen`), and click **Update Selected Rider Profile**. Also test creating/updating a rider with no equipment checked, deleting a rider with active deliveries vs. no active deliveries, and resolving an escalated dispatch issue.
+  - **Expected Result:** Rider region and equipment update immediately, saving a rider with zero storage types selected is blocked, deletion is blocked if the rider has `"Assigned"` or `"Out for Delivery"` orders, and selected dispatch issues update to `"Resolved"`.
 
 ---
+
 
 ### 4. Food Ordering Platform Features (`WorldBite App - US`)
 
@@ -177,26 +190,39 @@ The system initializes demo accounts via `ConfigureASystem` (with salted SHA-512
   * **Test Case Description:** Click **View Platform Analytics** from `AdminWorkAreaJPanel`, `OrderCoordinatorWorkAreaJPanel`, `CustomerSupportWorkAreaJPanel`, or `RefundAuditorWorkAreaJPanel`.
   * **Expected Result:** Displays enterprise operational KPIs (Total Orders, Units Shipped, Delivery Completion Rate, Refund Claims, Approved Payout, Escalation Resolution Rate) alongside JFreeChart visualizations (**Top Cross-Border Destinations** bar chart and **Platform Request Lifecycle Distribution** pie chart).
 
----
+### 5. Overseas Food Supplier Features (`Global Snack Kitchen - Asia/EU`)
 
-### 5. Cross-Border Delivery Carrier Features (`SwiftGlobal Logistics`)
-
-* **Customs Officer — Border Inspection & Forwarding**
-  * **Test Case Description:** Log in as `customs`. Select a `"Pending Review"` shipment and click **Place on Customs Hold** (entering a reason) or **Clear & Forward to Dispatch**.
-  * **Expected Result:** Held shipments update to `"Held"` with the hold reason. Cleared shipments update to `"Cleared"` and generate a `LastMileDeliveryRequest` (`"Ready for Dispatch"`) in `LastMileDeliveryOrganization`'s work queue, starting the cold-chain hold timer.
-* **Logistics Dispatcher — Rider Assignment, Cold-Chain/Region Validation & Issue Escalation**
-  * **Test Case Description:** Log in as `dispatcher`. Select an unassigned order to inspect its route on the **Live Route & Cold-Chain Transit Tracker** and **View Route on Map**. Attempt to assign a rider whose **Service Region** or **Cold-Chain Equipment** does not match the package, then assign a compatible rider. Also test **Report Issue**.
-  * **Expected Result:** Incompatible region or missing cold-chain equipment (e.g., assigning a rider without `Frozen (-18°C)` gear to a frozen shipment) triggers an error dialog and blocks assignment. Compatible assignment updates status to `"Assigned"` and adds the task to the rider's queue. Reported issues route directly to `carrieradmin`.
-* **Dispatcher — Fleet Operational KPIs & Analytics**
-  * **Test Case Description:** Open the **Rider Performance & Equipment** tab in `DispatcherWorkAreaJPanel`.
-  * **Expected Result:** Displays fleet KPIs, rider SLA metrics (active load, completion rate, average time vs. estimate), and JFreeChart graphs (**Deliveries by Rider** bar chart and **Last-Mile Delivery Lifecycle** pie chart).
-* **Delivery Rider — Doorstep Delivery, Proof Photo & Self-Assignment**
-  * **Test Case Description:** Log in as `rider1` (United States), `rider2` (Canada), or `rider3` (United Kingdom). Select an assigned order, click **Start Delivery**, optionally **Upload Photo** (`.jpg`/`.png`) and enter a **Doorstep Note**, and click **Confirm Delivered**. Check the **Available Deliveries (Self-Assign)** tab.
-  * **Expected Result:** Status transitions from `"Assigned"` -> `"Out for Delivery"` -> `"Delivered"` with photo preview and timestamps recorded. Only riders in **Good Standing** (`> 95%` completion rate and `< 100%` average delivery time vs. estimate) have **Claim & Self-Assign Delivery** enabled, and equipment mismatches are blocked.
+- **Restaurant Manager — Prep Ticket Dispatch & Customs Forwarding**
+  - **Test Case Description:** Log in as `supplier`. On **Incoming Platform Orders**, select an active order, enter a **Prep Note**, and click **Send Prep Ticket to Chef**. Next, choose an **Origin** country and **Storage** type (`Ambient (Dry)`, `Refrigerated (2-8°C)`, or `Frozen (-18°C)`) and click **Pack & Forward to Customs**.
+  - **Expected Result:** A `KitchenPrepTicketRequest` (`TKT-XXXXX`) appears on the **Kitchen Prep Tickets** tab (blocked for `On Hold`/`Cancelled` orders), and forwarding sets the order status to `"Packed & Sealed"` while creating a `"Pending Review"` `CustomsClearanceRequest` in `CustomsClearanceOrganization`.
+- **Head Chef — Kitchen Prep & Ingredient Restock Requests**
+  - **Test Case Description:** Log in as `chef`. Select a `"Queued"` ticket, click **Claim & Start Prep**, then click **Complete & Mark Packed**. Below the table, enter an ingredient name, unit count, and urgency level, and click **Submit Restock Request**.
+  - **Expected Result:** Ticket status transitions from `"Queued"` -> `"In Preparation"` -> `"Prepared"` (setting the source order to `"Packed & Sealed"`), and a new `IngredientRestockRequest` (`STK-XXXXX`) routes to `StockInventoryOrganization`.
+- **Kitchen Inventory Clerk — Restock Fulfillment**
+  - **Test Case Description:** Log in as `clerk`, select a `"Requested"` restock row, enter an optional **Stock Note**, and click **Approve & Restock Kitchen** or **Decline (Out of Stock)**.
+  - **Expected Result:** Status updates to `"Fulfilled"` or `"Declined"` with the clerk's username, optional note, and resolution timestamp recorded.
 
 ---
 
-## 8. Challenges & Solutions
+### 6. Cross-Border Delivery Carrier Features (`SwiftGlobal Logistics`)
+
+- **Customs Officer — Border Inspection & Forwarding**
+  - **Test Case Description:** Log in as `customs`. Select a `"Pending Review"` shipment and click **Place on Customs Hold** (entering a reason) or **Clear & Forward to Dispatch**.
+  - **Expected Result:** Held shipments update to `"Held"` (syncing `"On Hold"` to the source order). Cleared shipments update to `"Cleared"` (syncing `"In Transit"` to the source order) and generate a `LastMileDeliveryRequest` (`"Ready for Dispatch"`) in `LastMileDeliveryOrganization`'s work queue, starting the cold-chain hold timer. Clearing orders that are `"On Hold"` or `"Cancelled"` is blocked.
+- **Logistics Dispatcher — Rider Assignment, Cold-Chain/Region Validation & Issue Escalation**
+  - **Test Case Description:** Log in as `dispatcher`. Select an unassigned order to inspect its route on the **Live Route & Cold-Chain Transit Tracker** and **View Route on Map**. Attempt to assign a rider whose **Service Region** or **Cold-Chain Equipment** does not match the package (for example, `rider1` in United States lacks `Frozen (-18°C)` equipment), then assign a compatible rider. Also test **Report Issue**.
+  - **Expected Result:** Incompatible region, missing cold-chain equipment, or held/cancelled orders trigger a dialog and block assignment. Compatible assignment updates status to `"Assigned"` and adds the task to the rider's queue. Reported `DispatchIssueRequest` items (`ISS-XXXXX`) route directly to `carrieradmin`.
+- **Dispatcher — Fleet Operational KPIs & Analytics**
+  - **Test Case Description:** Open the **Rider Performance & Equipment** tab in `DispatcherWorkAreaJPanel`.
+  - **Expected Result:** Displays fleet KPIs, rider SLA metrics (active load, completion rate, average time vs. estimate), and JFreeChart graphs (**Deliveries by Rider** bar chart and **Last-Mile Delivery Lifecycle** pie chart).
+- **Delivery Rider — Doorstep Delivery, Proof Photo & Self-Assignment**
+  - **Test Case Description:** Log in as `rider1` (United States), `rider2` (Canada), or `rider3` (United Kingdom). Select an assigned order, click **Start Delivery**, optionally **Upload Photo** (`.jpg`/`.png`) and enter a **Doorstep Note**, and click **Confirm Delivered**. Check the **Available Deliveries (Self-Assign)** tab.
+  - **Expected Result:** Status transitions from `"Assigned"` -> `"Out for Delivery"` -> `"Delivered"` (syncing `"Delivered"` back to the source order) with photo preview and timestamps recorded. Only riders in **Good Standing** (`> 95%` completion rate and `< 100%` average delivery time vs. estimate) have **Claim & Self-Assign Delivery** enabled, and region/equipment mismatches are blocked.
+
+---
+
+
+## 7. Challenges & Solutions
 
 * **Cross-Enterprise Workflow & Model Synchronization**
   * **Challenge:** Coordinating three distinct enterprises (`FoodOrderingPlatform`, `OverseasFoodSupplier`, and `CrossBorderDeliveryCarrier`) across separate feature branches risked work-queue mismatches, inconsistent status strings, and merge conflicts in `ConfigureASystem`.
@@ -211,5 +237,8 @@ The system initializes demo accounts via `ConfigureASystem` (with salted SHA-512
 
 ## 9. Future Enhancements
 
-
+- There are multiple failure cases and responses to resolution of those cases that could be fleshed out in the future, both internal to organizations, as well as coordinating aspects across organizations. Some examples include:
+  - Persist stock-level quantities per ingredient in `StockInventoryOrganization` so fulfilled `IngredientRestockRequest` tickets automatically update on-hand inventory counts.
+  - Add an embedded map view inside Swing as a fallback alongside `MapRouter`'s external browser handoff.
+  - Notify downstream `CustomsClearanceOrganization` and `LastMileDeliveryOrganization` queues when an order hold is lifted so previously held shipments can resume without manual status resets.
 
