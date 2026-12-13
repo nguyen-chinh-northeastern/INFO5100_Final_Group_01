@@ -163,6 +163,7 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         DefaultTableModel model = (DefaultTableModel) tblAvailableDeliveries.getModel();
         model.setRowCount(0);
 
+        
         if (organization == null || organization.getWorkQueue() == null) {
             return;
         }
@@ -171,7 +172,9 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         for (WorkRequest request : organization.getWorkQueue().getWorkRequestList()) {
             if (request instanceof LastMileDeliveryRequest) {
                 LastMileDeliveryRequest lmdr = (LastMileDeliveryRequest) request;
-                if ("Ready for Dispatch".equalsIgnoreCase(lmdr.getStatus()) && lmdr.getReceiver() == null) {
+             if ("Ready for Dispatch".equalsIgnoreCase(lmdr.getStatus())
+             && lmdr.getReceiver() == null
+             && profile.supportsLocation(lmdr)) {
                     String storage = lmdr.getStorageRequirement() != null ? lmdr.getStorageRequirement() : "Ambient (Dry)";
                     boolean compatible = profile.supportsStorage(storage);
                     model.addRow(new Object[]{
@@ -293,13 +296,15 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         if (!notes.isEmpty()) {
             selectedReq.setDeliveryNotes(notes);
         }
-        selectedReq.setStatus("Delivered");
-        selectedReq.setResolveDate(new Date());
-        selectedReq.setMessage("Delivered by " + account.getUsername());
-        txtDeliveryNotes.setText("");
-        JOptionPane.showMessageDialog(this, "Order " + selectedReq.getOrderId() + " confirmed Delivered!");
-        populateTable();
-        routeTrackerPanel.setRequest(selectedReq);
+         selectedReq.setStatus("Delivered");
+     selectedReq.setResolveDate(new Date());
+     selectedReq.setMessage("Delivered by " + (account != null ? account.getUsername() : "Rider"));
+
+     // Propagate "Delivered" status back to Food Ordering Platform & Supplier
+     if (selectedReq.getSourceOrder() != null) {
+         selectedReq.getSourceOrder().setStatus(Business.PlatformConstants.ORDER_DELIVERED);
+         selectedReq.getSourceOrder().setResolveDate(new Date());
+     }
     }
 
     private void btnSelfAssignActionPerformed() {
@@ -445,8 +450,6 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
                 return;
             }
             LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblMyDeliveries.getValueAt(selectedRow, 0);
-            String customsPort = "LAX International Cargo Terminal, Los Angeles, CA";
-            String dispatchHub = "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
             MapRouter.openDeliveryRoute(req.getCustomsPort(), req.getDispatchHub(), req.getDeliveryAddress());
 
         });

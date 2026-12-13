@@ -10,7 +10,7 @@ import ui.DeliveryCarrierEnterprise.CustomsOfficerRole.CustomsOfficerWorkAreaJPa
 /**
  *
  * @author Chinh Nguyen
- * @author rmacc (Updated from stub)
+ * @author Rachel Macaulay (Updated from stub)
  */
 public class CustomsOfficerRole extends Role {
 

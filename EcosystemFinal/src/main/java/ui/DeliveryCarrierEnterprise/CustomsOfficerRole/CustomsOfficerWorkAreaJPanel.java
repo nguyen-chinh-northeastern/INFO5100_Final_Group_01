@@ -127,6 +127,18 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
         selectedReq.setReceiver(account);
         selectedReq.setResolveDate(new Date());
 
+        
+        // Update CustomsClearanceRequest status with null check
+        String officerName = (account != null) ? account.getUsername() : "Customs Officer";
+        selectedReq.setStatus("Cleared");
+        selectedReq.setReceiver(account);
+        selectedReq.setResolveDate(new Date());
+
+        // Sync status back to Enterprise 1/2 CrossBorderOrderRequest
+        if (selectedReq.getSourceOrder() != null) {
+            selectedReq.getSourceOrder().setStatus(Business.PlatformConstants.ORDER_IN_TRANSIT);
+        }
+
         // [UPDATED]: Create LastMileDeliveryRequest with Storage, Hold Expiry, and Transit Times
         LastMileDeliveryRequest deliveryReq = new LastMileDeliveryRequest();
         deliveryReq.setOrderId(selectedReq.getOrderId());

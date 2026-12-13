@@ -14,7 +14,7 @@ import ui.DeliveryCarrierEnterprise.DispatcherRole.DispatcherWorkAreaJPanel;
 
 /**
  *
- * @author rmacc
+ * @author Rachel Macaulay
  */
 public class DispatcherRole extends Role {
     
