@@ -45,6 +45,15 @@ class StockItemContractTest {
     }
 
     @Test
+    void issueStampsTime() throws InterruptedException {
+        StockItem item = matcha();
+        Date before = item.getLastUpdated();
+        Thread.sleep(5);
+        assertNull(item.issue(1));
+        assertTrue(item.getLastUpdated().after(before));
+    }
+
+    @Test
     void issueAllowsExactlyAllUnits() {
         StockItem item = matcha();
         assertNull(item.issue(4));

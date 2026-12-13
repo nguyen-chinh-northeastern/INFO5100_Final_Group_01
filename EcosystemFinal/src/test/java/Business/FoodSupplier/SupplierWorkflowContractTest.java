@@ -96,6 +96,21 @@ class SupplierWorkflowContractTest {
         void submittedOrderWithoutTicketIsAllowed() {
             assertNull(SupplierWorkflow.validateNewPrepTicket(order, packing));
         }
+
+        @Test
+        void statusComparisonIgnoresCase() {
+            order.setStatus("on hold");
+            assertEquals("Order ORD-AAAAA is on hold and cannot be prepped.",
+                    SupplierWorkflow.validateNewPrepTicket(order, packing));
+        }
+
+        @Test
+        void packedOrderWithTicketReportsStatusFirst() {
+            ticket(PlatformConstants.TICKET_PREPARED, chef);
+            order.setStatus(PlatformConstants.ORDER_PACKED);
+            assertEquals("Order ORD-AAAAA is already 'Packed & Sealed'; only Submitted orders can get a prep ticket.",
+                    SupplierWorkflow.validateNewPrepTicket(order, packing));
+        }
     }
 
     // -----------------------------------------------------------------
@@ -161,6 +176,35 @@ class SupplierWorkflowContractTest {
             KitchenPrepTicketRequest t = ticket(PlatformConstants.TICKET_IN_PREP, chef);
             assertNull(SupplierWorkflow.validatePrepTransition(t, PlatformConstants.TICKET_PREPARED, chef));
         }
+
+        @Test
+        void pausedWhenOrderCancelled() {
+            KitchenPrepTicketRequest t = ticket(PlatformConstants.TICKET_QUEUED, null);
+            order.setStatus(PlatformConstants.ORDER_CANCELLED);
+            assertEquals("Order ORD-AAAAA is Cancelled; kitchen work is paused.",
+                    SupplierWorkflow.validatePrepTransition(t, PlatformConstants.TICKET_IN_PREP, chef));
+        }
+
+        @Test
+        void completeIsAlsoPausedWhenOrderOnHold() {
+            KitchenPrepTicketRequest t = ticket(PlatformConstants.TICKET_IN_PREP, chef);
+            order.setStatus(PlatformConstants.ORDER_ON_HOLD);
+            assertEquals("Order ORD-AAAAA is On Hold; kitchen work is paused.",
+                    SupplierWorkflow.validatePrepTransition(t, PlatformConstants.TICKET_PREPARED, chef));
+        }
+
+        @Test
+        void ticketWithoutSourceOrderCanBeClaimed() {
+            KitchenPrepTicketRequest t = new KitchenPrepTicketRequest(null, "legacy ticket");
+            assertNull(SupplierWorkflow.validatePrepTransition(t, PlatformConstants.TICKET_IN_PREP, chef));
+        }
+
+        @Test
+        void completeInPrepTicketWithNoReceiver() {
+            KitchenPrepTicketRequest t = ticket(PlatformConstants.TICKET_IN_PREP, null);
+            assertEquals("Only the chef (who claimed this ticket) can complete it.",
+                    SupplierWorkflow.validatePrepTransition(t, PlatformConstants.TICKET_PREPARED, chef));
+        }
     }
 
     // -----------------------------------------------------------------
@@ -177,6 +221,19 @@ class SupplierWorkflowContractTest {
             order.setStatus(PlatformConstants.ORDER_CANCELLED);
             assertEquals("Order ORD-AAAAA is Cancelled and cannot be shipped.",
                     SupplierWorkflow.validateCustomsDispatch(order, packing, customs, 2.5));
+        }
+
+        @Test
+        void onHoldOrder() {
+            order.setStatus(PlatformConstants.ORDER_ON_HOLD);
+            assertEquals("Order ORD-AAAAA is On Hold and cannot be shipped.",
+                    SupplierWorkflow.validateCustomsDispatch(order, packing, customs, 2.5));
+        }
+
+        @Test
+        void weightIsCheckedAfterTicket() {
+            assertEquals("Order ORD-AAAAA needs a Prepared kitchen ticket before customs dispatch.",
+                    SupplierWorkflow.validateCustomsDispatch(order, packing, customs, 99.0));
         }
 
         @Test

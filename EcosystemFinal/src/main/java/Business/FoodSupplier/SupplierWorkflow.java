@@ -143,7 +143,8 @@ public final class SupplierWorkflow {
      *   <li>target {@code TICKET_PREPARED} and ticket status is {@code TICKET_QUEUED} →
      *       {@code "Claim the ticket and start prep before marking it Prepared."}</li>
      *   <li>target {@code TICKET_PREPARED} and {@code ticket.getReceiver() != chef} →
-     *       {@code "Only <receiverUsername> (who claimed this ticket) can complete it."}</li>
+     *       {@code "Only <receiverUsername> (who claimed this ticket) can complete it."}
+     *       (if the ticket has no receiver, use {@code "the chef"} as the name)</li>
      *   <li>otherwise → {@code null}</li>
      * </ol>
      *
