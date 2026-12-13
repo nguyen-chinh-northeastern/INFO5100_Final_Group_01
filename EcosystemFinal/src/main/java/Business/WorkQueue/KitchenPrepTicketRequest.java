@@ -28,7 +28,7 @@ public class KitchenPrepTicketRequest extends WorkRequest {
             this.quantity = sourceOrder.getQuantity();
         }
         this.prepNotes = prepNotes;
-        this.setStatus("Queued");
+        this.setStatus(Business.PlatformConstants.TICKET_QUEUED);
         this.setMessage(prepNotes);
     }
 

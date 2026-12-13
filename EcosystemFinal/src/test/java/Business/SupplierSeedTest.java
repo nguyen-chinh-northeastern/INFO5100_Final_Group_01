@@ -103,5 +103,16 @@ class SupplierSeedTest {
         }
         assertEquals(3, atOrBelowReorder);
         assertNotNull(inventory.findStockItem("Uji Matcha Powder"), "restock sample must match the catalog");
+
+        // The Restaurant Manager's first step needs a Submitted order without a ticket
+        int freshOrders = 0;
+        for (WorkRequest wr : packing.getWorkQueue().getWorkRequestList()) {
+            if (wr instanceof Business.WorkQueue.CrossBorderOrderRequest o
+                    && PlatformConstants.ORDER_SUBMITTED.equals(o.getStatus())
+                    && Business.FoodSupplier.SupplierWorkflow.findTicketForOrder(packing.getWorkQueue(), o.getOrderId()) == null) {
+                freshOrders++;
+            }
+        }
+        assertTrue(freshOrders >= 1, "expected a Submitted order with no prep ticket");
     }
 }

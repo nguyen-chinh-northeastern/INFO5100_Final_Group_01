@@ -117,6 +117,7 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
             }
         });
         tblOrders.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblOrders.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
         tblOrders.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showSelectedOrderDetails();
@@ -176,6 +177,7 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
             }
         });
         tblTickets.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblTickets.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
         ticketsTab.add(new JScrollPane(tblTickets), BorderLayout.CENTER);
 
         JTabbedPane tabs = new JTabbedPane();

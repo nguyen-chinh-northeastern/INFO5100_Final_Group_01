@@ -176,10 +176,10 @@ public final class SupplierWorkflow {
      *       {@code "Order <orderId> is <status> and cannot be shipped."}</li>
      *   <li>order status is neither {@code ORDER_SUBMITTED} nor {@code ORDER_PACKED} →
      *       {@code "Order <orderId> is already '<status>'."}</li>
-     *   <li>{@link #findTicketForOrder} is {@code null} or its status is not {@code TICKET_PREPARED} →
-     *       {@code "Order <orderId> needs a Prepared kitchen ticket before customs dispatch."}</li>
      *   <li>{@link #findCustomsRequest} is not {@code null} →
      *       {@code "Order <orderId> was already forwarded to Customs."}</li>
+     *   <li>{@link #findTicketForOrder} is {@code null} or its status is not {@code TICKET_PREPARED} →
+     *       {@code "Order <orderId> needs a Prepared kitchen ticket before customs dispatch."}</li>
      *   <li>{@code weightKg < MIN_PACKAGE_WEIGHT_KG} or {@code > MAX_PACKAGE_WEIGHT_KG} →
      *       {@code "Package weight must be between 0.1 and 30.0 kg."}</li>
      *   <li>otherwise → {@code null}</li>

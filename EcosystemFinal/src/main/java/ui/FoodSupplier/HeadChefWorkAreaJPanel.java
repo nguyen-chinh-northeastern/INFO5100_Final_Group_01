@@ -96,6 +96,7 @@ public class HeadChefWorkAreaJPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         });
         tblTickets.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblTickets.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
         prepTab.add(new JScrollPane(tblTickets), BorderLayout.CENTER);
 
         JPanel prepActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 6));
@@ -122,6 +123,7 @@ public class HeadChefWorkAreaJPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         });
         tblMyRestocks.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblMyRestocks.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
         restockTab.add(new JScrollPane(tblMyRestocks), BorderLayout.CENTER);
 
         JPanel restockPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
@@ -236,7 +238,10 @@ public class HeadChefWorkAreaJPanel extends JPanel {
         tkt.setReceiver(account);
         tkt.setStatus(PlatformConstants.TICKET_PREPARED);
         tkt.setResolveDate(new Date());
-        if (tkt.getSourceOrder() != null) {
+        // Only seal orders that are still waiting at the supplier: never overwrite a
+        // Cancelled / On Hold decision from WorldBite or an order already In Transit
+        if (tkt.getSourceOrder() != null
+                && PlatformConstants.ORDER_SUBMITTED.equalsIgnoreCase(tkt.getSourceOrder().getStatus())) {
             tkt.getSourceOrder().setStatus(PlatformConstants.ORDER_PACKED);
         }
         populateTicketsTable();

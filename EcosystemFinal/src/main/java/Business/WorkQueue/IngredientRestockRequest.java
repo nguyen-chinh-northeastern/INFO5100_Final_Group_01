@@ -22,7 +22,7 @@ public class IngredientRestockRequest extends WorkRequest {
         this.ingredientName = ingredientName;
         this.quantityRequested = quantityRequested;
         this.urgencyLevel = urgencyLevel;
-        this.setStatus("Requested");
+        this.setStatus(Business.PlatformConstants.RESTOCK_REQUESTED);
         this.setMessage(notes);
     }
 

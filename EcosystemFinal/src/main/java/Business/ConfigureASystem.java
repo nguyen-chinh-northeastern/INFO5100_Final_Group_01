@@ -95,10 +95,12 @@ public class ConfigureASystem {
         // Enterprise 2 (Overseas Food Supplier) accounts
         UserAccount supplierAcc = createStaffAccount(packingOrg, "supplier", "pass123",
                 faker.name().fullName(), new Business.Role.RestaurantManagerRole());
+        // Fixed names (like Enterprise 3's) so the shared Faker sequence, and every
+        // name generated after this point, stays identical to the pre-E2 seed
         UserAccount chefAcc = createStaffAccount(packingOrg, "headchef", "pass123",
-                faker.name().fullName(), new Business.Role.HeadChefRole());
+                "Hiro Tanaka", new Business.Role.HeadChefRole());
         UserAccount clerkAcc = createStaffAccount(inventoryOrg, "clerk", "pass123",
-                faker.name().fullName(), new Business.Role.KitchenInventoryClerkRole());
+                "Sofia Rossi", new Business.Role.KitchenInventoryClerkRole());
 
         // Enterprise 3 Accounts
         Employee customsEmp = customsOrg.getEmployeeDirectory().createEmployee("Ali Customs");
@@ -463,6 +465,14 @@ public class ConfigureASystem {
         }
 
         // Workflow 4: Enterprise 2 Kitchen Prep & Ingredient Restock
+        // A fresh Submitted order with no ticket yet: the Restaurant Manager's first demo step
+        CrossBorderOrderRequest freshOrder = new CrossBorderOrderRequest(
+                "Korean Spicy Ramen Variety Pack", 6, "Canada",
+                "Priya Natarajan", "55 Bloor Street West, Toronto, ON M4W 1A5");
+        freshOrder.setSender(coordinatorAcc);
+        coordinatorAcc.getWorkQueue().getWorkRequestList().add(freshOrder);
+        packingOrg.getWorkQueue().getWorkRequestList().add(freshOrder);
+
         // Prep tickets cover every stage so each supplier screen has something to act on:
         //   order1 (Submitted)          -> Queued         (Head Chef can claim it)
         //   seeded order #0 (Submitted) -> In Preparation (claimed by headchef; can be completed)

@@ -231,6 +231,17 @@ class SupplierWorkflowContractTest {
         }
 
         @Test
+        void alreadyForwardedIsReportedBeforeMissingTicket() {
+            // e.g. seeded orders that reached Customs before kitchen tickets existed
+            order.setStatus(PlatformConstants.ORDER_PACKED);
+            CustomsClearanceRequest ccr = new CustomsClearanceRequest();
+            ccr.setOrderId("ORD-AAAAA");
+            customs.getWorkRequestList().add(ccr);
+            assertEquals("Order ORD-AAAAA was already forwarded to Customs.",
+                    SupplierWorkflow.validateCustomsDispatch(order, packing, customs, 2.5));
+        }
+
+        @Test
         void weightIsCheckedAfterTicket() {
             assertEquals("Order ORD-AAAAA needs a Prepared kitchen ticket before customs dispatch.",
                     SupplierWorkflow.validateCustomsDispatch(order, packing, customs, 99.0));

@@ -107,6 +107,7 @@ public class KitchenInventoryClerkWorkAreaJPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         });
         tblRestocks.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblRestocks.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
         restockTab.add(new JScrollPane(tblRestocks), BorderLayout.CENTER);
 
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 8));
@@ -141,6 +142,7 @@ public class KitchenInventoryClerkWorkAreaJPanel extends JPanel {
             public boolean isCellEditable(int row, int column) { return false; }
         });
         tblStock.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblStock.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
         stockTab.add(new JScrollPane(tblStock), BorderLayout.CENTER);
 
         JPanel south = new JPanel(new GridLayout(2, 1, 0, 4));
@@ -237,6 +239,10 @@ public class KitchenInventoryClerkWorkAreaJPanel extends JPanel {
         // Business rule (Lee): fulfilling takes the units out of stock; unknown/short items fail
         if (PlatformConstants.RESTOCK_FULFILLED.equals(decision)) {
             String error = SupplierWorkflow.issueStockForRestock(req, organization);
+            if (SupplierWorkflow.NOT_IMPLEMENTED.equals(error)) {
+                JOptionPane.showMessageDialog(this, error, "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
             if (error != null) {
                 JOptionPane.showMessageDialog(this, error + "\nDecline the request or receive more stock first.",
                         "Cannot Fulfil Restock", JOptionPane.ERROR_MESSAGE);

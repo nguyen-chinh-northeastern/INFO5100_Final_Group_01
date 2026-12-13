@@ -70,8 +70,9 @@ class SupplierScaffoldTest {
     }
 
     /**
-     * Before Lee implements the rules, every stub must be harmless: rule stubs
-     * allow (null), new-feature stubs report NOT_IMPLEMENTED, nothing throws.
+     * Before Lee implements the rules, calling any stub must never throw (the
+     * panels call them on every button click). Return values are pinned by the
+     * contract tests, not here.
      * TODO(Lee): delete this test once every contract test passes.
      */
     @Test
