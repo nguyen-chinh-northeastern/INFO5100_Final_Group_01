@@ -22,9 +22,23 @@ public class LastMileDeliveryRequest extends WorkRequest {
     private double customsToHubHours;    // Transit leg 1: Customs -> Dispatch Facility
     private double hubToCustomerHours;   // Transit leg 2: Dispatch Facility -> Delivery Address
 
+    private String customsPort;
+    private String dispatchHub;
+    
     private Date outForDeliveryTime;
 
     private byte[] deliveryPhotoBytes;
+    
+    private String destinationCountry;
+
+    public String getDestinationCountry() {
+        return destinationCountry;
+    }
+
+    public void setDestinationCountry(String destinationCountry) {
+        this.destinationCountry = destinationCountry;
+    }
+
 
     public byte[] getDeliveryPhotoBytes() {
         return deliveryPhotoBytes;
@@ -172,7 +186,21 @@ public class LastMileDeliveryRequest extends WorkRequest {
         return Math.round((actual / hubToCustomerHours) * 1000.0) / 10.0;
     }
     
-    
+    public String getCustomsPort() {
+        return customsPort != null ? customsPort : "LAX International Cargo Terminal, Los Angeles, CA";
+    }
+
+    public void setCustomsPort(String customsPort) {
+        this.customsPort = customsPort;
+    }
+
+    public String getDispatchHub() {
+        return dispatchHub != null ? dispatchHub : "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
+    }
+
+    public void setDispatchHub(String dispatchHub) {
+        this.dispatchHub = dispatchHub;
+    }
 
     @Override
     public String toString() {

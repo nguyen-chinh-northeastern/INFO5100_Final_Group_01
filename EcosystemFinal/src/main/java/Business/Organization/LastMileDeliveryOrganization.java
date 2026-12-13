@@ -45,6 +45,15 @@ public class LastMileDeliveryOrganization extends Organization {
         getRiderProfiles().add(newProfile);
         return newProfile;
     }
+    
+
+    public void removeRiderProfile(UserAccount riderAccount) {
+        if (riderAccount == null || riderProfiles == null) {
+            return;
+        }
+        riderProfiles.removeIf(profile -> profile.getRiderAccount() == riderAccount);
+    }
+
 
     @Override
     public ArrayList<Role> getSupportedRole() {
