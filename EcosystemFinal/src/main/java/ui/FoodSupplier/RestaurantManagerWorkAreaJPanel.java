@@ -237,12 +237,17 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
         return ticket == null ? "None" : ticket.getTicketId() + " (" + ticket.getStatus() + ")";
     }
 
-    /** Customs request status for the order, or "Not forwarded". */
+    /** Customs request status for the order; "n/a" once the order is past customs, else "Not forwarded". */
     private String customsLabel(CrossBorderOrderRequest order) {
         CustomsClearanceOrganization customsOrg = findCustomsOrganization();
         WorkQueue customsQueue = customsOrg != null ? customsOrg.getWorkQueue() : null;
         CustomsClearanceRequest ccr = SupplierWorkflow.findCustomsRequest(customsQueue, order.getOrderId());
-        return ccr == null ? "Not forwarded" : ccr.getStatus();
+        if (ccr != null) {
+            return ccr.getStatus();
+        }
+        boolean pastCustoms = PlatformConstants.ORDER_IN_TRANSIT.equalsIgnoreCase(order.getStatus())
+                || PlatformConstants.ORDER_DELIVERED.equalsIgnoreCase(order.getStatus());
+        return pastCustoms ? "n/a" : "Not forwarded";
     }
 
     private void populateTables() {
