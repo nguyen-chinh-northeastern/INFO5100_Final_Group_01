@@ -24,6 +24,11 @@ public class CustomsClearanceRequest extends WorkRequest {
     private String customsPort;
     private String dispatchHub;
     
+    // Coordinate requests
+    private CrossBorderOrderRequest sourceOrder;
+    
+    
+    
     public String getOrderId() {
         return orderId;
     }
@@ -32,6 +37,14 @@ public class CustomsClearanceRequest extends WorkRequest {
         this.orderId = orderId;
     }
 
+    public CrossBorderOrderRequest getSourceOrder() {
+    return sourceOrder;
+    }
+    
+    public void setSourceOrder(CrossBorderOrderRequest sourceOrder) {
+    this.sourceOrder = sourceOrder;
+    }
+    
     public String getItemDescription() {
         return itemDescription;
     }

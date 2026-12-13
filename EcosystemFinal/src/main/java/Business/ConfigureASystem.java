@@ -30,8 +30,6 @@ import Business.DeliveryCarrier.DeliveryRiderProfile;
 import Business.Organization.LastMileDeliveryOrganization;
 import Business.DeliveryCarrier.DestinationHubUtil;
 
-
-
 /**
  *
  * @author rrheg
@@ -93,7 +91,6 @@ public class ConfigureASystem {
         UserAccount supplierAcc = createStaffAccount(packingOrg, "supplier", "pass123",
                 faker.name().fullName(), new Business.Role.RestaurantManagerRole());
 
-        
         // Enterprise 3 Accounts
         Employee customsEmp = customsOrg.getEmployeeDirectory().createEmployee("Ali Customs");
         UserAccount customsUa = customsOrg.getUserAccountDirectory().createUserAccount("customs", "customs", customsEmp, new CustomsOfficerRole());
@@ -109,7 +106,6 @@ public class ConfigureASystem {
 
         Employee riderEmp3 = lastMileOrg.getEmployeeDirectory().createEmployee("Elena Express");
         UserAccount riderUa3 = lastMileOrg.getUserAccountDirectory().createUserAccount("rider3", "rider3", riderEmp3, new DeliveryRiderRole());
-
 
         // Enterprise 3 admin 
         createEnterpriseAdmin(carrierEnt, "carrieradmin", "carrieradmin", faker.name().fullName());
@@ -134,158 +130,19 @@ public class ConfigureASystem {
         profile3.addSupportedStorageType("Refrigerated (2-8°C)");
         profile3.addSupportedStorageType("Frozen (-18°C)");
 
-
         // Seed extra employees
         for (int i = 0; i < 4; i++) {
             platformOpsOrg.getEmployeeDirectory().createEmployee(faker.name().fullName());
             supportRefundOrg.getEmployeeDirectory().createEmployee(faker.name().fullName());
         }
-        
-        // Seed sample platform work requests
-        seedPlatformRequests(coordinatorAcc, supportAcc, auditorAcc, platformOpsOrg, supportRefundOrg, packingOrg, faker);
 
-
-        // --- Seed Faker Data for Enterprise 3 (Customs, Dispatch, and Riders) ---
-        String[] origins = {"Japan", "South Korea", "Italy", "France", "Taiwan", "Germany"};
-        String[] platformDestinations = PlatformConstants.DESTINATION_COUNTRIES;
-        String[] foodBoxes = {
-            "Artisanal Matcha & Mochi Box",
-            "Seoul Street Snack Crate",
-            "Tuscan Truffle & Pasta Kit",
-            "Parisian Macaron Assortment",
-            "Taipei Night Market Sampler",
-            "Bavarian Pretzel & Chocolate Pack"
-        };
-        String[] storageTypes = {"Ambient (Dry)", "Refrigerated (2-8°C)", "Frozen (-18°C)"};
-        int[] holdWindows = {72, 24, 12};
-
-        // 1. Seed Pending Customs Clearance Requests reading directly from PlatformConstants.DESTINATION_COUNTRIES
-        for (int i = 1; i <= platformDestinations.length; i++) {
-            int storageIdx = i % storageTypes.length;
-            String destCountry = platformDestinations[i - 1];
-            String[] routeInfo = DestinationHubUtil.resolveRegionalRoute(destCountry, faker);
-
-            CustomsClearanceRequest ccr = new CustomsClearanceRequest();
-            ccr.setOrderId("WB-10" + (i < 10 ? "0" + i : i));
-            ccr.setItemDescription(foodBoxes[i % foodBoxes.length]);
-            ccr.setOriginCountry(origins[i % origins.length]);
-            ccr.setDestinationCountry(destCountry);
-            ccr.setPackageWeightKg(Math.round((1.5 + faker.random().nextDouble() * 6.0) * 10.0) / 10.0);
-            ccr.setRecipientName(faker.name().fullName());
-            ccr.setCustomsPort(routeInfo[0]);
-            ccr.setDispatchHub(routeInfo[1]);
-            ccr.setDeliveryAddress(routeInfo[2]);
-            ccr.setStorageRequirement(storageTypes[storageIdx]);
-            ccr.setMaxHoldHours(holdWindows[storageIdx]);
-            ccr.setCustomsToHubHours(1.5);
-            ccr.setHubToCustomerHours(Math.round((0.5 + faker.random().nextDouble() * 2.0) * 10.0) / 10.0);
-            ccr.setStatus("Pending Review");
-            ccr.setMessage("Awaiting border inspection at " + destCountry);
-            customsOrg.getWorkQueue().getWorkRequestList().add(ccr);
-        }
-
-        // 2. Seed 10 Active Last-Mile Delivery Requests:
-        //    - Unassigned orders pull from rider service regions + 1 out-of-region country from PlatformConstants
-        String outOfRegionCountry = platformDestinations[platformDestinations.length - 1]; // e.g., "South Korea"
-        String[] readyRegions = {
-            profile1.getServiceRegion(),
-            profile2.getServiceRegion(),
-            profile3.getServiceRegion(),
-            outOfRegionCountry
-        };
-        for (int i = 16; i <= 25; i++) {
-            UserAccount assignedRider = null;
-            String destCountry;
-            int storageIdx;
-
-            if (i <= 19) {
-                destCountry = readyRegions[i - 16];
-                storageIdx = (i == 18) ? 0 : (i % storageTypes.length); // Ambient UK order for rider3 self-assign
-            } else if (i <= 21) {
-                assignedRider = riderUa1;
-                destCountry = profile1.getServiceRegion();
-                storageIdx = i % 2;
-            } else if (i <= 23) {
-                assignedRider = riderUa2;
-                destCountry = profile2.getServiceRegion();
-                storageIdx = i % storageTypes.length;
-            } else {
-                assignedRider = riderUa3;
-                destCountry = profile3.getServiceRegion();
-                storageIdx = i % storageTypes.length;
-            }
-
-            String[] routeInfo = DestinationHubUtil.resolveRegionalRoute(destCountry, faker);
-            LastMileDeliveryRequest lmdr = new LastMileDeliveryRequest();
-            lmdr.setOrderId("WB-10" + i);
-            lmdr.setRecipientName(faker.name().fullName());
-            lmdr.setCustomsPort(routeInfo[0]);
-            lmdr.setDispatchHub(routeInfo[1]);
-            lmdr.setDeliveryAddress(routeInfo[2]);
-            lmdr.setStorageRequirement(storageTypes[storageIdx]);
-            lmdr.setMaxHoldHours(holdWindows[storageIdx]);
-            lmdr.setCustomsToHubHours(1.5);
-            lmdr.setHubToCustomerHours(Math.round((0.4 + faker.random().nextDouble() * 1.8) * 10.0) / 10.0);
-            lmdr.setDispatchArrivalTime(new Date(System.currentTimeMillis() - ((i - 14) * 3600L * 1000L)));
-            lmdr.setSender(customsUa);
-            lmdr.setDestinationCountry(destCountry);
-
-            if (assignedRider == null) {
-                lmdr.setStatus("Ready for Dispatch");
-                lmdr.setMessage("Cleared by Customs (" + customsUa.getUsername() + ")");
-            } else {
-                lmdr.setReceiver(assignedRider);
-                lmdr.setStatus(i % 2 == 0 ? "Assigned" : "Out for Delivery");
-                lmdr.setMessage("Assigned to " + assignedRider.getUsername());
-                assignedRider.getWorkQueue().getWorkRequestList().add(lmdr);
-            }
-            lastMileOrg.getWorkQueue().getWorkRequestList().add(lmdr);
-        }
-
-        // 3. Seed 15 Historical Completed Deliveries strictly matched to each rider's serviceRegion
-        UserAccount[] riders = {riderUa1, riderUa2, riderUa3};
-        DeliveryRiderProfile[] profiles = {profile1, profile2, profile3};
-        for (int i = 26; i <= 40; i++) {
-            int riderIdx = i % riders.length;
-            UserAccount assignedRider = riders[riderIdx];
-            DeliveryRiderProfile riderProfile = profiles[riderIdx];
-
-            int storageIdx = (assignedRider == riderUa1) ? (i % 2) : (i % storageTypes.length);
-            String destCountry = riderProfile.getServiceRegion();
-            String[] routeInfo = DestinationHubUtil.resolveRegionalRoute(destCountry, faker);
-            double estHubToCust = Math.round((0.8 + faker.random().nextDouble() * 1.4) * 10.0) / 10.0;
-
-            double speedFactor = (assignedRider == riderUa3)
-                    ? (0.75 + faker.random().nextDouble() * 0.17)
-                    : (0.85 + faker.random().nextDouble() * 0.30);
-
-            long actualMillis = (long) (estHubToCust * speedFactor * 3600L * 1000L);
-            long deliveredAt = System.currentTimeMillis() - ((i - 25) * 5400L * 1000L);
-            long startedAt = deliveredAt - actualMillis;
-
-            LastMileDeliveryRequest hist = new LastMileDeliveryRequest();
-            hist.setOrderId("WB-10" + i);
-            hist.setRecipientName(faker.name().fullName());
-            hist.setCustomsPort(routeInfo[0]);
-            hist.setDispatchHub(routeInfo[1]);
-            hist.setDeliveryAddress(routeInfo[2]);
-            hist.setStorageRequirement(storageTypes[storageIdx]);
-            hist.setMaxHoldHours(holdWindows[storageIdx]);
-            hist.setCustomsToHubHours(1.5);
-            hist.setHubToCustomerHours(estHubToCust);
-            hist.setDispatchArrivalTime(new Date(startedAt - 1800L * 1000L));
-            hist.setOutForDeliveryTime(new Date(startedAt));
-            hist.setResolveDate(new Date(deliveredAt));
-            hist.setSender(customsUa);
-            hist.setReceiver(assignedRider);
-            hist.setStatus("Delivered");
-            hist.setDeliveryNotes("Delivered to recipient in " + destCountry + " (Seeded history)");
-            hist.setMessage("Delivered by " + assignedRider.getUsername());
-            hist.setDestinationCountry(destCountry);
-
-            assignedRider.getWorkQueue().getWorkRequestList().add(hist);
-            lastMileOrg.getWorkQueue().getWorkRequestList().add(hist);
-        }
+        seedUnifiedEcosystemRequests(
+                coordinatorAcc, supportAcc, auditorAcc,
+                platformOpsOrg, supportRefundOrg, packingOrg,
+                customsOrg, lastMileOrg, customsUa,
+                riderUa1, riderUa2, riderUa3,
+                profile1, profile2, profile3, faker
+        );
 
         return system;
     }
@@ -300,9 +157,19 @@ public class ConfigureASystem {
         return org.getUserAccountDirectory().createUserAccount(username, password, emp, role);
     }
 
-    private static void seedPlatformRequests(UserAccount coordinatorAcc, UserAccount supportAcc, UserAccount auditorAcc, Organization platformOpsOrg, Organization supportRefundOrg, Organization packingOrg, Faker faker) {
+    private static void seedUnifiedEcosystemRequests(
+            UserAccount coordinatorAcc, UserAccount supportAcc, UserAccount auditorAcc,
+            Organization platformOpsOrg, Organization supportRefundOrg, Organization packingOrg,
+            Organization customsOrg, Organization lastMileOrg, UserAccount customsUa,
+            UserAccount riderUa1, UserAccount riderUa2, UserAccount riderUa3,
+            DeliveryRiderProfile profile1, DeliveryRiderProfile profile2, DeliveryRiderProfile profile3,
+            Faker faker) {
 
-        // Workflow 1: Cross-Enterprise Order Dispatch (Coordinator -> Supplier Packing Org)
+        String[] origins = {"Japan", "South Korea", "Italy", "France", "Taiwan", "Germany"};
+        String[] storageTypes = {"Ambient (Dry)", "Refrigerated (2-8°C)", "Frozen (-18°C)"};
+        int[] holdWindows = {72, 24, 12};
+
+        // Workflow 1: Cross-Enterprise Orders (Platform -> Supplier -> Customs -> Last-Mile)
         CrossBorderOrderRequest order1 = new CrossBorderOrderRequest("Tokyo Matcha Snack Box", 2, "United States");
         order1.setSender(coordinatorAcc);
         coordinatorAcc.getWorkQueue().getWorkRequestList().add(order1);
@@ -314,39 +181,169 @@ public class ConfigureASystem {
         coordinatorAcc.getWorkQueue().getWorkRequestList().add(order2);
         packingOrg.getWorkQueue().getWorkRequestList().add(order2);
 
-        // 20 more generated Cross-Enterprise Orders
+        // Seed 25 unified orders spanning all lifecycle stages across all 3 enterprises
         String[] foodCatalog = PlatformConstants.FOOD_ITEMS;
-        String[] orderStatuses = PlatformConstants.ORDER_STATUSES;
         List<CrossBorderOrderRequest> seededOrders = new ArrayList<>();
-        for (int i = 0; i < 20; i++) {
-            String item = foodCatalog[faker.random().nextInt(foodCatalog.length)];
-            int qty = faker.number().numberBetween(1, 100);
-            String country = PlatformConstants.DESTINATION_COUNTRIES[
-                    faker.random().nextInt(PlatformConstants.DESTINATION_COUNTRIES.length)
-            ];
-            String status = orderStatuses[i % orderStatuses.length];
+        UserAccount[] riders = {riderUa1, riderUa2, riderUa3};
+        DeliveryRiderProfile[] profiles = {profile1, profile2, profile3};
 
-            CrossBorderOrderRequest order = new CrossBorderOrderRequest(item, qty, country);
-            order.setSender(coordinatorAcc);
-            order.setStatus(status);
-            if ("Delivered".equals(status)) {
-                order.setResolveDate(new Date());
+        for (int i = 0; i < 25; i++) {
+            String item = foodCatalog[i % foodCatalog.length];
+            int qty = faker.number().numberBetween(1, 50);
+            String destCountry;
+
+            // Ensure balanced regional coverage for riders + out-of-region test cases
+            if (i < 15) {
+                destCountry = PlatformConstants.DESTINATION_COUNTRIES[i % PlatformConstants.DESTINATION_COUNTRIES.length];
+            } else {
+                destCountry = profiles[i % profiles.length].getServiceRegion();
             }
 
+            CrossBorderOrderRequest order = new CrossBorderOrderRequest(item, qty, destCountry);
+            order.setSender(coordinatorAcc);
             coordinatorAcc.getWorkQueue().getWorkRequestList().add(order);
             if (packingOrg != null) {
                 packingOrg.getWorkQueue().getWorkRequestList().add(order);
             }
             seededOrders.add(order);
-        }
 
-        // Workflow 2: Cross-Org Order Modification (Support -> Platform Operations Coordinator)
+            int storageIdx = i % storageTypes.length;
+            String[] routeInfo = DestinationHubUtil.resolveRegionalRoute(destCountry, faker);
+            double weightKg = Math.round((1.5 + faker.random().nextDouble() * 6.0) * 10.0) / 10.0;
+            String recipient = faker.name().fullName();
+            double hubToCustHours = Math.round((0.5 + faker.random().nextDouble() * 1.8) * 10.0) / 10.0;
+
+            if (i < 3) {
+                // Stage A: Still at Enterprise 1 & 2 ("Submitted" or "Packed & Sealed")
+                order.setStatus(i == 0 ? PlatformConstants.ORDER_SUBMITTED : PlatformConstants.ORDER_PACKED);
+            } else if (i < 10) {
+                // Stage B: Packed by Supplier and waiting at Enterprise 3 Customs Clearance
+                order.setStatus(PlatformConstants.ORDER_PACKED);
+                CustomsClearanceRequest ccr = new CustomsClearanceRequest();
+                ccr.setSourceOrder(order);
+                ccr.setOrderId(order.getOrderId());
+                ccr.setItemDescription(item + " (x" + qty + ")");
+                ccr.setOriginCountry(origins[i % origins.length]);
+                ccr.setDestinationCountry(destCountry);
+                ccr.setPackageWeightKg(weightKg);
+                ccr.setRecipientName(recipient);
+                ccr.setCustomsPort(routeInfo[0]);
+                ccr.setDispatchHub(routeInfo[1]);
+                ccr.setDeliveryAddress(routeInfo[2]);
+                ccr.setStorageRequirement(storageTypes[storageIdx]);
+                ccr.setMaxHoldHours(holdWindows[storageIdx]);
+                ccr.setCustomsToHubHours(1.5);
+                ccr.setHubToCustomerHours(hubToCustHours);
+                ccr.setStatus("Pending Review");
+                ccr.setMessage("Awaiting border inspection at " + destCountry);
+                customsOrg.getWorkQueue().getWorkRequestList().add(ccr);
+            } else if (i < 16) {
+                // Stage C: Cleared Customs ("In Transit") -> Active in Last-Mile Dispatch / Rider Queues
+                order.setStatus(PlatformConstants.ORDER_IN_TRANSIT);
+
+                CustomsClearanceRequest clearedCcr = new CustomsClearanceRequest();
+                clearedCcr.setSourceOrder(order);
+                clearedCcr.setOrderId(order.getOrderId());
+                clearedCcr.setItemDescription(item + " (x" + qty + ")");
+                clearedCcr.setOriginCountry(origins[i % origins.length]);
+                clearedCcr.setDestinationCountry(destCountry);
+                clearedCcr.setPackageWeightKg(weightKg);
+                clearedCcr.setRecipientName(recipient);
+                clearedCcr.setCustomsPort(routeInfo[0]);
+                clearedCcr.setDispatchHub(routeInfo[1]);
+                clearedCcr.setDeliveryAddress(routeInfo[2]);
+                clearedCcr.setStorageRequirement(storageTypes[storageIdx]);
+                clearedCcr.setMaxHoldHours(holdWindows[storageIdx]);
+                clearedCcr.setCustomsToHubHours(1.5);
+                clearedCcr.setHubToCustomerHours(hubToCustHours);
+                clearedCcr.setStatus("Cleared");
+                clearedCcr.setReceiver(customsUa);
+                clearedCcr.setResolveDate(new Date());
+                customsOrg.getWorkQueue().getWorkRequestList().add(clearedCcr);
+
+                LastMileDeliveryRequest lmdr = new LastMileDeliveryRequest();
+                lmdr.setSourceOrder(order);
+                lmdr.setOrderId(order.getOrderId());
+                lmdr.setRecipientName(recipient);
+                lmdr.setCustomsPort(routeInfo[0]);
+                lmdr.setDispatchHub(routeInfo[1]);
+                lmdr.setDeliveryAddress(routeInfo[2]);
+                lmdr.setStorageRequirement(storageTypes[storageIdx]);
+                lmdr.setMaxHoldHours(holdWindows[storageIdx]);
+                lmdr.setCustomsToHubHours(1.5);
+                lmdr.setHubToCustomerHours(hubToCustHours);
+                lmdr.setDispatchArrivalTime(new Date(System.currentTimeMillis() - ((i - 8) * 3600L * 1000L)));
+                lmdr.setSender(customsUa);
+                lmdr.setDestinationCountry(destCountry);
+
+                if (i < 13) {
+                    // Ready for Dispatch (unassigned)
+                    lmdr.setStatus("Ready for Dispatch");
+                    lmdr.setMessage("Cleared by Customs (" + customsUa.getUsername() + ")");
+                } else {
+                    // Assigned or Out for Delivery with matching regional rider
+                    int rIdx = i % riders.length;
+                    UserAccount assignedRider = riders[rIdx];
+                    lmdr.setDestinationCountry(profiles[rIdx].getServiceRegion());
+                    String[] riderRoute = DestinationHubUtil.resolveRegionalRoute(profiles[rIdx].getServiceRegion(), faker);
+                    lmdr.setCustomsPort(riderRoute[0]);
+                    lmdr.setDispatchHub(riderRoute[1]);
+                    lmdr.setDeliveryAddress(riderRoute[2]);
+                    lmdr.setStorageRequirement("Ambient (Dry)");
+                    lmdr.setReceiver(assignedRider);
+                    lmdr.setStatus(i % 2 == 0 ? "Assigned" : "Out for Delivery");
+                    lmdr.setMessage("Assigned to " + assignedRider.getUsername());
+                    assignedRider.getWorkQueue().getWorkRequestList().add(lmdr);
+                }
+                lastMileOrg.getWorkQueue().getWorkRequestList().add(lmdr);
+            } else {
+                // Stage D: Completed End-to-End ("Delivered") across all 3 enterprises
+                order.setStatus(PlatformConstants.ORDER_DELIVERED);
+                order.setResolveDate(new Date());
+
+                int rIdx = i % riders.length;
+                UserAccount assignedRider = riders[rIdx];
+                DeliveryRiderProfile riderProfile = profiles[rIdx];
+                int safeStorageIdx = (assignedRider == riderUa1) ? (i % 2) : (i % storageTypes.length);
+                String region = riderProfile.getServiceRegion();
+                String[] riderRoute = DestinationHubUtil.resolveRegionalRoute(region, faker);
+
+                double speedFactor = (assignedRider == riderUa3)
+                        ? (0.75 + faker.random().nextDouble() * 0.17)
+                        : (0.85 + faker.random().nextDouble() * 0.30);
+                long actualMillis = (long) (hubToCustHours * speedFactor * 3600L * 1000L);
+                long deliveredAt = System.currentTimeMillis() - ((i - 15) * 5400L * 1000L);
+                long startedAt = deliveredAt - actualMillis;
+
+                LastMileDeliveryRequest hist = new LastMileDeliveryRequest();
+                hist.setSourceOrder(order);
+                hist.setOrderId(order.getOrderId());
+                hist.setRecipientName(recipient);
+                hist.setCustomsPort(riderRoute[0]);
+                hist.setDispatchHub(riderRoute[1]);
+                hist.setDeliveryAddress(riderRoute[2]);
+                hist.setStorageRequirement(storageTypes[safeStorageIdx]);
+                hist.setMaxHoldHours(holdWindows[safeStorageIdx]);
+                hist.setCustomsToHubHours(1.5);
+                hist.setHubToCustomerHours(hubToCustHours);
+                hist.setDispatchArrivalTime(new Date(startedAt - 1800L * 1000L));
+                hist.setOutForDeliveryTime(new Date(startedAt));
+                hist.setResolveDate(new Date(deliveredAt));
+                hist.setSender(customsUa);
+                hist.setReceiver(assignedRider);
+                hist.setStatus("Delivered");
+                hist.setDeliveryNotes("Delivered to recipient in " + region);
+                hist.setMessage("Delivered by " + assignedRider.getUsername());
+                hist.setDestinationCountry(region);
+                assignedRider.getWorkQueue().getWorkRequestList().add(hist);
+                lastMileOrg.getWorkQueue().getWorkRequestList().add(hist);
+            }
+        }
+// Workflow 2: Cross-Org Order Modification (Support -> Platform Operations Coordinator)
         OrderModificationRequest mod1 = new OrderModificationRequest(order1.getOrderId(), "Update Delivery Address", "Change street to 360 Huntington Ave, Boston");
         mod1.setSender(supportAcc);
         supportAcc.getWorkQueue().getWorkRequestList().add(mod1);
         platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod1);
-
-        // 6 more order modification escalations across statuses
         String[] actionTypes = PlatformConstants.MODIFICATION_ACTIONS;
         String[] escStatuses = {
             PlatformConstants.ESC_REQUESTED,
@@ -357,19 +354,15 @@ public class ConfigureASystem {
             PlatformConstants.ESC_DENIED
         };
         for (int i = 0; i < escStatuses.length; i++) {
-            CrossBorderOrderRequest targetOrder = seededOrders.get(i + 8);
+            CrossBorderOrderRequest targetOrder = seededOrders.get(i + 4);
             String action = actionTypes[i % actionTypes.length];
             String instructions = "Update Delivery Address".equals(action)
                     ? "Reroute to " + faker.address().streetAddress() + ", " + faker.address().city()
                     : "Customer requested " + action.toLowerCase() + " (" + faker.company().name() + ")";
             String status = escStatuses[i];
-
-            OrderModificationRequest mod = new OrderModificationRequest(
-                    targetOrder.getOrderId(), action, instructions
-            );
+            OrderModificationRequest mod = new OrderModificationRequest(targetOrder.getOrderId(), action, instructions);
             mod.setSender(supportAcc);
             mod.setStatus(status);
-
             if (!"Requested".equals(status)) {
                 mod.setReceiver(coordinatorAcc);
             }
@@ -377,19 +370,15 @@ public class ConfigureASystem {
                 mod.setMessage(mod.getMessage() + " | Ops: " + faker.lorem().sentence(5));
                 mod.setResolveDate(new Date());
             }
-
             supportAcc.getWorkQueue().getWorkRequestList().add(mod);
             platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod);
         }
-
-        // Workflow 3: Intra-Org Customer Complaints (Support -> Refund Auditor)
+// Workflow 3: Intra-Org Customer Complaints (Support -> Refund Auditor)
         CustomerComplaintRequest comp1 = new CustomerComplaintRequest(order2.getOrderId(), 34.50, "Truffles damaged during delivery.");
         comp1.setSender(supportAcc);
         comp1.setStatus("Logged");
         supportAcc.getWorkQueue().getWorkRequestList().add(comp1);
         supportRefundOrg.getWorkQueue().getWorkRequestList().add(comp1);
-
-        // 8 more customer refund claims across all audit statuses
         String[] claimStatuses = {
             PlatformConstants.CLAIM_LOGGED,
             PlatformConstants.CLAIM_LOGGED,
@@ -402,18 +391,14 @@ public class ConfigureASystem {
         };
         String[] complaintReasons = PlatformConstants.COMPLAINT_REASONS;
         for (int i = 0; i < claimStatuses.length; i++) {
-            CrossBorderOrderRequest targetOrder = seededOrders.get(i);
+            CrossBorderOrderRequest targetOrder = seededOrders.get(i + 10);
             double refundAmt = Math.round(faker.number().randomDouble(2, 15, 145) * 100.0) / 100.0;
             String customerName = faker.name().fullName();
             String reason = complaintReasons[i % complaintReasons.length] + " (Customer: " + customerName + ")";
             String status = claimStatuses[i];
-
-            CustomerComplaintRequest claim = new CustomerComplaintRequest(
-                    targetOrder.getOrderId(), refundAmt, reason
-            );
+            CustomerComplaintRequest claim = new CustomerComplaintRequest(targetOrder.getOrderId(), refundAmt, reason);
             claim.setSender(supportAcc);
             claim.setStatus(status);
-
             if (!"Logged".equals(status)) {
                 claim.setReceiver(auditorAcc);
             }
@@ -421,11 +406,9 @@ public class ConfigureASystem {
                 claim.setMessage(claim.getMessage() + " | Audit: " + faker.lorem().sentence(6));
                 claim.setResolveDate(new Date());
             }
-
             supportAcc.getWorkQueue().getWorkRequestList().add(claim);
             supportRefundOrg.getWorkQueue().getWorkRequestList().add(claim);
         }
-
     }
 
 }

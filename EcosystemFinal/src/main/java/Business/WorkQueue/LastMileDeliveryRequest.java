@@ -31,6 +31,16 @@ public class LastMileDeliveryRequest extends WorkRequest {
     
     private String destinationCountry;
 
+    private CrossBorderOrderRequest sourceOrder;
+
+    public CrossBorderOrderRequest getSourceOrder() {
+        return sourceOrder;
+    }
+
+    public void setSourceOrder(CrossBorderOrderRequest sourceOrder) {
+        this.sourceOrder = sourceOrder;
+    }
+    
     public String getDestinationCountry() {
         return destinationCountry;
     }
