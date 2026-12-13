@@ -296,15 +296,20 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         if (!notes.isEmpty()) {
             selectedReq.setDeliveryNotes(notes);
         }
-         selectedReq.setStatus("Delivered");
-     selectedReq.setResolveDate(new Date());
-     selectedReq.setMessage("Delivered by " + (account != null ? account.getUsername() : "Rider"));
+        selectedReq.setStatus("Delivered");
+        selectedReq.setResolveDate(new Date());
+        selectedReq.setMessage("Delivered by " + (account != null ? account.getUsername() : "Rider"));
 
-     // Propagate "Delivered" status back to Food Ordering Platform & Supplier
-     if (selectedReq.getSourceOrder() != null) {
-         selectedReq.getSourceOrder().setStatus(Business.PlatformConstants.ORDER_DELIVERED);
-         selectedReq.getSourceOrder().setResolveDate(new Date());
-     }
+        // Propagate "Delivered" status back to Food Ordering Platform & Supplier
+        if (selectedReq.getSourceOrder() != null) {
+            selectedReq.getSourceOrder().setStatus(Business.PlatformConstants.ORDER_DELIVERED);
+            selectedReq.getSourceOrder().setResolveDate(new Date());
+        }
+        
+        txtDeliveryNotes.setText("");
+        JOptionPane.showMessageDialog(this, "Order " + selectedReq.getOrderId() + " confirmed Delivered!");
+        populateTable();
+        routeTrackerPanel.setRequest(selectedReq);
     }
 
     private void btnSelfAssignActionPerformed() {
@@ -361,7 +366,7 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         tabbedPane.setSelectedIndex(0);
     }
 
-        private void initCustomComponents() {
+    private void initCustomComponents() {
         setLayout(new BorderLayout(10, 6));
         setBorder(BorderFactory.createEmptyBorder(8, 25, 14, 25));
         //setPreferredSize(new Dimension(880, 610));
@@ -501,7 +506,6 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
     }
 
 
-
     private DeliveryRiderProfile getMyRiderProfile() {
         if (organization instanceof LastMileDeliveryOrganization && account != null) {
             return ((LastMileDeliveryOrganization) organization).getOrCreateRiderProfile(account);
@@ -509,7 +513,6 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         return new DeliveryRiderProfile(account);
     }
     
-
 
     /**
      * This method is called from within the constructor to initialize the form.

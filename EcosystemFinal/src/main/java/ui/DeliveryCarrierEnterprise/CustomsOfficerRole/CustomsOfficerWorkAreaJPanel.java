@@ -122,12 +122,6 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
-        // Update CustomsClearanceRequest status
-        selectedReq.setStatus("Cleared");
-        selectedReq.setReceiver(account);
-        selectedReq.setResolveDate(new Date());
-
-        
         // Update CustomsClearanceRequest status with null check
         String officerName = (account != null) ? account.getUsername() : "Customs Officer";
         selectedReq.setStatus("Cleared");
@@ -141,6 +135,7 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
 
         // [UPDATED]: Create LastMileDeliveryRequest with Storage, Hold Expiry, and Transit Times
         LastMileDeliveryRequest deliveryReq = new LastMileDeliveryRequest();
+        deliveryReq.setSourceOrder(selectedReq.getSourceOrder());
         deliveryReq.setOrderId(selectedReq.getOrderId());
         deliveryReq.setRecipientName(selectedReq.getRecipientName());
         deliveryReq.setDeliveryAddress(selectedReq.getDeliveryAddress());
@@ -151,11 +146,10 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
         deliveryReq.setDispatchArrivalTime(new Date()); // Starts the dispatch hold countdown
         deliveryReq.setSender(account);
         deliveryReq.setStatus("Ready for Dispatch");
-        deliveryReq.setMessage("Cleared by Customs (" + account.getUsername() + ")");
+        deliveryReq.setMessage("Cleared by Customs (" + officerName + ")");
         deliveryReq.setCustomsPort(selectedReq.getCustomsPort());
         deliveryReq.setDispatchHub(selectedReq.getDispatchHub());
         deliveryReq.setDestinationCountry(selectedReq.getDestinationCountry());
-
 
         
         // Forward to LastMileDeliveryOrganization's WorkQueue
@@ -179,7 +173,7 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
         populateTable();
     }
     
-        private void btnHoldActionPerformed() {
+    private void btnHoldActionPerformed() {
         int selectedRow = tblCustoms.getSelectedRow();
         if (selectedRow < 0) {
             JOptionPane.showMessageDialog(this, "Please select a customs request from the table.", "Validation Error", JOptionPane.WARNING_MESSAGE);
@@ -206,7 +200,7 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
         populateTable();
     }
         
-            private void initCustomComponents() {
+    private void initCustomComponents() {
         setLayout(new BorderLayout(10, 8));
         setBorder(BorderFactory.createEmptyBorder(8, 25, 14, 25));
 
@@ -257,9 +251,6 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
         add(new JScrollPane(tblCustoms), BorderLayout.CENTER);
     }
 
-
-        
-    
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     // End of variables declaration//GEN-END:variables
