@@ -103,3 +103,113 @@ o	Self-assigns compatible unassigned deliveries when maintaining good standing (
 ---
 
 ## 6. Usage Instructions
+
+
+## 7. Testing Guide
+
+### 1. Pre-Configured Demo Credentials
+The system initializes demo accounts via `ConfigureASystem` (with salted SHA-512 password hashing and DB4O persistence) to test authentication, cross-enterprise work queues, and role-specific access boundaries:
+
+| Enterprise / Scope | Organization | Role | Username | Password |
+| :--- | :--- | :--- | :--- | :--- |
+| **System Level** | Ecosystem | System Admin | `sysadmin` | `sysadmin` |
+| **WorldBite App - US** | Enterprise Admin | Platform Admin | `platformadmin` | `pass123` |
+| **WorldBite App - US** | Platform Operations | Order Coordinator | `coordinator` | `pass123` |
+| **WorldBite App - US** | Support & Refund | Customer Support Agent | `support` | `pass123` |
+| **WorldBite App - US** | Support & Refund | Refund Auditor | `auditor` | `pass123` |
+| **Global Snack Kitchen - Asia/EU** | Packing & Fulfillment | Restaurant Manager | `supplier` | `pass123` |
+| **SwiftGlobal Logistics** | Enterprise Admin | Carrier Admin | `carrieradmin` | `carrieradmin` |
+| **SwiftGlobal Logistics** | Customs Clearance | Customs Officer | `customs` | `customs` |
+| **SwiftGlobal Logistics** | Last-Mile Delivery | Logistics Dispatcher | `dispatcher` | `dispatcher` |
+| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (US) | `rider1` | `rider1` |
+| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (CA) | `rider2` | `rider2` |
+| **SwiftGlobal Logistics** | Last-Mile Delivery | Delivery Rider (UK) | `rider3` | `rider3` |
+
+---
+
+### 2. Authentication and Roles
+
+* **Invalid Credentials**
+  * **Test Case Description:** Enter a valid username (e.g., `sysadmin`, `coordinator`, or `customs`) with an incorrect password and click **Login**.
+  * **Expected Result:** System displays an `"Invalid credentials"` alert and denies access.
+* **Empty Fields Validation**
+  * **Test Case Description:** Leave Username or Password blank and click **Login**.
+  * **Expected Result:** Validation warning prompts the user to enter both username and password.
+* **Valid Credentials & Role Routing**
+  * **Test Case Description:** Log in with each pre-configured role account.
+  * **Expected Result:** System authenticates against the SHA-512 hash and transitions via `CardLayout` to the corresponding role work area (`SystemAdminWorkAreaJPanel`, `OrderCoordinatorWorkAreaJPanel`, `CustomsOfficerWorkAreaJPanel`, etc.).
+* **Session Persistence on Logout / Exit**
+  * **Test Case Description:** Make a status change, click **Logout** (or close the window), and log back in.
+  * **Expected Result:** `DB4OUtil` persists the updated `EcoSystem` state to `Databank.db4o`, and changes remain intact upon re-login.
+
+---
+
+### 3. System & Enterprise Administrative Features
+
+* **System Admin — Manage Network / Enterprise / Enterprise Admin**
+  * **Test Case Description:** Log in as `sysadmin`. Create a new Network, add an Enterprise (`FoodOrderingPlatform`, `OverseasFoodSupplier`, or `CrossBorderDeliveryCarrier`), and assign an Enterprise Admin account.
+  * **Expected Result:** New entries appear in the respective tables and the Ecosystem `JTree` hierarchy updates automatically.
+  * **Duplicate / Empty Validation:** Submitting empty fields or duplicate network/enterprise/usernames displays a warning dialog and blocks creation.
+* **Enterprise Admin — Manage Organizations, Employees & Users**
+  * **Test Case Description:** Log in as `platformadmin`. Open **Manage Organization**, **Manage Employee**, and **Manage User** to add departments, register staff, and create user accounts.
+  * **Expected Result:** Organization dropdowns filter strictly to types valid for that Enterprise. Duplicate organization types, duplicate employee names in the same org, duplicate usernames across the ecosystem, and multiple accounts per employee are blocked.
+* **Carrier Admin — Manage Rider Profiles & Escalated Issues**
+  * **Test Case Description:** Log in as `carrieradmin` and open **Manage User**. Select a `DeliveryRiderRole` account, modify their **Service Region** or **Cold-Chain Equipment** checkboxes (`Ambient`, `Refrigerated`, `Frozen`), and click **Update Selected Rider Profile**. Also test deleting a rider with active deliveries vs. no active deliveries, and resolving an escalated dispatch issue.
+  * **Expected Result:** Rider region and equipment update immediately. Deletion is blocked if the rider has `"Assigned"` or `"Out for Delivery"` orders. Selected dispatch issues update to `"Resolved"`.
+
+---
+
+### 4. Food Ordering Platform Features (`WorldBite App - US`)
+
+* **Order Coordinator — Dispatch New Cross-Border Order**
+  * **Test Case Description:** Log in as `coordinator`. On the **Cross-Border Dispatch** tab, select a food item, enter a positive quantity, choose a destination country, check **Import Rules Verified**, and click **Dispatch to Supplier**.
+  * **Expected Result:** A new `CrossBorderOrderRequest` (`ORD-XXXXX`) is created with status `"Submitted"` and routed to the Overseas Supplier's `PackingFulfillmentOrganization` queue. Attempting to dispatch with quantity `<= 0` or unchecked compliance triggers a validation warning.
+* **Order Coordinator — Review & Resolve Support Escalations**
+  * **Test Case Description:** Switch to the **Support Escalations** tab, select a `"Requested"` modification escalation, click **Assign to Me**, enter an **Ops Note**, and click **Apply Change** or **Deny Request**.
+  * **Expected Result:** Status transitions to `"In Progress"`, then `"Change Applied"` or `"Change Denied"` with the Ops note appended. Attempting to finalize an unassigned or already-resolved escalation displays a warning.
+* **Customer Support Agent — Log Refund Claim & Escalate Order Modification**
+  * **Test Case Description:** Log in as `support`. Select an Order ID, enter a valid positive refund amount and reason, and click **Submit Refund Claim**. Switch to **Order Hold / Modifications** and submit an escalation (`Hold Shipment`, `Cancel Order`, or `Update Delivery Address`).
+  * **Expected Result:** Requests appear in the support agent's tables and route to `SupportRefundOrganization` and `PlatformOperationsOrganization` respectively. Duplicate active complaints or open escalations for the same Order ID are blocked.
+* **Refund Auditor — Audit & Approve/Reject Refund Claims**
+  * **Test Case Description:** Log in as `auditor`, select a `"Logged"` claim, click **Assign to Me**, enter an **Audit Note**, and click **Approve Refund** or **Reject Refund**.
+  * **Expected Result:** Status updates to `"Under Review"` and then `"Refund Approved"` or `"Refund Rejected"` with a resolution timestamp.
+* **Platform Analytics Report**
+  * **Test Case Description:** Click **View Platform Analytics** from `AdminWorkAreaJPanel`, `OrderCoordinatorWorkAreaJPanel`, `CustomerSupportWorkAreaJPanel`, or `RefundAuditorWorkAreaJPanel`.
+  * **Expected Result:** Displays enterprise operational KPIs (Total Orders, Units Shipped, Delivery Completion Rate, Refund Claims, Approved Payout, Escalation Resolution Rate) alongside JFreeChart visualizations (**Top Cross-Border Destinations** bar chart and **Platform Request Lifecycle Distribution** pie chart).
+
+---
+
+### 5. Cross-Border Delivery Carrier Features (`SwiftGlobal Logistics`)
+
+* **Customs Officer — Border Inspection & Forwarding**
+  * **Test Case Description:** Log in as `customs`. Select a `"Pending Review"` shipment and click **Place on Customs Hold** (entering a reason) or **Clear & Forward to Dispatch**.
+  * **Expected Result:** Held shipments update to `"Held"` with the hold reason. Cleared shipments update to `"Cleared"` and generate a `LastMileDeliveryRequest` (`"Ready for Dispatch"`) in `LastMileDeliveryOrganization`'s work queue, starting the cold-chain hold timer.
+* **Logistics Dispatcher — Rider Assignment, Cold-Chain/Region Validation & Issue Escalation**
+  * **Test Case Description:** Log in as `dispatcher`. Select an unassigned order to inspect its route on the **Live Route & Cold-Chain Transit Tracker** and **View Route on Map**. Attempt to assign a rider whose **Service Region** or **Cold-Chain Equipment** does not match the package, then assign a compatible rider. Also test **Report Issue**.
+  * **Expected Result:** Incompatible region or missing cold-chain equipment (e.g., assigning a rider without `Frozen (-18°C)` gear to a frozen shipment) triggers an error dialog and blocks assignment. Compatible assignment updates status to `"Assigned"` and adds the task to the rider's queue. Reported issues route directly to `carrieradmin`.
+* **Dispatcher — Fleet Operational KPIs & Analytics**
+  * **Test Case Description:** Open the **Rider Performance & Equipment** tab in `DispatcherWorkAreaJPanel`.
+  * **Expected Result:** Displays fleet KPIs, rider SLA metrics (active load, completion rate, average time vs. estimate), and JFreeChart graphs (**Deliveries by Rider** bar chart and **Last-Mile Delivery Lifecycle** pie chart).
+* **Delivery Rider — Doorstep Delivery, Proof Photo & Self-Assignment**
+  * **Test Case Description:** Log in as `rider1` (United States), `rider2` (Canada), or `rider3` (United Kingdom). Select an assigned order, click **Start Delivery**, optionally **Upload Photo** (`.jpg`/`.png`) and enter a **Doorstep Note**, and click **Confirm Delivered**. Check the **Available Deliveries (Self-Assign)** tab.
+  * **Expected Result:** Status transitions from `"Assigned"` -> `"Out for Delivery"` -> `"Delivered"` with photo preview and timestamps recorded. Only riders in **Good Standing** (`> 95%` completion rate and `< 100%` average delivery time vs. estimate) have **Claim & Self-Assign Delivery** enabled, and equipment mismatches are blocked.
+
+---
+
+## 8. Challenges & Solutions
+
+* **Cross-Enterprise Workflow & Model Synchronization**
+  * **Challenge:** Coordinating three distinct enterprises (`FoodOrderingPlatform`, `OverseasFoodSupplier`, and `CrossBorderDeliveryCarrier`) across separate feature branches risked work-queue mismatches, inconsistent status strings, and merge conflicts in `ConfigureASystem`.
+  * **Solution:**
+    * **Centralized Constants & Shared Models:** Standardized workflow statuses, action types, and catalogs in `PlatformConstants`, while extending `WorkRequest` into domain-specific subclasses (`CrossBorderOrderRequest`, `CustomerComplaintRequest`, `OrderModificationRequest`, `CustomsClearanceRequest`, `LastMileDeliveryRequest`, and `DispatchIssueRequest`).
+    * **Reproducible Seeded Data:** Used a fixed-seed `JavaFaker` instance (`new Faker(new Random(42))`) in `ConfigureASystem` so every team member tested against deterministic cross-border orders, regional hubs (`DestinationHubUtil`), cold-chain SLA windows, and rider performance histories.
+* **Team Collaboration Across Schedules**
+  * **Challenge:** Team members worked on different schedules across enterprise modules (`PlatformRole`, `DeliveryCarrierEnterprise`, and `AdministrativeRole`), making synchronous sessions difficult.
+  * **Solution:** Divided ownership cleanly by enterprise package, aligned on shared `WorkQueue` handoff contracts early, and used asynchronous pull requests with peer code reviews before merging into `main`.
+
+---
+
+## 9. Future Enhancements
+
+
+
