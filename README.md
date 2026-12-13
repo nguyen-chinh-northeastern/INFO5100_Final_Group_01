@@ -222,7 +222,7 @@ The system initializes demo accounts via `ConfigureASystem` (with salted SHA-512
 ---
 
 
-## 7. Challenges & Solutions
+## 8. Challenges & Solutions
 
 * **Cross-Enterprise Workflow & Model Synchronization**
   * **Challenge:** Coordinating three distinct enterprises (`FoodOrderingPlatform`, `OverseasFoodSupplier`, and `CrossBorderDeliveryCarrier`) across separate feature branches risked work-queue mismatches, inconsistent status strings, and merge conflicts in `ConfigureASystem`.
