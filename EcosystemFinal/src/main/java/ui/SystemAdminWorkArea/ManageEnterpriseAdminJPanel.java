@@ -39,6 +39,11 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
 
         populateTable();
         populateNetworkComboBox();
+        enterpriseJTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                loadSelectedAdminIntoForm();
+            }
+        });
     }
 
     private void populateTable() {
@@ -57,9 +62,9 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
             for (Enterprise enterprise : ed.getEnterpriseList()) {
                 for (UserAccount userAccount : enterprise.getUserAccountDirectory().getUserAccountList()) {
                     Object[] row = new Object[3];
-                    row[0] = enterprise.getName();
-                    row[1] = network.getName();
-                    row[2] = userAccount.getUsername();
+                    row[0] = enterprise;
+                    row[1] = network;
+                    row[2] = userAccount;
 
                     model.addRow(row);
                 }
@@ -111,6 +116,8 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
         jLabel5 = new javax.swing.JLabel();
         passwordJPasswordField = new javax.swing.JPasswordField();
         backJButton = new javax.swing.JButton();
+        btnUpdate = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
 
         enterpriseJTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -131,6 +138,7 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
+        enterpriseJTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(enterpriseJTable);
 
         jLabel1.setText("Network");
@@ -166,6 +174,20 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
             }
         });
 
+        btnUpdate.setText("Update");
+        btnUpdate.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUpdateActionPerformed(evt);
+            }
+        });
+
+        btnDelete.setText("Delete");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -173,42 +195,39 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
+                        .addGap(88, 88, 88)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel1)
+                            .addComponent(jLabel3)
+                            .addComponent(jLabel2)
+                            .addComponent(jLabel4)
+                            .addComponent(jLabel5))
+                        .addGap(20, 20, 20)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(networkJComboBox, 0, 136, Short.MAX_VALUE)
+                            .addComponent(enterpriseJComboBox, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(usernameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(passwordJPasswordField, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(nameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(submitJButton)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnUpdate)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnDelete))))
+                    .addGroup(layout.createSequentialGroup()
                         .addGap(39, 39, 39)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 523, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(88, 88, 88)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel1)
-                                    .addComponent(jLabel3))
-                                .addGap(52, 52, 52)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(networkJComboBox, 0, 136, Short.MAX_VALUE)
-                                    .addComponent(enterpriseJComboBox, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(layout.createSequentialGroup()
-                                    .addComponent(jLabel2)
-                                    .addGap(52, 52, 52)
-                                    .addComponent(usernameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGroup(layout.createSequentialGroup()
-                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addComponent(jLabel4)
-                                        .addComponent(jLabel5))
-                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addGroup(layout.createSequentialGroup()
-                                            .addGap(52, 52, 52)
-                                            .addComponent(nameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                            .addGap(54, 54, 54)
-                                            .addComponent(passwordJPasswordField, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE)))))))
-                    .addGroup(layout.createSequentialGroup()
                         .addGap(30, 30, 30)
-                        .addComponent(backJButton)
-                        .addGap(350, 350, 350)
-                        .addComponent(submitJButton)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(backJButton)))
+                .addGap(6, 6, 6))
         );
+
+        layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {jLabel1, jLabel2, jLabel3, jLabel4, jLabel5});
+
+        layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {enterpriseJComboBox, nameJTextField, networkJComboBox, passwordJPasswordField, usernameJTextField});
+
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
@@ -237,7 +256,9 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
                 .addGap(30, 30, 30)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(backJButton)
-                    .addComponent(submitJButton))
+                    .addComponent(submitJButton)
+                    .addComponent(btnUpdate)
+                    .addComponent(btnDelete))
                 .addGap(30, 30, 30))
         );
     }// </editor-fold>//GEN-END:initComponents
@@ -303,8 +324,88 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
         layout.previous(userProcessContainer);
     }//GEN-LAST:event_backJButtonActionPerformed
 
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        
+        UserAccount selected = getSelectedUserAccount();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an Enterprise Admin row to update.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String newUsername = usernameJTextField.getText();
+        String newPassword = String.valueOf(passwordJPasswordField.getPassword());
+        String newName = nameJTextField.getText();
+
+        if (newUsername.isEmpty() || newName.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username, password, and admin name are all required.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (!newUsername.equalsIgnoreCase(selected.getUsername())
+                && !system.checkIfUserIsUnique(newUsername)) {
+            JOptionPane.showMessageDialog(this, "Username is already taken.", "Duplicate Username", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        selected.setUsername(newUsername);
+        if (!newPassword.isEmpty()) {
+            selected.setPassword(newPassword);
+        }
+        if (selected.getEmployee() != null) {
+            selected.getEmployee().setName(newName);
+        }
+
+        usernameJTextField.setText("");
+        passwordJPasswordField.setText("");
+        nameJTextField.setText("");
+        populateTable();
+        JOptionPane.showMessageDialog(this, "Enterprise Admin updated.", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        
+        UserAccount selected = getSelectedUserAccount();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an Enterprise Admin row to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int row = enterpriseJTable.getSelectedRow();
+        Object entVal = enterpriseJTable.getValueAt(row, 0);
+        if (!(entVal instanceof Enterprise)) {
+            return;
+        }
+        Enterprise enterprise = (Enterprise) entVal;
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Delete Enterprise Admin '" + selected.getUsername() + "'?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        enterprise.getUserAccountDirectory().getUserAccountList().remove(selected);
+        if (selected.getEmployee() != null && enterprise.getEmployeeDirectory() != null) {
+            enterprise.getEmployeeDirectory().getEmployeeList().remove(selected.getEmployee());
+        }
+
+        usernameJTextField.setText("");
+        passwordJPasswordField.setText("");
+        nameJTextField.setText("");
+        populateTable();
+        JOptionPane.showMessageDialog(this, "Enterprise Admin deleted.", "Deleted", JOptionPane.INFORMATION_MESSAGE);
+        
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton backJButton;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnUpdate;
     private javax.swing.JComboBox enterpriseJComboBox;
     private javax.swing.JTable enterpriseJTable;
     private javax.swing.JLabel jLabel1;
@@ -319,4 +420,40 @@ public class ManageEnterpriseAdminJPanel extends javax.swing.JPanel {
     private javax.swing.JButton submitJButton;
     private javax.swing.JTextField usernameJTextField;
     // End of variables declaration//GEN-END:variables
+
+    private void loadSelectedAdminIntoForm() {
+        
+        int row = enterpriseJTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        UserAccount selected = getSelectedUserAccount();
+        Object entVal = enterpriseJTable.getValueAt(row, 0);
+        Object netVal = enterpriseJTable.getValueAt(row, 1);
+
+        if (netVal instanceof Network) {
+            networkJComboBox.setSelectedItem(netVal);
+        }
+        if (entVal instanceof Enterprise) {
+            enterpriseJComboBox.setSelectedItem(entVal);
+        }
+        if (selected != null) {
+            usernameJTextField.setText(selected.getUsername());
+            passwordJPasswordField.setText("");
+            passwordJPasswordField.setToolTipText("Leave blank to keep current password");
+            nameJTextField.setText(selected.getEmployee() != null ? selected.getEmployee().getName() : "");
+        }
+        
+    }
+
+    private UserAccount getSelectedUserAccount() {
+        
+        int row = enterpriseJTable.getSelectedRow();
+        if (row < 0) {
+            return null;
+        }
+        Object val = enterpriseJTable.getValueAt(row, 2);
+        return (val instanceof UserAccount) ? (UserAccount) val : null;
+        
+    }
 }

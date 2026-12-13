@@ -36,8 +36,12 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
         this.business = business;
 
         popOrganizationComboBox();
-        // employeeJComboBox.removeAllItems();
         popData();
+        userJTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                loadSelectedUserIntoForm();
+            }
+        });
     }
 
     public void popOrganizationComboBox() {
@@ -115,6 +119,8 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
         organizationJComboBox = new javax.swing.JComboBox();
         jLabel4 = new javax.swing.JLabel();
         roleJComboBox = new javax.swing.JComboBox();
+        btnUpdate = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
 
         createUserJButton.setText("Create");
         createUserJButton.addActionListener(new java.awt.event.ActionListener() {
@@ -148,6 +154,7 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
+        userJTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(userJTable);
         if (userJTable.getColumnModel().getColumnCount() > 0) {
             userJTable.getColumnModel().getColumn(0).setResizable(false);
@@ -181,6 +188,20 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
 
         roleJComboBox.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
+        btnUpdate.setText("Update");
+        btnUpdate.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUpdateActionPerformed(evt);
+            }
+        });
+
+        btnDelete.setText("Delete");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -188,33 +209,39 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(106, 106, 106)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel3)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                .addComponent(jLabel2)
-                                .addComponent(jLabel1))
-                            .addComponent(jLabel4))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(employeeJComboBox, 0, 200, Short.MAX_VALUE)
-                            .addComponent(roleJComboBox, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(nameJTextField)
-                            .addComponent(passwordJTextField)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(66, 66, 66)
-                        .addComponent(backjButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(205, 205, 205)
-                        .addComponent(createUserJButton))
-                    .addGroup(layout.createSequentialGroup()
                         .addGap(186, 186, 186)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(106, 106, 106)
                         .addComponent(jLabel5)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(organizationJComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(136, Short.MAX_VALUE))
+                        .addComponent(organizationJComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(66, 66, 66)
+                                .addComponent(backjButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(createUserJButton))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(106, 106, 106)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel3)
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addComponent(jLabel2)
+                                        .addComponent(jLabel1))
+                                    .addComponent(jLabel4))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(employeeJComboBox, 0, 200, Short.MAX_VALUE)
+                                    .addComponent(roleJComboBox, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(nameJTextField)
+                                    .addComponent(passwordJTextField))))
+                        .addGap(18, 18, 18)
+                        .addComponent(btnUpdate)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnDelete)))
+                .addContainerGap(131, Short.MAX_VALUE))
         );
 
         layout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {jLabel1, jLabel2, jLabel3, jLabel4, jLabel5});
@@ -250,7 +277,10 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
                         .addComponent(backjButton1)
                         .addGap(24, 24, 24))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(createUserJButton)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(createUserJButton)
+                            .addComponent(btnUpdate)
+                            .addComponent(btnDelete))
                         .addGap(44, 44, 44))))
         );
     }// </editor-fold>//GEN-END:initComponents
@@ -312,8 +342,96 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_organizationJComboBoxActionPerformed
 
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        
+        UserAccount selected = getSelectedUserAccount();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select a user account row to update.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String newUsername = nameJTextField.getText();
+        String newPassword = passwordJTextField.getText();
+        Role newRole = (Role) roleJComboBox.getSelectedItem();
+
+        if (newUsername.isEmpty() || newRole == null) {
+            JOptionPane.showMessageDialog(this, "Username, password, and role are required.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        EcoSystem system = (business != null) ? business : EcoSystem.getInstance();
+        if (!newUsername.equalsIgnoreCase(selected.getUsername()) && !system.checkIfUserIsUnique(newUsername)) {
+            JOptionPane.showMessageDialog(this, "Username is already taken. Please choose another.", "Duplicate Username", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        selected.setUsername(newUsername);
+        if (!newPassword.isEmpty()) {
+            selected.setPassword(newPassword);
+        }
+        selected.setRole(newRole);
+
+        nameJTextField.setText("");
+        passwordJTextField.setText("");
+        popData();
+        JOptionPane.showMessageDialog(this, "User account updated.", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        
+        UserAccount selected = getSelectedUserAccount();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select a user account row to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Guard against deleting an account with in-progress work requests
+        if (selected.getWorkQueue() != null) {
+            for (Business.WorkQueue.WorkRequest wr : selected.getWorkQueue().getWorkRequestList()) {
+                String status = wr.getStatus() != null ? wr.getStatus() : "";
+                if ("In Progress".equalsIgnoreCase(status)
+                        || "Under Review".equalsIgnoreCase(status)
+                        || "Assigned".equalsIgnoreCase(status)
+                        || "Out for Delivery".equalsIgnoreCase(status)) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Cannot delete user with active work requests.",
+                            "Deletion Blocked",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                    return;
+                }
+            }
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Delete user account '" + selected.getUsername() + "'?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Organization org = findOrganizationForUser(selected);
+        if (org != null) {
+            org.getUserAccountDirectory().getUserAccountList().remove(selected);
+        }
+
+        nameJTextField.setText("");
+        passwordJTextField.setText("");
+        popData();
+        JOptionPane.showMessageDialog(this, "User account deleted.", "Deleted", JOptionPane.INFORMATION_MESSAGE);
+        
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton backjButton1;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnUpdate;
     private javax.swing.JButton createUserJButton;
     private javax.swing.JComboBox employeeJComboBox;
     private javax.swing.JLabel jLabel1;
@@ -328,4 +446,51 @@ public class ManageUserAccountJPanel extends javax.swing.JPanel {
     private javax.swing.JComboBox roleJComboBox;
     private javax.swing.JTable userJTable;
     // End of variables declaration//GEN-END:variables
+
+    private void loadSelectedUserIntoForm() {
+        
+        UserAccount selected = getSelectedUserAccount();
+        if (selected == null) {
+            return;
+        }
+        Organization org = findOrganizationForUser(selected);
+        if (org != null) {
+            organizationJComboBox.setSelectedItem(org);
+        }
+        if (selected.getEmployee() != null) {
+            employeeJComboBox.setSelectedItem(selected.getEmployee());
+        }
+        if (selected.getRole() != null) {
+            roleJComboBox.setSelectedItem(selected.getRole());
+        }
+        nameJTextField.setText(selected.getUsername());
+        passwordJTextField.setText("");
+        passwordJTextField.setToolTipText("Leave blank to keep current password");
+        
+    }
+
+    private UserAccount getSelectedUserAccount() {
+        
+        int row = userJTable.getSelectedRow();
+        if (row < 0) {
+            return null;
+        }
+        Object val = userJTable.getValueAt(row, 0);
+        return (val instanceof UserAccount) ? (UserAccount) val : null;
+        
+    }
+
+    private Organization findOrganizationForUser(UserAccount target) {
+        
+        if (target == null || enterprise == null || enterprise.getOrganizationDirectory() == null) {
+            return null;
+        }
+        for (Organization org : enterprise.getOrganizationDirectory().getOrganizationList()) {
+            if (org.getUserAccountDirectory().getUserAccountList().contains(target)) {
+                return org;
+            }
+        }
+        return null;
+        
+    }
 }

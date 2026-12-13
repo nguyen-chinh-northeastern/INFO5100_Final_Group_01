@@ -33,6 +33,18 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         
         populateOrganizationComboBox();
         populateOrganizationEmpComboBox();
+        organizationJTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                Employee selected = getSelectedEmployee();
+                if (selected != null) {
+                    nameJTextField.setText(selected.getName());
+                    Organization currentOrg = (Organization) organizationJComboBox.getSelectedItem();
+                    if (currentOrg != null) {
+                        organizationEmpJComboBox.setSelectedItem(currentOrg);
+                    }
+                }
+            }
+        });
     }
     
     public void populateOrganizationComboBox(){
@@ -89,6 +101,8 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         nameJTextField = new javax.swing.JTextField();
         organizationEmpJComboBox = new javax.swing.JComboBox();
         jLabel3 = new javax.swing.JLabel();
+        btnUpdate = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
 
         organizationJTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -116,6 +130,7 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
+        organizationJTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(organizationJTable);
         if (organizationJTable.getColumnModel().getColumnCount() > 0) {
             organizationJTable.getColumnModel().getColumn(0).setResizable(false);
@@ -152,17 +167,26 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
 
         jLabel3.setText("Organization");
 
+        btnUpdate.setText("Update Employee");
+        btnUpdate.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUpdateActionPerformed(evt);
+            }
+        });
+
+        btnDelete.setText("Delete Employee");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(66, 66, 66)
-                        .addComponent(backJButton)
-                        .addGap(350, 350, 350)
-                        .addComponent(addJButton))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(111, 111, 111)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -178,9 +202,18 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
                             .addComponent(jLabel2))
                         .addGap(32, 32, 32)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(nameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(organizationEmpJComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(organizationEmpJComboBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(nameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(68, 68, 68)
+                        .addComponent(backJButton)
+                        .addGap(109, 109, 109)
+                        .addComponent(addJButton, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(btnDelete, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnUpdate, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addContainerGap(23, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -199,11 +232,14 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(nameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(50, 50, 50)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(addJButton)
-                    .addComponent(backJButton))
-                .addGap(48, 48, 48))
+                    .addComponent(backJButton)
+                    .addComponent(btnUpdate))
+                .addGap(18, 18, 18)
+                .addComponent(btnDelete)
+                .addContainerGap())
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -255,9 +291,99 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
         }
     }//GEN-LAST:event_organizationJComboBoxActionPerformed
 
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        
+        Organization org = (Organization) organizationJComboBox.getSelectedItem();
+        Employee selected = getSelectedEmployee();
+        if (org == null || selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an employee row to update.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String newName = nameJTextField.getText();
+        if (newName.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Employee name cannot be empty.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        for (Employee existing : org.getEmployeeDirectory().getEmployeeList()) {
+            if (existing != selected && existing.getName() != null
+                    && existing.getName().equalsIgnoreCase(newName)) {
+                JOptionPane.showMessageDialog(this, "Another employee named '" + newName + "' already exists in " + org.getName() + ".", "Duplicate Entry", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+
+        selected.setName(newName);
+        nameJTextField.setText("");
+        populateTable(org);
+        JOptionPane.showMessageDialog(this, "Employee updated.", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        
+        Organization org = (Organization) organizationJComboBox.getSelectedItem();
+        Employee selected = getSelectedEmployee();
+        if (org == null || selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an employee row to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Guard against deleting an employee who still has a linked UserAccount
+        if (org.getUserAccountDirectory() != null) {
+            for (Business.UserAccount.UserAccount ua : org.getUserAccountDirectory().getUserAccountList()) {
+                if (ua.getEmployee() == selected) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Employee still linked to user account '" + ua.getUsername() + "'. Delete the user account first.",
+                            "Deletion Blocked",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                    return;
+                }
+            }
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Delete employee '" + selected.getName() + "'?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        org.getEmployeeDirectory().getEmployeeList().remove(selected);
+        nameJTextField.setText("");
+        populateTable(org);
+        JOptionPane.showMessageDialog(this, "Employee deleted.", "Deleted", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private Employee getSelectedEmployee() {
+        
+        int row = organizationJTable.getSelectedRow();
+        Organization org = (Organization) organizationJComboBox.getSelectedItem();
+        if (row < 0 || org == null || org.getEmployeeDirectory() == null) {
+            return null;
+        }
+        int empId = Integer.parseInt(organizationJTable.getValueAt(row, 0).toString());
+        for (Employee emp : org.getEmployeeDirectory().getEmployeeList()) {
+            if (emp.getId() == empId) {
+                return emp;
+            }
+        }
+        return null;
+        
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton addJButton;
     private javax.swing.JButton backJButton;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnUpdate;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -267,4 +393,5 @@ public class ManageEmployeeJPanel extends javax.swing.JPanel {
     private javax.swing.JComboBox organizationJComboBox;
     private javax.swing.JTable organizationJTable;
     // End of variables declaration//GEN-END:variables
+    
 }

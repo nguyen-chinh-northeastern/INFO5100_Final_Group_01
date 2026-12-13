@@ -34,6 +34,11 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
 
         populateTable();
         populateComboBox();
+        enterpriseJTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                loadSelectedEnterpriseIntoForm();
+            }
+        });
     }
 
     private void populateTable() {
@@ -51,8 +56,8 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
             }
             for (Enterprise enterprise : ed.getEnterpriseList()) {
                 Object[] row = new Object[3];
-                row[0] = enterprise.getName();
-                row[1] = network.getName();
+                row[0] = enterprise;
+                row[1] = network;
                 row[2] = enterprise.getEnterpriseType().getValue();
 
                 model.addRow(row);
@@ -95,6 +100,8 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
         enterpriseTypeJComboBox = new javax.swing.JComboBox();
         submitJButton = new javax.swing.JButton();
         backJButton = new javax.swing.JButton();
+        btnUpdate = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
 
         enterpriseJTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -115,6 +122,7 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
+        enterpriseJTable.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(enterpriseJTable);
 
         jLabel1.setText("Network");
@@ -141,32 +149,53 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
             }
         });
 
+        btnUpdate.setText("Update");
+        btnUpdate.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUpdateActionPerformed(evt);
+            }
+        });
+
+        btnDelete.setText("Delete");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(layout.createSequentialGroup()
-                            .addGap(88, 88, 88)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel1)
-                                .addComponent(jLabel2)
-                                .addComponent(jLabel3))
-                            .addGap(52, 52, 52)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(networkJComboBox, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(enterpriseTypeJComboBox, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(nameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGroup(layout.createSequentialGroup()
-                            .addGap(39, 39, 39)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 523, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(61, 61, 61)
-                        .addComponent(backJButton)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(submitJButton)))
+                        .addGap(39, 39, 39)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 523, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addGap(88, 88, 88)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel1)
+                                    .addComponent(jLabel2)
+                                    .addComponent(jLabel3))
+                                .addGap(52, 52, 52))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(61, 61, 61)
+                                .addComponent(backJButton)
+                                .addGap(87, 87, 87)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(networkJComboBox, 0, 136, Short.MAX_VALUE)
+                                .addComponent(enterpriseTypeJComboBox, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(submitJButton)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnUpdate)
+                                .addGap(18, 18, 18)
+                                .addComponent(btnDelete))
+                            .addComponent(nameJTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addContainerGap(22, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -189,7 +218,9 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(submitJButton)
-                    .addComponent(backJButton))
+                    .addComponent(backJButton)
+                    .addComponent(btnUpdate)
+                    .addComponent(btnDelete))
                 .addContainerGap(57, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
@@ -249,8 +280,91 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
         layout.previous(userProcessContainer);
     }//GEN-LAST:event_backJButtonActionPerformed
 
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        
+        Enterprise selected = getSelectedEnterprise();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an enterprise row to update.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String newName = nameJTextField.getText();
+        if (newName.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enterprise name cannot be empty.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Prevent duplicate enterprise names within the same network
+        int row = enterpriseJTable.getSelectedRow();
+        Object netVal = enterpriseJTable.getValueAt(row, 1);
+        if (netVal instanceof Network) {
+            Network net = (Network) netVal;
+            for (Enterprise existing : net.getEnterpriseDirectory().getEnterpriseList()) {
+                if (existing != selected && existing.getName() != null
+                        && existing.getName().equalsIgnoreCase(newName)) {
+                    JOptionPane.showMessageDialog(this, "Another enterprise named '" + newName + "' already exists.", "Duplicate Entry", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            }
+        }
+
+        selected.setName(newName);
+        nameJTextField.setText("");
+        populateTable();
+        JOptionPane.showMessageDialog(this, "Enterprise updated.", "Updated", JOptionPane.INFORMATION_MESSAGE);
+        
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        
+        Enterprise selected = getSelectedEnterprise();
+        if (selected == null) {
+            JOptionPane.showMessageDialog(this, "Please select an enterprise row to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Guard against deleting an enterprise that still has organizations or admin accounts
+        boolean hasOrgs = selected.getOrganizationDirectory() != null
+                && !selected.getOrganizationDirectory().getOrganizationList().isEmpty();
+        boolean hasAdmins = selected.getUserAccountDirectory() != null
+                && !selected.getUserAccountDirectory().getUserAccountList().isEmpty();
+
+        if (hasOrgs || hasAdmins) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Enterprise still has organizations or admin accounts. Remove them first.",
+                    "Deletion Blocked",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Delete enterprise '" + selected.getName() + "'?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        int row = enterpriseJTable.getSelectedRow();
+        Object netVal = enterpriseJTable.getValueAt(row, 1);
+        if (netVal instanceof Network) {
+            ((Network) netVal).getEnterpriseDirectory().getEnterpriseList().remove(selected);
+        }
+        nameJTextField.setText("");
+        populateTable();
+        JOptionPane.showMessageDialog(this, "Enterprise deleted.", "Deleted", JOptionPane.INFORMATION_MESSAGE);
+    
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton backJButton;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnUpdate;
     private javax.swing.JTable enterpriseJTable;
     private javax.swing.JComboBox enterpriseTypeJComboBox;
     private javax.swing.JLabel jLabel1;
@@ -261,4 +375,38 @@ public class ManageEnterpriseJPanel extends javax.swing.JPanel {
     private javax.swing.JComboBox networkJComboBox;
     private javax.swing.JButton submitJButton;
     // End of variables declaration//GEN-END:variables
+
+    private void loadSelectedEnterpriseIntoForm() {
+        
+        int row = enterpriseJTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        Enterprise selected = getSelectedEnterprise();
+        Object netVal = enterpriseJTable.getValueAt(row, 1);
+        if (selected != null) {
+            nameJTextField.setText(selected.getName());
+            if (netVal instanceof Network) {
+                networkJComboBox.setSelectedItem(netVal);
+            }
+            if (selected.getEnterpriseType() != null) {
+                enterpriseTypeJComboBox.setSelectedItem(selected.getEnterpriseType());
+            }
+        }
+        
+    }
+
+    private Enterprise getSelectedEnterprise() {
+        
+        int row = enterpriseJTable.getSelectedRow();
+        if (row < 0) {
+            return null;
+        }
+        Object val = enterpriseJTable.getValueAt(row, 0);
+        if (val instanceof Enterprise) {
+            return (Enterprise) val;
+        }
+        return null;
+        
+    }
 }
