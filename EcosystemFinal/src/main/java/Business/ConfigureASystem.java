@@ -87,9 +87,13 @@ public class ConfigureASystem {
         UserAccount auditorAcc = createStaffAccount(supportRefundOrg, "auditor", "pass123",
                 faker.name().fullName(), new RefundAuditorRole());
 
-        // Enterprise 2 (Overseas Food Supplier) account
+        // Enterprise 2 (Overseas Food Supplier) accounts
         UserAccount supplierAcc = createStaffAccount(packingOrg, "supplier", "pass123",
                 faker.name().fullName(), new Business.Role.RestaurantManagerRole());
+        UserAccount chefAcc = createStaffAccount(packingOrg, "chef", "pass123",
+                faker.name().fullName(), new Business.Role.HeadChefRole());
+        UserAccount clerkAcc = createStaffAccount(inventoryOrg, "clerk", "pass123",
+                faker.name().fullName(), new Business.Role.KitchenInventoryClerkRole());
 
         // Enterprise 3 Accounts
         Employee customsEmp = customsOrg.getEmployeeDirectory().createEmployee("Ali Customs");
@@ -137,8 +141,8 @@ public class ConfigureASystem {
         }
 
         seedUnifiedEcosystemRequests(
-                coordinatorAcc, supportAcc, auditorAcc,
-                platformOpsOrg, supportRefundOrg, packingOrg,
+                coordinatorAcc, supportAcc, auditorAcc, supplierAcc, chefAcc,
+                platformOpsOrg, supportRefundOrg, packingOrg, inventoryOrg,
                 customsOrg, lastMileOrg, customsUa,
                 riderUa1, riderUa2, riderUa3,
                 profile1, profile2, profile3, faker
@@ -159,7 +163,9 @@ public class ConfigureASystem {
 
     private static void seedUnifiedEcosystemRequests(
             UserAccount coordinatorAcc, UserAccount supportAcc, UserAccount auditorAcc,
-            Organization platformOpsOrg, Organization supportRefundOrg, Organization packingOrg,
+            UserAccount supplierAcc, UserAccount chefAcc,
+            Organization platformOpsOrg, Organization supportRefundOrg,
+            Organization packingOrg, Organization inventoryOrg,
             Organization customsOrg, Organization lastMileOrg, UserAccount customsUa,
             UserAccount riderUa1, UserAccount riderUa2, UserAccount riderUa3,
             DeliveryRiderProfile profile1, DeliveryRiderProfile profile2, DeliveryRiderProfile profile3,
@@ -221,7 +227,7 @@ public class ConfigureASystem {
 
             order.setRecipientName(recipient);
             order.setDeliveryAddress(routeInfo[2]);
-         
+
             if (i < 3) {
                 // Stage A: Still at Enterprise 1 & 2 ("Submitted" or "Packed & Sealed")
                 order.setStatus(i == 0 ? PlatformConstants.ORDER_SUBMITTED : PlatformConstants.ORDER_PACKED);
@@ -299,7 +305,7 @@ public class ConfigureASystem {
                     order.setDestinationCountry(region);
                     order.setDeliveryAddress(riderRoute[2]);
                     order.setMessage(item + " -> " + region);
-                    
+
                     lmdr.setDestinationCountry(profiles[rIdx].getServiceRegion());
                     lmdr.setCustomsPort(riderRoute[0]);
                     lmdr.setDispatchHub(riderRoute[1]);
@@ -428,6 +434,17 @@ public class ConfigureASystem {
             supportAcc.getWorkQueue().getWorkRequestList().add(claim);
             supportRefundOrg.getWorkQueue().getWorkRequestList().add(claim);
         }
+
+        // Workflow 4: Enterprise 2 Kitchen Prep & Ingredient Restock
+        Business.WorkQueue.KitchenPrepTicketRequest sampleTicket
+                = new Business.WorkQueue.KitchenPrepTicketRequest(order1, "Verify allergen seal & cold-pack");
+        sampleTicket.setSender(supplierAcc);
+        packingOrg.getWorkQueue().getWorkRequestList().add(sampleTicket);
+
+        Business.WorkQueue.IngredientRestockRequest sampleRestock
+                = new Business.WorkQueue.IngredientRestockRequest("Uji Matcha Powder (5kg tins)", 15, "High", "Low stock for Tokyo Matcha Snack Box");
+        sampleRestock.setSender(chefAcc);
+        inventoryOrg.getWorkQueue().getWorkRequestList().add(sampleRestock);
     }
 
 }
