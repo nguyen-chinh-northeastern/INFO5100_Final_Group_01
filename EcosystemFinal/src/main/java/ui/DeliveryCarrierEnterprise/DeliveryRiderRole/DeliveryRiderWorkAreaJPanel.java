@@ -14,17 +14,6 @@ import Business.UserAccount.UserAccount;
 import Business.WorkQueue.LastMileDeliveryRequest;
 import Business.WorkQueue.WorkRequest;
 import MapRouter.MapRouter;
-import java.text.SimpleDateFormat;
-import javax.swing.JButton;
-import javax.swing.JFileChooser;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.filechooser.FileFilter;
-import javax.swing.filechooser.FileNameExtensionFilter;
-import javax.swing.table.DefaultTableModel;
-import ui.DeliveryCarrierEnterprise.RouteTrackerPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -57,7 +46,7 @@ import ui.DeliveryCarrierEnterprise.RouteTrackerPanel;
 
 /**
  *
- * @author rmacc
+ * @author Rachel Macaulay
  */
 public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -148,9 +137,10 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         String standingBadge = goodStanding ? "GOOD STANDING (Self-Assign Unlocked)" : "Standard Standing";
 
         lblPerformanceStats.setText(String.format(
-                "Equipment: %s   |   Completion: %.1f%% (%d/%d)   |   Avg Speed: %s   |   Status: %s",
-                profile.getEquipmentSummary(), successRate, deliveredCount, totalAssigned, timeVsEst, standingBadge
+             "Region: %s   |   Equipment: %s   |   Completion: %.1f%% (%d/%d)   |   Avg Speed: %s   |   Status: %s",
+             profile.getServiceRegion(), profile.getEquipmentSummary(), successRate, deliveredCount, totalAssigned, timeVsEst, standingBadge
         ));
+
 
         if (lblStandingNotice != null) {
             if (goodStanding) {
@@ -366,28 +356,32 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         tabbedPane.setSelectedIndex(0);
     }
 
-    private void initCustomComponents() {
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-// Header
-        JPanel topPanel = new JPanel(new BorderLayout(0, 6));
+        private void initCustomComponents() {
+        setLayout(new BorderLayout(10, 6));
+        setBorder(BorderFactory.createEmptyBorder(8, 25, 14, 25));
+        //setPreferredSize(new Dimension(880, 610));
+        
+        // Header matching Enterprise 1
+        JPanel topPanel = new JPanel(new BorderLayout(10, 2));
         String riderName = account != null ? account.getUsername() : "";
-        JLabel lblTitle = new JLabel("Delivery Rider Work Area - " + riderName);
-        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 24));
-        lblTitle.setForeground(new Color(204, 102, 0));
+        JLabel lblTitle = new JLabel("Delivery Rider - " + (enterprise != null ? enterprise.getName() : riderName));
+        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 18)); // Reduced from 24pt
+        lblTitle.setForeground(new Color(0, 153, 51));
         topPanel.add(lblTitle, BorderLayout.WEST);
+
         btnRefresh = new JButton("Refresh");
         btnRefresh.addActionListener(e -> {
             populateTable();
             populateAvailableDeliveriesTable();
         });
-
         topPanel.add(btnRefresh, BorderLayout.EAST);
+
         lblPerformanceStats = new JLabel("Equipment: Loading...");
-        lblPerformanceStats.setFont(new Font("Tahoma", Font.BOLD, 12));
+        lblPerformanceStats.setFont(new Font("Tahoma", Font.PLAIN, 11)); // Compact 11pt status bar
         topPanel.add(lblPerformanceStats, BorderLayout.SOUTH);
         add(topPanel, BorderLayout.NORTH);
-// Table
+        
+        // Table sized to match Enterprise 1 vertical proportions
         tblMyDeliveries = new JTable(new DefaultTableModel(
                 new Object[][]{},
                 new String[]{"Order ID", "Recipient", "Delivery Address", "Storage Type", "Delivery Notes", "Status", "Delivered At", "Proof Photo"}
@@ -405,39 +399,45 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
                 updatePhotoPreview(selected.getDeliveryPhoto());
             }
         });
-// Center Panel: Table + Route Tracker + Photo Preview
-        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
-        centerPanel.add(new JScrollPane(tblMyDeliveries), BorderLayout.CENTER);
+
         JPanel trackerAndPhotoPanel = new JPanel(new BorderLayout(10, 0));
         routeTrackerPanel = new RouteTrackerPanel();
+        routeTrackerPanel.setPreferredSize(new Dimension(610, 145));
         trackerAndPhotoPanel.add(routeTrackerPanel, BorderLayout.CENTER);
+
         JPanel photoPanel = new JPanel(new BorderLayout());
         photoPanel.setBorder(BorderFactory.createTitledBorder("Doorstep Proof Photo"));
-        photoPanel.setPreferredSize(new Dimension(175, 175));
+        photoPanel.setPreferredSize(new Dimension(175, 145));
         imgDeliveryPhoto = new JLabel("", SwingConstants.CENTER);
         imgDeliveryPhoto.setForeground(Color.GRAY);
         photoPanel.add(imgDeliveryPhoto, BorderLayout.CENTER);
         trackerAndPhotoPanel.add(photoPanel, BorderLayout.EAST);
-        centerPanel.add(trackerAndPhotoPanel, BorderLayout.SOUTH);
-
-// Bottom Action Controls
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 10));
+        
+       
+        // Bottom Action Controls with Enterprise 1 Icons
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 8));
         bottomPanel.setBorder(BorderFactory.createTitledBorder("Doorstep Delivery Actions"));
         bottomPanel.add(new JLabel("Doorstep Note:"));
-        txtDeliveryNotes = new JTextField(16);
+        txtDeliveryNotes = new JTextField(14);
         bottomPanel.add(txtDeliveryNotes);
+
         btnOutForDelivery = new JButton("Start Delivery");
         btnOutForDelivery.addActionListener(e -> btnOutForDeliveryActionPerformed());
         IconUtil.setButtonIcon(btnOutForDelivery, "icon_order.png", 18);
         bottomPanel.add(btnOutForDelivery);
+
         btnUploadPhoto = new JButton("Upload Photo");
+        IconUtil.setButtonIcon(btnUploadPhoto, "icon_order.png", 18);
         btnUploadPhoto.addActionListener(e -> btnUploadPhotoActionPerformed());
         bottomPanel.add(btnUploadPhoto);
+
         btnDelivered = new JButton("Confirm Delivered");
         btnDelivered.addActionListener(e -> btnDeliveredActionPerformed());
         IconUtil.setButtonIcon(btnDelivered, "icon_approve.png", 18);
         bottomPanel.add(btnDelivered);
+
         JButton btnViewMap = new JButton("View Route on Map");
+        IconUtil.setButtonIcon(btnViewMap, "icon_order.png", 18);
         btnViewMap.addActionListener(e -> {
             int selectedRow = tblMyDeliveries.getSelectedRow();
             if (selectedRow < 0) {
@@ -447,18 +447,26 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
             LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblMyDeliveries.getValueAt(selectedRow, 0);
             String customsPort = "LAX International Cargo Terminal, Los Angeles, CA";
             String dispatchHub = "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
-            MapRouter.openDeliveryRoute(customsPort, dispatchHub, req.getDeliveryAddress());
+            MapRouter.openDeliveryRoute(req.getCustomsPort(), req.getDispatchHub(), req.getDeliveryAddress());
+
         });
         bottomPanel.add(btnViewMap);
+        bottomPanel.add(javax.swing.Box.createHorizontalGlue());
+        
         // --- TAB 1: My Assigned Deliveries ---
-        JPanel myDeliveriesTab = new JPanel(new BorderLayout(10, 10));
-        myDeliveriesTab.add(centerPanel, BorderLayout.CENTER);
-        myDeliveriesTab.add(bottomPanel, BorderLayout.SOUTH);
+        JPanel myDeliveriesTab = new JPanel(new BorderLayout(8, 8));
+
+        // Anchor BOTH the Action Bar and Route Tracker at the TOP (NORTH) so CardLayout never clips them
+        JPanel topControlsWrapper = new JPanel(new BorderLayout(8, 6));
+        topControlsWrapper.add(bottomPanel, BorderLayout.NORTH);
+        topControlsWrapper.add(trackerAndPhotoPanel, BorderLayout.SOUTH);
+
+        myDeliveriesTab.add(topControlsWrapper, BorderLayout.NORTH);
+        myDeliveriesTab.add(new JScrollPane(tblMyDeliveries), BorderLayout.CENTER);
 
         // --- TAB 2: Available Deliveries (Self-Assign) ---
         JPanel availableTab = new JPanel(new BorderLayout(10, 10));
         availableTab.setBorder(BorderFactory.createTitledBorder("Unassigned Deliveries Ready for Dispatch"));
-
         lblStandingNotice = new JLabel("Checking rider standing...");
         lblStandingNotice.setFont(new Font("Tahoma", Font.BOLD, 12));
         availableTab.add(lblStandingNotice, BorderLayout.NORTH);
@@ -475,10 +483,10 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         tblAvailableDeliveries.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         availableTab.add(new JScrollPane(tblAvailableDeliveries), BorderLayout.CENTER);
 
-        JPanel selfAssignBottom = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 10));
+        JPanel selfAssignBottom = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 8));
         btnSelfAssign = new JButton("Claim & Self-Assign Delivery");
         btnSelfAssign.addActionListener(e -> btnSelfAssignActionPerformed());
-        IconUtil.setButtonIcon(btnSelfAssign, "icon_order.png", 18);
+        IconUtil.setButtonIcon(btnSelfAssign, "icon_approve.png", 18);
         selfAssignBottom.add(btnSelfAssign);
         availableTab.add(selfAssignBottom, BorderLayout.SOUTH);
 
@@ -489,12 +497,16 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         add(tabbedPane, BorderLayout.CENTER);
     }
 
+
+
     private DeliveryRiderProfile getMyRiderProfile() {
         if (organization instanceof LastMileDeliveryOrganization && account != null) {
             return ((LastMileDeliveryOrganization) organization).getOrCreateRiderProfile(account);
         }
         return new DeliveryRiderProfile(account);
     }
+    
+
 
     /**
      * This method is called from within the constructor to initialize the form.

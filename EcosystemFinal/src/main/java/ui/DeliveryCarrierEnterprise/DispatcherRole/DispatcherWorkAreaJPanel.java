@@ -17,8 +17,12 @@ import Business.WorkQueue.WorkRequest;
 import MapRouter.MapRouter;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -30,12 +34,21 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.renderer.category.BarRenderer;
+import org.jfree.data.category.DefaultCategoryDataset;
+import org.jfree.data.general.DefaultPieDataset;
 
 import ui.DeliveryCarrierEnterprise.RouteTrackerPanel;
 
 /**
  *
- * @author rmacc
+ * @author Rachel Macaulay
  */
 public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -55,6 +68,16 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
 
     private RouteTrackerPanel routeTrackerPanel;
 
+    // incorporating visualizations from Enterprise1
+    private JPanel riderBarChartPanel;
+    private JPanel deliveryPieChartPanel;
+
+    // Fleet KPI Strip & JFreeChart Panels
+    private JLabel lblTotalDeliveriesVal;
+    private JLabel lblFleetCompletionVal;
+    private JLabel lblFleetAvgSpeedVal;
+    private JLabel lblActiveLoadVal;
+
     /**
      * Creates new form DispatcherWorkAreaJPanel
      */
@@ -70,6 +93,7 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         populateRiderComboBox();
         populateTable();
         populateRiderStatsTable();
+        populateRiderAnalyticsCharts();
 
     }
 
@@ -167,6 +191,17 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             return;
         }
 
+        // Prevent assigning riders outside their service region (MUST be outside the if-block above)
+        if (!riderProfile.supportsLocation(selectedReq)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Location Mismatch: " + selectedRider.getUsername() + " only operates in ["
+                    + riderProfile.getServiceRegion() + "].\nThis delivery is routed to [" + selectedReq.getDeliveryAddress() + "].",
+                    "Out of Service Area",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
 
         // [UPDATED]: Check expiry BEFORE modifying receiver/status so cancelling leaves the request untouched
         if (selectedReq.getMaxHoldHours() > 0 && selectedReq.getRemainingHoldHours() <= 0) {
@@ -197,17 +232,80 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         JOptionPane.showMessageDialog(this, "Order assigned to " + selectedRider.getUsername() + ".");
         populateTable();
         populateRiderStatsTable();
+        populateRiderAnalyticsCharts();
     }
-    
-        private DeliveryRiderProfile getRiderProfile(UserAccount rider) {
+
+    private void btnReportIssueActionPerformed() {
+        int selectedRow = tblDispatch.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a delivery order from the table to report an issue.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        LastMileDeliveryRequest selectedReq = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
+
+        String[] issueCategories = {
+            "No Rider in Destination Region",
+            "Missing Cold-Chain Equipment",
+            "Cold-Chain Hold Expired",
+            "Address / Customs Discrepancy"
+        };
+
+        String issueType = (String) JOptionPane.showInputDialog(
+                this,
+                "Select issue category for Order " + selectedReq.getOrderId() + " (" + selectedReq.getDeliveryAddress() + "):",
+                "Report Dispatch Issue to Admin",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                issueCategories,
+                issueCategories[0]
+        );
+        if (issueType == null) {
+            return;
+        }
+
+        String details = JOptionPane.showInputDialog(
+                this,
+                "Enter additional details for Enterprise Admin:",
+                "Issue Details",
+                JOptionPane.PLAIN_MESSAGE
+        );
+        if (details == null || details.trim().isEmpty()) {
+            return;
+        }
+
+        Business.WorkQueue.DispatchIssueRequest issue = new Business.WorkQueue.DispatchIssueRequest(
+                selectedReq.getOrderId(),
+                issueType,
+                details.trim()
+        );
+        issue.setSender(account);
+
+        // Route directly to the Enterprise's WorkQueue so Enterprise Admin ('carrieradmin') receives it
+        if (enterprise != null && enterprise.getWorkQueue() != null) {
+            enterprise.getWorkQueue().getWorkRequestList().add(issue);
+        }
+        if (account != null && account.getWorkQueue() != null) {
+            account.getWorkQueue().getWorkRequestList().add(issue);
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Issue " + issue.getIssueId() + " (" + issueType + ") reported to "
+                + (enterprise != null ? enterprise.getName() : "Enterprise") + " Admin.",
+                "Issue Reported",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    private DeliveryRiderProfile getRiderProfile(UserAccount rider) {
         if (organization instanceof LastMileDeliveryOrganization && rider != null) {
             return ((LastMileDeliveryOrganization) organization).getOrCreateRiderProfile(rider);
         }
         return new DeliveryRiderProfile(rider);
     }
 
-
-            private void populateRiderStatsTable() {
+    private void populateRiderStatsTable() {
         DefaultTableModel model = (DefaultTableModel) tblRiderStats.getModel();
         model.setRowCount(0);
 
@@ -245,6 +343,7 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
                 ua.getUsername(),
                 fullName,
                 profile.getEquipmentSummary(),
+                profile.getServiceRegion(),
                 activeLoad + " active",
                 deliveredCount + " / " + totalAssigned,
                 String.format("%.1f%%", successRate),
@@ -254,39 +353,43 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
     }
 
     private void initCustomComponents() {
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setLayout(new BorderLayout(10, 6));
+        setBorder(BorderFactory.createEmptyBorder(8, 25, 14, 25));
+        //setPreferredSize(new Dimension(837, 580));
 
-        // Header
-        JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel lblTitle = new JLabel("Logistics Dispatcher - " + (enterprise != null ? enterprise.getName() : ""));
-        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 24));
-        lblTitle.setForeground(new Color(51, 51, 153));
+        // Header matching Enterprise 1 (24pt Bold + Refresh only)
+        JPanel topPanel = new JPanel(new BorderLayout(10, 0));
+        JLabel lblTitle = new JLabel("Order Dispatcher - " + (enterprise != null ? enterprise.getName() : ""));
+        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 18));
+        lblTitle.setForeground(new Color(0, 0, 255));
         topPanel.add(lblTitle, BorderLayout.WEST);
 
         btnRefresh = new JButton("Refresh");
         btnRefresh.addActionListener(e -> {
             populateTable();
             populateRiderStatsTable();
+            populateRiderAnalyticsCharts();
         });
         topPanel.add(btnRefresh, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
+        // =========================================================================
+        // TAB 1: Dispatch & Route Assignment
+        // =========================================================================
+        JPanel dispatchTab = new JPanel(new BorderLayout(8, 8));
 
-        // --- TAB 1: Dispatch & Route Assignment ---
-        JPanel dispatchTab = new JPanel(new BorderLayout(10, 10));
-
+        // Setup Table
         tblDispatch = new JTable(new DefaultTableModel(
-            new Object[][]{},
-            new String[]{
-                "Order ID",
-                "Recipient",
-                "Delivery Address",
-                "Storage Type",
-                "Hold Expiry",
-                "Transit (Customs->Hub->Dest)",
-                "Status",
-                "Assigned Rider"
-            }
+                new Object[][]{},
+                new String[]{
+                    "Order ID",
+                    "Recipient",
+                    "Delivery Address",
+                    "Storage Type",
+                    "Hold Expiry",
+                    "Transit (Customs->Hub->Dest)",
+                    "Status",
+                    "Assigned Rider"
+                }
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -294,7 +397,6 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         tblDispatch.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-
         tblDispatch.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tblDispatch.getSelectedRow() >= 0) {
                 LastMileDeliveryRequest selected = (LastMileDeliveryRequest) tblDispatch.getValueAt(tblDispatch.getSelectedRow(), 0);
@@ -302,39 +404,37 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
 
-        JPanel centerPanel = new JPanel(new BorderLayout(10, 10));
-        centerPanel.add(new JScrollPane(tblDispatch), BorderLayout.CENTER);
-        routeTrackerPanel = new RouteTrackerPanel();
-        centerPanel.add(routeTrackerPanel, BorderLayout.SOUTH);
-        dispatchTab.add(centerPanel, BorderLayout.CENTER);
-
-        // Bottom Assignment Controls
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
+        // Build Assignment Controls Bar (previously at the bottom)
+        JPanel bottomPanel = new JPanel();
+        bottomPanel.setLayout(new javax.swing.BoxLayout(bottomPanel, javax.swing.BoxLayout.X_AXIS));
         bottomPanel.setBorder(BorderFactory.createTitledBorder("Assign Last-Mile Rider & Inspect Route"));
-        bottomPanel.add(new JLabel("Assign Delivery Rider:"));
 
+        bottomPanel.add(new JLabel("Rider: "));
         cmbRiders = new JComboBox<>();
-                cmbRiders.setRenderer(new javax.swing.DefaultListCellRenderer() {
+        cmbRiders.setMaximumSize(new Dimension(340, 28));
+        cmbRiders.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof UserAccount) {
                     UserAccount rider = (UserAccount) value;
                     DeliveryRiderProfile profile = getRiderProfile(rider);
-                    setText(rider.getUsername() + " [" + profile.getEquipmentSummary() + "]");
+                    setText(rider.getUsername() + " (" + profile.getServiceRegion() + ") [" + profile.getEquipmentSummary() + "]");
                 }
                 return this;
             }
         });
-
         bottomPanel.add(cmbRiders);
+        bottomPanel.add(javax.swing.Box.createHorizontalStrut(10));
 
         btnAssign = new JButton("Assign to Rider");
         btnAssign.addActionListener(e -> btnAssignActionPerformed());
-        IconUtil.setButtonIcon(btnAssign, "icon_order.png", 18);
+        IconUtil.setButtonIcon(btnAssign, "icon_order.png", 16);
         bottomPanel.add(btnAssign);
+        bottomPanel.add(javax.swing.Box.createHorizontalStrut(8));
 
         JButton btnViewMap = new JButton("View Route on Map");
+        IconUtil.setButtonIcon(btnViewMap, "icon_order.png", 16);
         btnViewMap.addActionListener(e -> {
             int selectedRow = tblDispatch.getSelectedRow();
             if (selectedRow < 0) {
@@ -344,26 +444,87 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
             String customsPort = "LAX International Cargo Terminal, Los Angeles, CA";
             String dispatchHub = "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
-            MapRouter.openDeliveryRoute(customsPort, dispatchHub, req.getDeliveryAddress());
+            MapRouter.openDeliveryRoute(req.getCustomsPort(), req.getDispatchHub(), req.getDeliveryAddress());
+
         });
         bottomPanel.add(btnViewMap);
-        dispatchTab.add(bottomPanel, BorderLayout.SOUTH);
+        bottomPanel.add(javax.swing.Box.createHorizontalGlue());
 
-        // --- TAB 2: Rider Performance & Equipment ---
+        // Build Route Tracker
+        routeTrackerPanel = new RouteTrackerPanel();
+
+        // Stack Controls + Route Tracker at the TOP (NORTH) so they never clip
+        JPanel topDispatchWrapper = new JPanel(new BorderLayout(8, 6));
+        topDispatchWrapper.add(bottomPanel, BorderLayout.NORTH);
+        topDispatchWrapper.add(routeTrackerPanel, BorderLayout.SOUTH);
+
+        dispatchTab.add(topDispatchWrapper, BorderLayout.NORTH);
+        dispatchTab.add(new JScrollPane(tblDispatch), BorderLayout.CENTER);
+
+        // =========================================================================
+        // TAB 2: Rider Performance & Equipment (KPI Strip + SLA Table + Charts)
+        // =========================================================================
         JPanel statsTab = new JPanel(new BorderLayout(10, 10));
-        statsTab.setBorder(BorderFactory.createTitledBorder("Delivery Rider Equipment & SLA Performance Metrics"));
 
+        // Fleet Operational KPIs Strip (Mirrors PlatformReportJPanel.kpiPanel)
+        JPanel kpiPanel = new JPanel(new GridLayout(1, 4, 15, 0));
+        kpiPanel.setBorder(BorderFactory.createTitledBorder(
+                null,
+                "Last-Mile Fleet Operational KPIs",
+                javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION,
+                javax.swing.border.TitledBorder.DEFAULT_POSITION,
+                new Font("Segoe UI", Font.BOLD, 14)
+        ));
+
+        Font kpiValFont = new Font("Segoe UI", Font.BOLD, 12);
+
+        JPanel kpi1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        kpi1.add(new JLabel("Total Last-Mile Orders:"));
+        lblTotalDeliveriesVal = new JLabel("0");
+        lblTotalDeliveriesVal.setFont(kpiValFont);
+        kpi1.add(lblTotalDeliveriesVal);
+
+        JPanel kpi2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        kpi2.add(new JLabel("Fleet Completion Rate:"));
+        lblFleetCompletionVal = new JLabel("0.0% (0/0)");
+        lblFleetCompletionVal.setFont(kpiValFont);
+        kpi2.add(lblFleetCompletionVal);
+
+        JPanel kpi3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        kpi3.add(new JLabel("Active / Unassigned:"));
+        lblActiveLoadVal = new JLabel("0 active / 0 ready");
+        lblActiveLoadVal.setFont(kpiValFont);
+        kpi3.add(lblActiveLoadVal);
+
+        JPanel kpi4 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        kpi4.add(new JLabel("Fleet Avg vs. Est. Time:"));
+        lblFleetAvgSpeedVal = new JLabel("N/A");
+        lblFleetAvgSpeedVal.setFont(kpiValFont);
+        kpi4.add(lblFleetAvgSpeedVal);
+
+        kpiPanel.add(kpi1);
+        kpiPanel.add(kpi2);
+        kpiPanel.add(kpi3);
+        kpiPanel.add(kpi4);
+        statsTab.add(kpiPanel, BorderLayout.NORTH);
+
+        // Center Split: Rider SLA Table (Top) + Dual JFreeCharts (Bottom)
+        JPanel statsCenterPanel = new JPanel(new BorderLayout(10, 10));
+
+        JPanel tableWrapper = new JPanel(new BorderLayout());
+        tableWrapper.setBorder(BorderFactory.createTitledBorder("Delivery Rider Equipment & SLA Performance Metrics"));
         tblRiderStats = new JTable(new DefaultTableModel(
-            new Object[][]{},
-            new String[]{
-                "Rider Username",
-                "Full Name",
-                "Equipped Storage Types",
-                "Active Load",
-                "Completed / Total",
-                "Success Rate",
-                "Avg Time vs. Estimate"
-            }
+                new Object[][]{},
+                new String[]{
+                    "Rider Username",
+                    "Full Name",
+                    "Equipped Storage Types",
+                    "Service Region",
+                    "Active Load",
+                    "Completed / Total",
+                    "Success Rate",
+                    "Avg Time vs. Estimate"
+                }
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -371,16 +532,173 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         tblRiderStats.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        statsTab.add(new JScrollPane(tblRiderStats), BorderLayout.CENTER);
+        JScrollPane statsScroll = new JScrollPane(tblRiderStats);
+        statsScroll.setPreferredSize(new Dimension(800, 130));
+        tableWrapper.add(statsScroll, BorderLayout.CENTER);
+        statsCenterPanel.add(tableWrapper, BorderLayout.NORTH);
 
+        JPanel chartsContainer = new JPanel(new GridLayout(1, 2, 12, 0));
+        riderBarChartPanel = new JPanel(new BorderLayout());
+        deliveryPieChartPanel = new JPanel(new BorderLayout());
+        chartsContainer.add(riderBarChartPanel);
+        chartsContainer.add(deliveryPieChartPanel);
+        statsCenterPanel.add(chartsContainer, BorderLayout.CENTER);
+
+        statsTab.add(statsCenterPanel, BorderLayout.CENTER);
+
+        // Add Tabs to Main Panel
         tabbedPane = new JTabbedPane();
         tabbedPane.addTab("Dispatch & Route Assignment", dispatchTab);
         tabbedPane.addTab("Rider Performance & Equipment", statsTab);
         add(tabbedPane, BorderLayout.CENTER);
+
+        bottomPanel.add(javax.swing.Box.createHorizontalStrut(8));
+
+        JButton btnReportIssue = new JButton("Report Issue");
+        IconUtil.setButtonIcon(btnReportIssue, "icon_deny.png", 16);
+        btnReportIssue.addActionListener(e -> btnReportIssueActionPerformed());
+        bottomPanel.add(btnReportIssue);
+
     }
 
-    
+    /**
+     * Populates both JFreeChart visualizations inside the Rider Performance &
+     * Equipment tab.
+     */
+    private void populateRiderAnalyticsCharts() {
+        populateFleetKpiSummary();
+        renderRiderVolumeBarChart();
+        renderDeliveryLifecyclePieChart();
+    }
 
+    /**
+     * Renders a horizontal bar chart comparing Assigned vs. Completed
+     * deliveries per rider, matching PlatformReportJPanel's styling and color
+     * palette.
+     */
+    private void renderRiderVolumeBarChart() {
+        if (riderBarChartPanel == null) {
+            return;
+        }
+        DefaultCategoryDataset dataset = new DefaultCategoryDataset();
+        if (organization != null && organization.getUserAccountDirectory() != null) {
+            for (UserAccount ua : organization.getUserAccountDirectory().getUserAccountList()) {
+                if (ua.getRole() instanceof DeliveryRiderRole) {
+                    DeliveryRiderProfile profile = getRiderProfile(ua);
+                    String riderLabel = ua.getUsername();
+                    dataset.addValue(profile.getTotalDeliveriesAssigned(), "Total Assigned", riderLabel);
+                    dataset.addValue(profile.getCompletedDeliveriesCount(), "Delivered", riderLabel);
+
+                }
+            }
+        }
+
+        JFreeChart barChart = ChartFactory.createBarChart(
+                "Deliveries by Rider",
+                "Rider",
+                "Deliveries",
+                dataset,
+                PlotOrientation.HORIZONTAL,
+                true, true, false
+        );
+        barChart.setBackgroundPaint(Color.WHITE);
+        CategoryPlot plot = barChart.getCategoryPlot();
+        plot.setBackgroundPaint(Color.WHITE);
+        plot.getRangeAxis().setStandardTickUnits(NumberAxis.createIntegerTickUnits());
+
+        BarRenderer renderer = (BarRenderer) plot.getRenderer();
+        renderer.setSeriesPaint(0, new Color(41, 128, 185)); // Enterprise 1 Blue
+        renderer.setSeriesPaint(1, new Color(39, 174, 96));  // Enterprise 1 Green
+
+        ChartPanel chartPanel = new ChartPanel(barChart);
+        riderBarChartPanel.removeAll();
+        riderBarChartPanel.add(chartPanel, BorderLayout.CENTER);
+        riderBarChartPanel.revalidate();
+        riderBarChartPanel.repaint();
+    }
+
+    /**
+     * Renders a pie chart summarizing Last-Mile Delivery request statuses
+     * across the organization, matching PlatformReportJPanel's lifecycle
+     * distribution chart.
+     */
+    private void renderDeliveryLifecyclePieChart() {
+        if (deliveryPieChartPanel == null) {
+            return;
+        }
+        Map<String, Integer> statusCounts = new LinkedHashMap<>();
+        statusCounts.put("Ready for Dispatch", 0);
+        statusCounts.put("Assigned", 0);
+        statusCounts.put("Out for Delivery", 0);
+        statusCounts.put("Delivered", 0);
+
+        if (organization != null && organization.getWorkQueue() != null) {
+            for (WorkRequest wr : organization.getWorkQueue().getWorkRequestList()) {
+                if (wr instanceof LastMileDeliveryRequest) {
+                    String status = wr.getStatus() != null ? wr.getStatus() : "Unknown";
+                    statusCounts.put(status, statusCounts.getOrDefault(status, 0) + 1);
+                }
+            }
+        }
+
+        DefaultPieDataset<String> dataset = new DefaultPieDataset<>();
+        for (Map.Entry<String, Integer> entry : statusCounts.entrySet()) {
+            if (entry.getValue() > 0) {
+                dataset.setValue(entry.getKey(), entry.getValue());
+            }
+        }
+
+        JFreeChart pieChart = ChartFactory.createPieChart(
+                "Last-Mile Delivery Lifecycle",
+                dataset,
+                true, true, false
+        );
+        pieChart.setBackgroundPaint(Color.WHITE);
+
+        ChartPanel chartPanel = new ChartPanel(pieChart);
+        deliveryPieChartPanel.removeAll();
+        deliveryPieChartPanel.add(chartPanel, BorderLayout.CENTER);
+        deliveryPieChartPanel.revalidate();
+        deliveryPieChartPanel.repaint();
+    }
+
+    private void populateFleetKpiSummary() {
+        if (lblTotalDeliveriesVal == null || organization == null || organization.getWorkQueue() == null) {
+            return;
+        }
+        int totalOrders = 0;
+        int deliveredOrders = 0;
+        int activeOrders = 0;
+        int readyOrders = 0;
+        double totalTimeRatio = 0.0;
+        int timedCount = 0;
+
+        for (WorkRequest wr : organization.getWorkQueue().getWorkRequestList()) {
+            if (wr instanceof LastMileDeliveryRequest) {
+                LastMileDeliveryRequest req = (LastMileDeliveryRequest) wr;
+                totalOrders++;
+                String status = req.getStatus() != null ? req.getStatus() : "";
+                if ("Delivered".equalsIgnoreCase(status)) {
+                    deliveredOrders++;
+                    double ratio = req.getDeliveryTimeVsEstimatePercent();
+                    if (ratio > 0) {
+                        totalTimeRatio += ratio;
+                        timedCount++;
+                    }
+                } else if ("Assigned".equalsIgnoreCase(status) || "Out for Delivery".equalsIgnoreCase(status)) {
+                    activeOrders++;
+                } else if ("Ready for Dispatch".equalsIgnoreCase(status)) {
+                    readyOrders++;
+                }
+            }
+        }
+
+        double completionRate = totalOrders > 0 ? (deliveredOrders * 100.0 / totalOrders) : 0.0;
+        lblTotalDeliveriesVal.setText(String.valueOf(totalOrders));
+        lblFleetCompletionVal.setText(String.format("%.1f%% (%d/%d)", completionRate, deliveredOrders, totalOrders));
+        lblActiveLoadVal.setText(String.format("%d active / %d ready", activeOrders, readyOrders));
+        lblFleetAvgSpeedVal.setText(timedCount > 0 ? String.format("%.1f%%", totalTimeRatio / timedCount) : "N/A");
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

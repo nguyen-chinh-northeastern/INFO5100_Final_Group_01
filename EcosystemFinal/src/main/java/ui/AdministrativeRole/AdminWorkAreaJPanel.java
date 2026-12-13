@@ -11,6 +11,7 @@ import ui.PlatformRole.PlatformReportJPanel;
  *
  * @author  raunak
  * @author Chinh Nguyen (update)
+ * @author Rachel Macaulay (update)
  */
 public class AdminWorkAreaJPanel extends javax.swing.JPanel {
     

@@ -12,12 +12,20 @@ import java.util.List;
 
 /**
  *
- * @author rmacc
+ * @author Rachel Macaulay
  */
 public class DeliveryRiderProfile {
 
     private UserAccount riderAccount;
     private List<String> supportedStorageTypes = new ArrayList<>();
+
+        private String serviceRegion;
+
+    public String getServiceRegion() {
+        return serviceRegion != null && !serviceRegion.isEmpty() ? serviceRegion : "Unassigned Region";
+    }
+
+    
 
     public DeliveryRiderProfile(UserAccount riderAccount) {
         this.riderAccount = riderAccount;
@@ -34,6 +42,23 @@ public class DeliveryRiderProfile {
         return supportedStorageTypes;
     }
 
+
+    public void setServiceRegion(String serviceRegion) {
+        this.serviceRegion = serviceRegion;
+    }
+
+    public boolean supportsLocation(LastMileDeliveryRequest req) {
+        if (req == null || serviceRegion == null || serviceRegion.trim().isEmpty()) {
+            return false;
+        }
+        String region = serviceRegion.trim();
+        if (req.getDestinationCountry() != null && !req.getDestinationCountry().isEmpty()) {
+            return region.equalsIgnoreCase(req.getDestinationCountry().trim());
+        }
+        String address = req.getDeliveryAddress() != null ? req.getDeliveryAddress() : "";
+        return address.toLowerCase().contains(region.toLowerCase());
+    }
+    
     public void addSupportedStorageType(String storageType) {
         if (storageType != null && !getSupportedStorageTypes().contains(storageType)) {
             getSupportedStorageTypes().add(storageType);
@@ -116,4 +141,14 @@ public class DeliveryRiderProfile {
         double avgSpeed = getAvgTimeVsEstimatePercent();
         return completionRate > 95.0 && avgSpeed > 0.0 && avgSpeed < 100.0;
     }
+    
+    public void clearSupportedStorageTypes() {
+        if (supportedStorageTypes != null) {
+            supportedStorageTypes.clear();
+        }
+    }
+
+    
+  
+
 }

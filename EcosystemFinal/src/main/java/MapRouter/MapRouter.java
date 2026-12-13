@@ -12,7 +12,7 @@ import javax.swing.JOptionPane;
 
 /**
  *
- * @author rmacc
+ * @author Rachel Macaulay
  */
 public class MapRouter {
 
@@ -24,7 +24,7 @@ public class MapRouter {
             String destination = URLEncoder.encode(deliveryAddress, StandardCharsets.UTF_8);
 
             String url = "https://google.com"
-                    + "&origin=" + origin
+                    + "/maps/dir/?api=1&origin=" + origin
                     + "&waypoints=" + waypoint
                     + "&destination=" + destination
                     + "&travelmode=driving";

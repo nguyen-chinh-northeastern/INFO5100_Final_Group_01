@@ -19,7 +19,7 @@ import javax.swing.JPanel;
 
 /**
  *
- * @author rmacc
+ * @author Rachel Macaulay
  */
 public class RouteTrackerPanel extends JPanel {
     private LastMileDeliveryRequest currentRequest;
@@ -103,8 +103,12 @@ public class RouteTrackerPanel extends JPanel {
         g2.drawString(leg2Text, (x2 + x3 - fm.stringWidth(leg2Text)) / 2, nodeY - 12);
 
         // --- Draw 3 Stop Nodes ---
-        drawNode(g2, x1, nodeY, completedColor, "1. Customs Port", customsLocation);
-        drawNode(g2, x2, nodeY, stage >= 2 ? completedColor : activeColor, "2. Dispatch Hub", dispatchHub);
+        String activeCustomsPort = truncate(currentRequest.getCustomsPort(), 32);
+        String activeDispatchHub = truncate(currentRequest.getDispatchHub(), 32);
+
+        drawNode(g2, x1, nodeY, completedColor, "1. Customs Port", activeCustomsPort);
+        drawNode(g2, x2, nodeY, stage >= 2 ? completedColor : activeColor, "2. Dispatch Hub", activeDispatchHub);
+
         Color destColor = (stage == 3) ? completedColor : (stage == 2 ? activeColor : pendingColor);
         String destLabel = truncate(currentRequest.getDeliveryAddress(), 32);
         drawNode(g2, x3, nodeY, destColor, "3. Destination (" + currentRequest.getRecipientName() + ")", destLabel);

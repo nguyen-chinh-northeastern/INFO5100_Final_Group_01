@@ -20,6 +20,10 @@ public class CustomsClearanceRequest extends WorkRequest {
     private double customsToHubHours;  // Estimated transit time from Customs to Dispatch Facility
     private double hubToCustomerHours; // Estimated transit time from Dispatch Facility to Customer
 
+    // Destination
+    private String customsPort;
+    private String dispatchHub;
+    
     public String getOrderId() {
         return orderId;
     }
@@ -106,6 +110,22 @@ public class CustomsClearanceRequest extends WorkRequest {
 
     public void setHubToCustomerHours(double hubToCustomerHours) {
         this.hubToCustomerHours = hubToCustomerHours;
+    }
+    
+    public String getCustomsPort() {
+        return customsPort != null ? customsPort : "LAX International Cargo Terminal, Los Angeles, CA";
+    }
+
+    public void setCustomsPort(String customsPort) {
+        this.customsPort = customsPort;
+    }
+
+    public String getDispatchHub() {
+        return dispatchHub != null ? dispatchHub : "SwiftGlobal Logistics Hub, Downtown Los Angeles, CA";
+    }
+
+    public void setDispatchHub(String dispatchHub) {
+        this.dispatchHub = dispatchHub;
     }
 
     @Override
