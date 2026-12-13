@@ -276,11 +276,6 @@ public class KitchenInventoryClerkWorkAreaJPanel extends JPanel {
             JOptionPane.showMessageDialog(this, error, "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        // Minimal UI guard so a blank line can never be added before Lee's rule exists
-        if (name == null || name.trim().isEmpty() || unit == null || unit.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter an item name and unit.", "Validation Error", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
 
         StockItem item = new StockItem(name.trim(), category, unit.trim(), qty, reorder);
         organization.getStockItems().add(item);

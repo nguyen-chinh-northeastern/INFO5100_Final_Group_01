@@ -294,13 +294,6 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
             JOptionPane.showMessageDialog(this, error, "Cannot Create Prep Ticket", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        // TODO(Lee): once validateNewPrepTicket is implemented, delete this inline check;
-        // the hold/cancel rule then lives in SupplierWorkflow.
-        if (PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(order.getStatus())
-                || PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(order.getStatus())) {
-            JOptionPane.showMessageDialog(this, "Order is " + order.getStatus() + " and cannot be prepped.", "Blocked", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
         String notes = txtPrepNotes.getText().trim().isEmpty() ? "Standard export packaging & seal" : txtPrepNotes.getText().trim();
         KitchenPrepTicketRequest ticket = new KitchenPrepTicketRequest(order, notes);
         ticket.setSender(account);
@@ -333,12 +326,6 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
                 customsOrg.getWorkQueue(), weightKg);
         if (error != null) {
             JOptionPane.showMessageDialog(this, error, "Cannot Forward to Customs", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        // TODO(Lee): once validateCustomsDispatch is implemented, delete this inline check.
-        if (!PlatformConstants.ORDER_SUBMITTED.equalsIgnoreCase(order.getStatus())
-                && !PlatformConstants.ORDER_PACKED.equalsIgnoreCase(order.getStatus())) {
-            JOptionPane.showMessageDialog(this, "Order is already '" + order.getStatus() + "'.", "Invalid State", JOptionPane.WARNING_MESSAGE);
             return;
         }
 

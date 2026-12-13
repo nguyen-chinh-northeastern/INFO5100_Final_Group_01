@@ -206,11 +206,6 @@ public class HeadChefWorkAreaJPanel extends JPanel {
             JOptionPane.showMessageDialog(this, error, "Cannot Start Prep", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        // TODO(Lee): once validatePrepTransition is implemented, delete this inline check.
-        if (!PlatformConstants.TICKET_QUEUED.equalsIgnoreCase(tkt.getStatus())) {
-            JOptionPane.showMessageDialog(this, "Ticket is already '" + tkt.getStatus() + "'.", "Info", JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
         tkt.setReceiver(account);
         tkt.setStatus(PlatformConstants.TICKET_IN_PREP);
         populateTicketsTable();
@@ -228,11 +223,6 @@ public class HeadChefWorkAreaJPanel extends JPanel {
         String error = SupplierWorkflow.validatePrepTransition(tkt, PlatformConstants.TICKET_PREPARED, account);
         if (error != null) {
             JOptionPane.showMessageDialog(this, error, "Cannot Complete Ticket", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        // TODO(Lee): once validatePrepTransition is implemented, delete this inline check.
-        if (PlatformConstants.TICKET_PREPARED.equalsIgnoreCase(tkt.getStatus())) {
-            JOptionPane.showMessageDialog(this, "Ticket is already prepared.", "Info", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         tkt.setReceiver(account);

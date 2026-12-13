@@ -1,6 +1,7 @@
 package Business.FoodSupplier;
 
 import Business.Organization.StockInventoryOrganization;
+import Business.PlatformConstants;
 import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.CustomsClearanceRequest;
@@ -82,75 +83,36 @@ public final class SupplierWorkflow {
         return null;
     }
 
-    // =====================================================================
-    // TODO(Lee): rule stubs. Each Javadoc has TASK / CONTRACT / PLAN.
-    // Until implemented they return null ("allowed") so the existing screens
-    // keep working exactly as before.
-    // Contract tests: src/test/java/Business/FoodSupplier/SupplierWorkflowContractTest.java
-    // Run them with:  mvn -f EcosystemFinal/pom.xml test -Pe2-contracts
-    // =====================================================================
-
     /**
      * Decides whether the Restaurant Manager may accept an order by sending a
      * new prep ticket to the Head Chef.
-     *
-     * <p><b>TASK (Lee):</b> Stop duplicate tickets and tickets for orders that are
-     * already packed, shipped, held or cancelled.</p>
-     *
-     * <p><b>CONTRACT</b> (check in this order, return the first failure):</p>
-     * <ol>
-     *   <li>{@code order == null} → {@code "Select an order first."}</li>
-     *   <li>order status is {@code ORDER_ON_HOLD} or {@code ORDER_CANCELLED} →
-     *       {@code "Order <orderId> is <status> and cannot be prepped."}</li>
-     *   <li>order status is not {@code ORDER_SUBMITTED} →
-     *       {@code "Order <orderId> is already '<status>'; only Submitted orders can get a prep ticket."}</li>
-     *   <li>{@link #findTicketForOrder} finds a ticket →
-     *       {@code "Order <orderId> already has prep ticket <ticketId> (<ticketStatus>)."}</li>
-     *   <li>otherwise → {@code null}</li>
-     * </ol>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b> write the four {@code if} checks in order, using
-     * {@code PlatformConstants} (never raw strings) and
-     * {@code equalsIgnoreCase} for status comparison.</p>
      *
      * @param order        the order selected in the Manager's "Incoming Platform Orders" table
      * @param packingQueue the Packing &amp; Fulfillment organization's work queue
      * @return {@code null} if allowed, otherwise the WARNING message to show
      */
     public static String validateNewPrepTicket(CrossBorderOrderRequest order, WorkQueue packingQueue) {
-        // TODO(Lee): replace this stub with the CONTRACT above.
+        if (order == null) {
+            return "Select an order first.";
+        }
+        String id = order.getOrderId();
+        String status = order.getStatus();
+        if (PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(status)
+                || PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(status)) {
+            return "Order " + id + " is " + status + " and cannot be prepped.";
+        }
+        if (!PlatformConstants.ORDER_SUBMITTED.equalsIgnoreCase(status)) {
+            return "Order " + id + " is already '" + status + "'; only Submitted orders can get a prep ticket.";
+        }
+        KitchenPrepTicketRequest ticket = findTicketForOrder(packingQueue, id);
+        if (ticket != null) {
+            return "Order " + id + " already has prep ticket " + ticket.getTicketId() + " (" + ticket.getStatus() + ").";
+        }
         return null;
     }
 
     /**
      * Decides whether the Head Chef may move a prep ticket to a new status.
-     *
-     * <p><b>TASK (Lee):</b> Enforce the ticket lifecycle
-     * {@code Queued → In Preparation → Prepared}, so that only the chef who claimed a
-     * ticket can complete it, and pause kitchen work when the order is held or cancelled.</p>
-     *
-     * <p><b>CONTRACT</b> (check in this order, return the first failure):</p>
-     * <ol>
-     *   <li>{@code ticket == null} → {@code "Select a prep ticket first."}</li>
-     *   <li>{@code targetStatus} is neither {@code TICKET_IN_PREP} nor {@code TICKET_PREPARED} →
-     *       {@code "Unsupported ticket status: <targetStatus>"}</li>
-     *   <li>ticket's source order is not {@code null} and its status is {@code ORDER_ON_HOLD}
-     *       or {@code ORDER_CANCELLED} → {@code "Order <orderId> is <status>; kitchen work is paused."}</li>
-     *   <li>target {@code TICKET_IN_PREP} and ticket status is not {@code TICKET_QUEUED} →
-     *       {@code "Ticket <ticketId> is already '<status>'."}</li>
-     *   <li>target {@code TICKET_PREPARED} and ticket status is {@code TICKET_PREPARED} →
-     *       {@code "Ticket <ticketId> is already 'Prepared'."}</li>
-     *   <li>target {@code TICKET_PREPARED} and ticket status is {@code TICKET_QUEUED} →
-     *       {@code "Claim the ticket and start prep before marking it Prepared."}</li>
-     *   <li>target {@code TICKET_PREPARED} and {@code ticket.getReceiver() != chef} →
-     *       {@code "Only <receiverUsername> (who claimed this ticket) can complete it."}
-     *       (if the ticket has no receiver, use {@code "the chef"} as the name)</li>
-     *   <li>otherwise → {@code null}</li>
-     * </ol>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b> guard nulls and the target first, then the
-     * order pause, then one block per target status. Compare accounts with
-     * {@code ==} (same object, the way the rest of the project does).</p>
      *
      * @param ticket       the ticket selected in the Head Chef's queue
      * @param targetStatus {@code PlatformConstants.TICKET_IN_PREP} (Claim) or {@code TICKET_PREPARED} (Complete)
@@ -158,35 +120,43 @@ public final class SupplierWorkflow {
      * @return {@code null} if allowed, otherwise the message to show
      */
     public static String validatePrepTransition(KitchenPrepTicketRequest ticket, String targetStatus, UserAccount chef) {
-        // TODO(Lee): replace this stub with the CONTRACT above.
+        if (ticket == null) {
+            return "Select a prep ticket first.";
+        }
+        boolean starting = PlatformConstants.TICKET_IN_PREP.equalsIgnoreCase(targetStatus);
+        if (!starting && !PlatformConstants.TICKET_PREPARED.equalsIgnoreCase(targetStatus)) {
+            return "Unsupported ticket status: " + targetStatus;
+        }
+        CrossBorderOrderRequest order = ticket.getSourceOrder();
+        if (order != null) {
+            String status = order.getStatus();
+            if (PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(status)
+                    || PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(status)) {
+                return "Order " + order.getOrderId() + " is " + status + "; kitchen work is paused.";
+            }
+        }
+        String status = ticket.getStatus();
+        if (starting) {
+            return PlatformConstants.TICKET_QUEUED.equalsIgnoreCase(status) ? null
+                    : "Ticket " + ticket.getTicketId() + " is already '" + status + "'.";
+        }
+        if (PlatformConstants.TICKET_PREPARED.equalsIgnoreCase(status)) {
+            return "Ticket " + ticket.getTicketId() + " is already 'Prepared'.";
+        }
+        if (PlatformConstants.TICKET_QUEUED.equalsIgnoreCase(status)) {
+            return "Claim the ticket and start prep before marking it Prepared.";
+        }
+        UserAccount receiver = ticket.getReceiver();
+        if (receiver != chef) {
+            return "Only " + (receiver == null ? "the chef" : receiver.getUsername())
+                    + " (who claimed this ticket) can complete it.";
+        }
         return null;
     }
 
     /**
      * Decides whether the Restaurant Manager may seal an order and forward it to
      * SwiftGlobal Customs (the Enterprise 2 → Enterprise 3 hand-off).
-     *
-     * <p><b>TASK (Lee):</b> Only forward orders the kitchen has finished, never
-     * forward the same order twice, and validate the declared package weight.</p>
-     *
-     * <p><b>CONTRACT</b> (check in this order, return the first failure):</p>
-     * <ol>
-     *   <li>{@code order == null} → {@code "Select an order to pack & ship."}</li>
-     *   <li>order status is {@code ORDER_ON_HOLD} or {@code ORDER_CANCELLED} →
-     *       {@code "Order <orderId> is <status> and cannot be shipped."}</li>
-     *   <li>order status is neither {@code ORDER_SUBMITTED} nor {@code ORDER_PACKED} →
-     *       {@code "Order <orderId> is already '<status>'."}</li>
-     *   <li>{@link #findCustomsRequest} is not {@code null} →
-     *       {@code "Order <orderId> was already forwarded to Customs."}</li>
-     *   <li>{@link #findTicketForOrder} is {@code null} or its status is not {@code TICKET_PREPARED} →
-     *       {@code "Order <orderId> needs a Prepared kitchen ticket before customs dispatch."}</li>
-     *   <li>{@code weightKg < MIN_PACKAGE_WEIGHT_KG} or {@code > MAX_PACKAGE_WEIGHT_KG} →
-     *       {@code "Package weight must be between 0.1 and 30.0 kg."}</li>
-     *   <li>otherwise → {@code null}</li>
-     * </ol>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b> six guards in order. Reuse the two lookup
-     * methods above and the weight constants in {@code PlatformConstants}.</p>
      *
      * @param order        the order selected in the Manager's table
      * @param packingQueue the Packing &amp; Fulfillment organization's work queue
@@ -196,62 +166,63 @@ public final class SupplierWorkflow {
      */
     public static String validateCustomsDispatch(CrossBorderOrderRequest order, WorkQueue packingQueue,
             WorkQueue customsQueue, double weightKg) {
-        // TODO(Lee): replace this stub with the CONTRACT above.
+        if (order == null) {
+            return "Select an order to pack & ship.";
+        }
+        String id = order.getOrderId();
+        String status = order.getStatus();
+        if (PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(status)
+                || PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(status)) {
+            return "Order " + id + " is " + status + " and cannot be shipped.";
+        }
+        if (!PlatformConstants.ORDER_SUBMITTED.equalsIgnoreCase(status)
+                && !PlatformConstants.ORDER_PACKED.equalsIgnoreCase(status)) {
+            return "Order " + id + " is already '" + status + "'.";
+        }
+        if (findCustomsRequest(customsQueue, id) != null) {
+            return "Order " + id + " was already forwarded to Customs.";
+        }
+        KitchenPrepTicketRequest ticket = findTicketForOrder(packingQueue, id);
+        if (ticket == null || !PlatformConstants.TICKET_PREPARED.equalsIgnoreCase(ticket.getStatus())) {
+            return "Order " + id + " needs a Prepared kitchen ticket before customs dispatch.";
+        }
+        if (!(weightKg >= PlatformConstants.MIN_PACKAGE_WEIGHT_KG
+                && weightKg <= PlatformConstants.MAX_PACKAGE_WEIGHT_KG)) {
+            return "Package weight must be between 0.1 and 30.0 kg.";
+        }
         return null;
     }
 
     /**
      * Issues stock for a restock request when the clerk presses "Approve &amp; Restock Kitchen".
      *
-     * <p><b>TASK (Lee):</b> Fulfilling a restock must take the units out of inventory,
-     * and must fail (so the clerk declines instead) when the item is unknown or short.</p>
-     *
-     * <p><b>CONTRACT</b> (check in this order, return the first failure):</p>
-     * <ol>
-     *   <li>{@code request == null} → {@code "Select a restock request first."}</li>
-     *   <li>request status is not {@code RESTOCK_REQUESTED} → {@code "This request has already been finalized."}</li>
-     *   <li>{@code inventory == null} → {@code "Stock & Inventory organization not found."}</li>
-     *   <li>{@code inventory.findStockItem(request.getIngredientName())} is {@code null} →
-     *       {@code "'<ingredientName>' is not in the stock catalog. Add it on the Stock & Packaging Inventory tab or decline the request."}</li>
-     *   <li>otherwise → return {@code item.issue(request.getQuantityRequested())}
-     *       ({@code null} on success; the insufficient-stock message otherwise).</li>
-     * </ol>
-     * <p>This method does <b>not</b> change the request's status. The panel sets
-     * {@code RESTOCK_FULFILLED} only after this returns {@code null}.</p>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b> three guards, one lookup, then delegate to
-     * {@link StockItem#issue(int)} (implement that first).</p>
+     * This method leaves the request status unchanged.
      *
      * @param request   the restock request selected by the clerk
      * @param inventory the clerk's Stock &amp; Inventory organization
      * @return {@code null} if stock was issued, otherwise an ERROR message
      */
     public static String issueStockForRestock(IngredientRestockRequest request, StockInventoryOrganization inventory) {
-        // TODO(Lee): replace this stub with the CONTRACT above.
-        return null;
+        if (request == null) {
+            return "Select a restock request first.";
+        }
+        if (!PlatformConstants.RESTOCK_REQUESTED.equalsIgnoreCase(request.getStatus())) {
+            return "This request has already been finalized.";
+        }
+        if (inventory == null) {
+            return "Stock & Inventory organization not found.";
+        }
+        String name = request.getIngredientName();
+        StockItem item = inventory.findStockItem(name);
+        if (item == null) {
+            return "'" + name + "' is not in the stock catalog."
+                    + " Add it on the Stock & Packaging Inventory tab or decline the request.";
+        }
+        return item.issue(request.getQuantityRequested());
     }
 
     /**
      * Validates the clerk's "Add Stock Item" form.
-     *
-     * <p><b>TASK (Lee):</b> Form validation for new inventory lines (rubric: names and
-     * non-negative/positive numbers).</p>
-     *
-     * <p><b>CONTRACT</b> (check in this order, return the first failure):</p>
-     * <ol>
-     *   <li>{@code name} is {@code null} or blank → {@code "Item name is required."}</li>
-     *   <li>{@code inventory != null} and {@code inventory.findStockItem(name)} is not {@code null} →
-     *       {@code "'<name trimmed>' already exists in inventory."}</li>
-     *   <li>{@code category} is not one of {@code PlatformConstants.STOCK_CATEGORIES} →
-     *       {@code "Choose a category: Ingredient or Packaging."}</li>
-     *   <li>{@code unit} is {@code null} or blank → {@code "Unit is required (e.g., kg, tins, boxes)."}</li>
-     *   <li>{@code quantity < 0} or {@code reorderLevel < 0} →
-     *       {@code "Quantity and reorder level cannot be negative."}</li>
-     *   <li>otherwise → {@code null}</li>
-     * </ol>
-     *
-     * <p><b>IMPLEMENTATION PLAN:</b> five guards in order. Use
-     * {@code Arrays.asList(PlatformConstants.STOCK_CATEGORIES).contains(category)}.</p>
      *
      * @param inventory    the clerk's Stock &amp; Inventory organization (may be {@code null})
      * @param name         item name typed by the clerk
@@ -263,7 +234,21 @@ public final class SupplierWorkflow {
      */
     public static String validateNewStockItem(StockInventoryOrganization inventory, String name, String category,
             String unit, int quantity, int reorderLevel) {
-        // TODO(Lee): replace this stub with the CONTRACT above.
+        if (name == null || name.isBlank()) {
+            return "Item name is required.";
+        }
+        if (inventory != null && inventory.findStockItem(name) != null) {
+            return "'" + name.trim() + "' already exists in inventory.";
+        }
+        if (!java.util.Arrays.asList(PlatformConstants.STOCK_CATEGORIES).contains(category)) {
+            return "Choose a category: Ingredient or Packaging.";
+        }
+        if (unit == null || unit.isBlank()) {
+            return "Unit is required (e.g., kg, tins, boxes).";
+        }
+        if (quantity < 0 || reorderLevel < 0) {
+            return "Quantity and reorder level cannot be negative.";
+        }
         return null;
     }
 }
