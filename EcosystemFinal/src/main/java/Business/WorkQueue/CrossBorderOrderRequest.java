@@ -1,5 +1,6 @@
 package Business.WorkQueue;
 
+import Business.PlatformConstants;
 import java.util.UUID;
 
 /**
@@ -12,14 +13,23 @@ public class CrossBorderOrderRequest extends WorkRequest {
     private String foodItem;
     private int quantity;
     private String destinationCountry;
+    private String recipientName;
+    private String deliveryAddress;
 
     public CrossBorderOrderRequest(String foodItem, int quantity, String destinationCountry) {
+        this(foodItem, quantity, destinationCountry, "International Customer", "Central Hub Pickup");
+    }
+    
+    public CrossBorderOrderRequest(String foodItem, int quantity, String destinationCountry,
+            String recipientName, String deliveryAddress) {
         super();
         this.orderId = "ORD-" + UUID.randomUUID().toString().substring(0, 5).toUpperCase();
         this.foodItem = foodItem;
         this.quantity = quantity;
         this.destinationCountry = destinationCountry;
-        this.setStatus("Submitted");
+        this.recipientName = recipientName;
+        this.deliveryAddress = deliveryAddress;
+        this.setStatus(PlatformConstants.ORDER_SUBMITTED);
         this.setMessage(foodItem + " -> " + destinationCountry);
     }
 
@@ -53,6 +63,22 @@ public class CrossBorderOrderRequest extends WorkRequest {
 
     public void setDestinationCountry(String destinationCountry) {
         this.destinationCountry = destinationCountry;
+    }
+    
+    public String getRecipientName() {
+        return recipientName;
+    }
+
+    public void setRecipientName(String recipientName) {
+        this.recipientName = recipientName;
+    }
+
+    public String getDeliveryAddress() {
+        return deliveryAddress;
+    }
+
+    public void setDeliveryAddress(String deliveryAddress) {
+        this.deliveryAddress = deliveryAddress;
     }
 
     @Override
