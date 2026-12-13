@@ -13,14 +13,23 @@ import javax.swing.JPanel;
 /**
  *
  * @author raunak
+ * @author Rachel Macaulay (update)
  */
 public abstract class Role {
     
     public enum RoleType {
-        // TODO: review this later
+        // Revised from previous code to match current system roles
         Admin("Admin"),
-        Doctor("Doctor"),
-        LabAssistant("Lab Assistant");
+        OrderCoordinator("Order Coordinator"),
+        CustomerSupport("Customer Support Agent"),
+        RefundAuditor("Refund Auditor"),
+        RestaurantManager("Restaurant Manager"),
+        HeadChef("Head Chef"),
+        KitchenInventoryClerk("Kitchen Inventory Clerk"),
+        CustomsOfficer("Customs Officer"),
+        Dispatcher("Logistics Dispatcher"),
+        DeliveryRider("Delivery Rider");
+        
         
         private String value;
         
