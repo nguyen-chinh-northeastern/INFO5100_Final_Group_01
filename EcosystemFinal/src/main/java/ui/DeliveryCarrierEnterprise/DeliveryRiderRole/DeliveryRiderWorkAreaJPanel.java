@@ -47,6 +47,7 @@ import ui.DeliveryCarrierEnterprise.RouteTrackerPanel;
 /**
  *
  * @author Rachel Macaulay
+ * @author Chinh Nguyen (update)
  */
 public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -207,6 +208,10 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "This order is already marked Out for Delivery.", "Info", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
+        
+        if (isOrderBlocked(selectedReq)) {
+            return;
+        }
 
         selectedReq.setStatus("Out for Delivery");
         selectedReq.setOutForDeliveryTime(new Date());
@@ -268,6 +273,10 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         LastMileDeliveryRequest selectedReq = (LastMileDeliveryRequest) tblMyDeliveries.getValueAt(selectedRow, 0);
         if ("Delivered".equalsIgnoreCase(selectedReq.getStatus())) {
             JOptionPane.showMessageDialog(this, "This order has already been marked Delivered.", "Invalid Action", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        if (isOrderBlocked(selectedReq)) {
             return;
         }
 
@@ -338,6 +347,10 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
         if (!"Ready for Dispatch".equalsIgnoreCase(selectedReq.getStatus()) || selectedReq.getReceiver() != null) {
             JOptionPane.showMessageDialog(this, "This delivery is no longer available.", "Unavailable", JOptionPane.WARNING_MESSAGE);
             populateAvailableDeliveriesTable();
+            return;
+        }
+        
+        if (isOrderBlocked(selectedReq)) {
             return;
         }
 
@@ -534,6 +547,23 @@ public class DeliveryRiderWorkAreaJPanel extends javax.swing.JPanel {
             .addGap(0, 300, Short.MAX_VALUE)
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private boolean isOrderBlocked(LastMileDeliveryRequest req) {
+        if (req != null && req.getSourceOrder() != null) {
+            String orderStatus = req.getSourceOrder().getStatus();
+            if (Business.PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(orderStatus)
+                    || Business.PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(orderStatus)) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Order " + req.getOrderId() + " is currently '" + orderStatus + "' and cannot be processed.",
+                        "Order Blocked",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return true;
+            }
+        }
+        return false;
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

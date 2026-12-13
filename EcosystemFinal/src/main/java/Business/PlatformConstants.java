@@ -55,6 +55,8 @@ public class PlatformConstants {
     public static final String ORDER_PACKED = "Packed & Sealed";
     public static final String ORDER_IN_TRANSIT = "In Transit";
     public static final String ORDER_DELIVERED = "Delivered";
+    public static final String ORDER_ON_HOLD = "On Hold";
+    public static final String ORDER_CANCELLED = "Cancelled";
     public static final String[] ORDER_STATUSES = {
         ORDER_SUBMITTED, ORDER_PACKED, ORDER_IN_TRANSIT, ORDER_DELIVERED
     };

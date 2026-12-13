@@ -20,6 +20,7 @@ import javax.swing.JPanel;
 /**
  *
  * @author Rachel Macaulay
+ * @author Chinh Nguyen (update)
  */
 public class RouteTrackerPanel extends JPanel {
     private LastMileDeliveryRequest currentRequest;
@@ -103,27 +104,36 @@ public class RouteTrackerPanel extends JPanel {
         g2.drawString(leg2Text, (x2 + x3 - fm.stringWidth(leg2Text)) / 2, nodeY - 12);
 
         // --- Draw 3 Stop Nodes ---
-        String activeCustomsPort = truncate(currentRequest.getCustomsPort(), 32);
-        String activeDispatchHub = truncate(currentRequest.getDispatchHub(), 32);
+        String activeCustomsPort = truncate(
+                currentRequest.getCustomsPort() != null ? currentRequest.getCustomsPort() : customsLocation, 32);
+        String activeDispatchHub = truncate(
+                currentRequest.getDispatchHub() != null ? currentRequest.getDispatchHub() : dispatchHub, 32);
 
         drawNode(g2, x1, nodeY, completedColor, "1. Customs Port", activeCustomsPort);
         drawNode(g2, x2, nodeY, stage >= 2 ? completedColor : activeColor, "2. Dispatch Hub", activeDispatchHub);
 
         Color destColor = (stage == 3) ? completedColor : (stage == 2 ? activeColor : pendingColor);
+        String recipient = currentRequest.getRecipientName() != null ? currentRequest.getRecipientName() : "Customer";
         String destLabel = truncate(currentRequest.getDeliveryAddress(), 32);
-        drawNode(g2, x3, nodeY, destColor, "3. Destination (" + currentRequest.getRecipientName() + ")", destLabel);
+        drawNode(g2, x3, nodeY, destColor, "3. Destination (" + recipient + ")", destLabel);
 
         // --- Draw Bottom Summary Banner (Storage + Total Transit + Expiry) ---
+        String orderState = (currentRequest.getSourceOrder() != null && currentRequest.getSourceOrder().getStatus() != null)
+                ? currentRequest.getSourceOrder().getStatus() : "";
+        boolean isHeld = Business.PlatformConstants.ORDER_ON_HOLD.equalsIgnoreCase(orderState);
+        boolean isCancelled = Business.PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(orderState);
         String storage = currentRequest.getStorageRequirement() != null ? currentRequest.getStorageRequirement() : "Ambient (Dry)";
+        String stateSuffix = (isHeld || isCancelled) ? "   |   ORDER " + orderState.toUpperCase() : "";
         String summary = String.format(
-            "Order: %s   |   Storage: %s   |   Total Est. Transit: %.1f hrs   |   Hold Status: %s",
+            "Order: %s   |   Storage: %s   |   Total Est. Transit: %.1f hrs   |   Hold Status: %s%s",
             currentRequest.getOrderId(),
             storage,
             currentRequest.getTotalTransitHours(),
-            currentRequest.getExpiryStatusLabel()
+            currentRequest.getExpiryStatusLabel(),
+            stateSuffix
         );
         g2.setFont(new Font("Tahoma", Font.BOLD, 12));
-        g2.setColor(new Color(40, 45, 55));
+        g2.setColor(isCancelled ? new Color(180, 30, 30) : (isHeld ? new Color(190, 110, 0) : new Color(40, 45, 55)));
         FontMetrics sfm = g2.getFontMetrics();
         g2.drawString(summary, (w - sfm.stringWidth(summary)) / 2, h - 14);
     }

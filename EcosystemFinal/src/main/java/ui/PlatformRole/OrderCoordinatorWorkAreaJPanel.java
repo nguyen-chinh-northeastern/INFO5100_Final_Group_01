@@ -554,7 +554,7 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
         }
 
         req.setReceiver(userAccount);
-        req.setStatus("In Progress");
+        req.setStatus(PlatformConstants.ESC_IN_PROGRESS);
         populateAllTables();
         reselectEscalation(req);
         JOptionPane.showMessageDialog(this,
@@ -565,13 +565,13 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
     private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
         
-        resolveEscalation("Change Applied");
+        resolveEscalation(PlatformConstants.ESC_APPLIED);
         
     }//GEN-LAST:event_btnConfirmActionPerformed
 
     private void btnDenyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDenyActionPerformed
         
-        resolveEscalation("Change Denied");
+        resolveEscalation(PlatformConstants.ESC_DENIED);
         
     }//GEN-LAST:event_btnDenyActionPerformed
 
@@ -755,19 +755,36 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         String note = txtOpsNote.getText();
         String rawMsg = req.getMessage() != null ? req.getMessage() : "";
+        
+        if (PlatformConstants.ESC_APPLIED.equals(decisionStatus)) {
+            String action = req.getActionType() != null ? req.getActionType() : "";
+            if ("Update Delivery Address".equalsIgnoreCase(action)) {
+                String newAddress = !note.isEmpty() ? note : extractUpdatedAddress(rawMsg);
+                if (!newAddress.isEmpty()) {
+                    syncUpdatedAddressAcrossEcosystem(req.getOrderId(), newAddress);
+                }
+            } else if ("Hold Shipment".equalsIgnoreCase(action)) {
+                if (!syncOrderStatusAcrossEcosystem(req.getOrderId(), PlatformConstants.ORDER_ON_HOLD)) {
+                    JOptionPane.showMessageDialog(this,
+                            "Order already Delivered or Cancelled and cannot be placed on hold.",
+                            "Cannot Hold Order", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            } else if ("Cancel Order".equalsIgnoreCase(action)) {
+                if (!syncOrderStatusAcrossEcosystem(req.getOrderId(), PlatformConstants.ORDER_CANCELLED)) {
+                    JOptionPane.showMessageDialog(this,
+                            "Order already Delivered or Cancelled and cannot be cancelled.",
+                            "Cannot Cancel Order", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+            }
+        }
+        
         if (!note.isEmpty()) {
             req.setMessage(rawMsg + " | Ops: " + note);
         }
         req.setStatus(decisionStatus);
         req.setResolveDate(new Date());
-        
-        if ("Change Applied".equals(decisionStatus)
-                && "Update Delivery Address".equalsIgnoreCase(req.getActionType())) {
-            String newAddress = !note.isEmpty() ? note : extractUpdatedAddress(rawMsg);
-            if (!newAddress.isEmpty()) {
-                syncUpdatedAddressAcrossEcosystem(req.getOrderId(), newAddress);
-            }
-        }
 
         txtOpsNote.setText("");
         populateAllTables();
@@ -838,11 +855,18 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
      * (e.g., "Update Delivery Address: 123 Main St").
      */
     private String extractUpdatedAddress(String message) {
-        int colonIdx = message.indexOf(':');
-        if (colonIdx >= 0 && colonIdx + 1 < message.length()) {
-            return message.substring(colonIdx + 1).trim();
+        
+        if (message == null || message.trim().isEmpty()) {
+            return "";
         }
-        return "";
+        // Strip any appended "| Ops: ..." note first
+        String baseMsg = message.split("\\|\\s*Ops:")[0].trim();
+        int colonIdx = baseMsg.indexOf(':');
+        if (colonIdx >= 0 && colonIdx + 1 < baseMsg.length()) {
+            return baseMsg.substring(colonIdx + 1).trim();
+        }
+        return baseMsg;
+        
     }
 
     /**
@@ -862,18 +886,53 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                     }
                     for (WorkRequest wr : org.getWorkQueue().getWorkRequestList()) {
                         if (wr instanceof CrossBorderOrderRequest cbo
-                                && orderId.equals(cbo.getOrderId())) {
+                                && orderId.equalsIgnoreCase(cbo.getOrderId())) {
                             cbo.setDeliveryAddress(newAddress);
                         } else if (wr instanceof CustomsClearanceRequest ccr
-                                && orderId.equals(ccr.getOrderId())) {
+                                && orderId.equalsIgnoreCase(ccr.getOrderId())) {
                             ccr.setDeliveryAddress(newAddress);
                         } else if (wr instanceof LastMileDeliveryRequest lmdr
-                                && orderId.equals(lmdr.getOrderId())) {
+                                && orderId.equalsIgnoreCase(lmdr.getOrderId())) {
                             lmdr.setDeliveryAddress(newAddress);
                         }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Updates the status of the matching CrossBorderOrderRequest across all
+     * networks, enterprises, and organizations when a hold or cancellation is applied.
+     */
+    private boolean syncOrderStatusAcrossEcosystem(String orderId, String newStatus) {
+        if (orderId == null || business == null || business.getNetworkList() == null) {
+            return false;
+        }
+        boolean updated = false;
+        for (Network network : business.getNetworkList()) {
+            for (Enterprise ent : network.getEnterpriseDirectory().getEnterpriseList()) {
+                for (Organization org : ent.getOrganizationDirectory().getOrganizationList()) {
+                    if (org.getWorkQueue() == null) {
+                        continue;
+                    }
+                    for (WorkRequest wr : org.getWorkQueue().getWorkRequestList()) {
+                        if (wr instanceof CrossBorderOrderRequest) {
+                            CrossBorderOrderRequest order = (CrossBorderOrderRequest) wr;
+                            if (orderId.equalsIgnoreCase(order.getOrderId())) {
+                                String current = order.getStatus();
+                                if (PlatformConstants.ORDER_DELIVERED.equalsIgnoreCase(current)
+                                        || PlatformConstants.ORDER_CANCELLED.equalsIgnoreCase(current)) {
+                                    return false;
+                                }
+                                order.setStatus(newStatus);
+                                updated = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return updated;
     }
 }

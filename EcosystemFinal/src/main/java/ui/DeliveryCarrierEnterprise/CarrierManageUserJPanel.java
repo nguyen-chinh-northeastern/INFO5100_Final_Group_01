@@ -324,15 +324,17 @@ public class CarrierManageUserJPanel extends JPanel {
                 return;
             }
         }
+        
+        if (role instanceof DeliveryRiderRole && org instanceof LastMileDeliveryOrganization && !hasSelectedEquipment()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select at least one supported cold-chain storage type for a Delivery Rider.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
         UserAccount newAccount = org.getUserAccountDirectory().createUserAccount(username, password, emp, role);
-// Configure DeliveryRiderProfile if role is DeliveryRiderRole
+        // Configure DeliveryRiderProfile if role is DeliveryRiderRole
         if (role instanceof DeliveryRiderRole && org instanceof LastMileDeliveryOrganization) {
-            if (!hasSelectedEquipment()) {
-                JOptionPane.showMessageDialog(this,
-                        "Please select at least one supported cold-chain storage type for a Delivery Rider.",
-                        "Validation Error", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
             DeliveryRiderProfile profile = ((LastMileDeliveryOrganization) org).getOrCreateRiderProfile(newAccount);
             applyFormToRiderProfile(profile);
         }
@@ -412,7 +414,7 @@ public class CarrierManageUserJPanel extends JPanel {
                 break;
             }
         }
-       populateTable();
+        populateTable();
         JOptionPane.showMessageDialog(this, "User '" + selectedUser.getUsername() + "' deleted.");
     }
 
