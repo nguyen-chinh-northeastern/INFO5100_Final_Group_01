@@ -10,19 +10,17 @@ import Business.WorkQueue.KitchenPrepTicketRequest;
 import Business.WorkQueue.WorkQueue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * CONTRACT tests for Lee's {@link SupplierWorkflow} rule stubs. Each test is one
- * CONTRACT bullet from the stub's Javadoc, with the exact message.
- * Skipped by default; run with: mvn -f EcosystemFinal/pom.xml test -Pe2-contracts
+ * CONTRACT tests for the {@link SupplierWorkflow} business rules. Each test is one
+ * CONTRACT bullet from the method's Javadoc, with the exact message.
+ * Runs with the default {@code mvn test}.
  *
  * @author Lee Wang
  */
-@Tag("lee-todo")
 class SupplierWorkflowContractTest {
 
     private CrossBorderOrderRequest order;

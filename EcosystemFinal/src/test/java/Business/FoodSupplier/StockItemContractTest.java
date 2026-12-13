@@ -1,18 +1,16 @@
 package Business.FoodSupplier;
 
 import java.util.Date;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * CONTRACT tests for Lee's {@link StockItem} stubs.
- * Skipped by default; run with: mvn -f EcosystemFinal/pom.xml test -Pe2-contracts
+ * CONTRACT tests for {@link StockItem} (receive / issue / isLowStock): one test
+ * per CONTRACT bullet in the method Javadoc. Runs with the default {@code mvn test}.
  *
  * @author Lee Wang
  */
-@Tag("lee-todo")
 class StockItemContractTest {
 
     private StockItem matcha() {

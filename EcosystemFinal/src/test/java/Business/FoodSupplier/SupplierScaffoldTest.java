@@ -3,7 +3,6 @@ package Business.FoodSupplier;
 import Business.Organization.StockInventoryOrganization;
 import Business.WorkQueue.CrossBorderOrderRequest;
 import Business.WorkQueue.CustomsClearanceRequest;
-import Business.WorkQueue.IngredientRestockRequest;
 import Business.WorkQueue.KitchenPrepTicketRequest;
 import Business.WorkQueue.WorkQueue;
 import java.lang.reflect.Field;
@@ -13,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Always-on tests for the Enterprise 2 scaffolding (model + lookups).
- * The behavior contracts Lee implements live in the *ContractTest classes.
+ * The behavior contracts live in the *ContractTest classes.
  *
  * @author Lee Wang
  */
@@ -67,30 +66,5 @@ class SupplierScaffoldTest {
         assertSame(ccr, SupplierWorkflow.findCustomsRequest(customs, order.getOrderId()));
         assertNull(SupplierWorkflow.findTicketForOrder(null, order.getOrderId()));
         assertNull(SupplierWorkflow.findCustomsRequest(customs, null));
-    }
-
-    /**
-     * Before Lee implements the rules, calling any stub must never throw (the
-     * panels call them on every button click). Return values are pinned by the
-     * contract tests, not here.
-     * TODO(Lee): delete this test once every contract test passes.
-     */
-    @Test
-    void stubsAreSafeBeforeImplementation() {
-        CrossBorderOrderRequest order = new CrossBorderOrderRequest("Tokyo Matcha Snack Box", 2, "Canada");
-        WorkQueue q = new WorkQueue();
-        StockInventoryOrganization inv = new StockInventoryOrganization();
-        StockItem item = new StockItem("Almond Flour", "Ingredient", "kg", 8, 12);
-        IngredientRestockRequest req = new IngredientRestockRequest("Almond Flour", 5, "High", "note");
-
-        assertDoesNotThrow(() -> SupplierWorkflow.validateNewPrepTicket(order, q));
-        assertDoesNotThrow(() -> SupplierWorkflow.validatePrepTransition(
-                new KitchenPrepTicketRequest(order, "n"), Business.PlatformConstants.TICKET_IN_PREP, null));
-        assertDoesNotThrow(() -> SupplierWorkflow.validateCustomsDispatch(order, q, q, 2.5));
-        assertDoesNotThrow(() -> SupplierWorkflow.issueStockForRestock(req, inv));
-        assertDoesNotThrow(() -> SupplierWorkflow.validateNewStockItem(inv, "Sugar", "Ingredient", "kg", 1, 1));
-        assertDoesNotThrow(() -> item.receive(5));
-        assertDoesNotThrow(() -> item.issue(5));
-        assertDoesNotThrow(item::isLowStock);
     }
 }

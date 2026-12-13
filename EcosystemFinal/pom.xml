@@ -48,9 +48,6 @@
     <maven.compiler.target>17</maven.compiler.target>
     <exec.mainClass>ui.MainJFrame</exec.mainClass>
     <exec.vmArgs>--add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED</exec.vmArgs>
-    <!-- Contract tests for unfinished Enterprise 2 behavior are tagged "lee-todo"
-         and skipped by default. Run them with: mvn test -Pe2-contracts -->
-    <excludedTestGroups>lee-todo</excludedTestGroups>
 </properties>
     <build>
         <plugins>
@@ -61,17 +58,8 @@
                 <configuration>
                     <!-- Swing panels are built in tests without a display -->
                     <argLine>-Djava.awt.headless=true</argLine>
-                    <excludedGroups>${excludedTestGroups}</excludedGroups>
                 </configuration>
             </plugin>
         </plugins>
     </build>
-    <profiles>
-        <profile>
-            <id>e2-contracts</id>
-            <properties>
-                <excludedTestGroups>none-excluded</excludedTestGroups>
-            </properties>
-        </profile>
-    </profiles>
 </project>
