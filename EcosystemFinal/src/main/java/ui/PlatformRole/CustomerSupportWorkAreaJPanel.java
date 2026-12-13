@@ -21,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -77,6 +78,9 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         txtRefundAmount = new javax.swing.JTextField();
         lblComplaintReason = new javax.swing.JLabel();
         txtComplaintReason = new javax.swing.JTextField();
+        btnQueryComplaintOrder = new javax.swing.JButton();
+        lblComplaintFoodItem = new javax.swing.JLabel();
+        txtComplaintFoodItem = new javax.swing.JTextField();
         escalationPanel = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblEscalations = new javax.swing.JTable();
@@ -88,6 +92,9 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         lblEscInstructions = new javax.swing.JLabel();
         txtEscInstructions = new javax.swing.JTextField();
         cmbActionType = new javax.swing.JComboBox<>();
+        btnQueryEscOrder = new javax.swing.JButton();
+        lblEscFoodItem = new javax.swing.JLabel();
+        txtEscFoodItem = new javax.swing.JTextField();
         btnViewPlatformAnalytics = new javax.swing.JButton();
 
         setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -131,6 +138,11 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
         cmbComplaintOrderId.setEditable(true);
         cmbComplaintOrderId.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbComplaintOrderId.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbComplaintOrderIdActionPerformed(evt);
+            }
+        });
 
         btnSubmitComplaint.setText("Submit Refund Claim");
         btnSubmitComplaint.addActionListener(new java.awt.event.ActionListener() {
@@ -145,32 +157,52 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
         lblComplaintReason.setText("Reason:");
 
+        btnQueryComplaintOrder.setText("Query Order");
+        btnQueryComplaintOrder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnQueryComplaintOrderActionPerformed(evt);
+            }
+        });
+
+        lblComplaintFoodItem.setText("Food Item:");
+
+        txtComplaintFoodItem.setEditable(false);
+
         javax.swing.GroupLayout newComplaintPanelLayout = new javax.swing.GroupLayout(newComplaintPanel);
         newComplaintPanel.setLayout(newComplaintPanelLayout);
         newComplaintPanelLayout.setHorizontalGroup(
             newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(newComplaintPanelLayout.createSequentialGroup()
-                .addContainerGap()
                 .addGroup(newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(newComplaintPanelLayout.createSequentialGroup()
-                        .addGap(268, 268, 268)
-                        .addComponent(btnSubmitComplaint))
+                        .addContainerGap()
+                        .addGroup(newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(newComplaintPanelLayout.createSequentialGroup()
+                                .addComponent(lblComplaintReason)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtComplaintReason, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(newComplaintPanelLayout.createSequentialGroup()
+                                .addComponent(lblRefundAmount)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtRefundAmount, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, newComplaintPanelLayout.createSequentialGroup()
+                                    .addComponent(lblComplaintOrderId)
+                                    .addGap(18, 18, 18)
+                                    .addComponent(cmbComplaintOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnQueryComplaintOrder))
+                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, newComplaintPanelLayout.createSequentialGroup()
+                                    .addComponent(lblComplaintFoodItem)
+                                    .addGap(18, 18, 18)
+                                    .addComponent(txtComplaintFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, 280, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                     .addGroup(newComplaintPanelLayout.createSequentialGroup()
-                        .addComponent(lblComplaintOrderId)
-                        .addGap(18, 18, 18)
-                        .addComponent(cmbComplaintOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(45, 45, 45)
-                        .addComponent(lblRefundAmount)
-                        .addGap(18, 18, 18)
-                        .addComponent(txtRefundAmount, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(newComplaintPanelLayout.createSequentialGroup()
-                        .addComponent(lblComplaintReason)
-                        .addGap(18, 18, 18)
-                        .addComponent(txtComplaintReason, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(252, 252, 252)
+                        .addComponent(btnSubmitComplaint)))
+                .addContainerGap(147, Short.MAX_VALUE))
         );
 
-        newComplaintPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblComplaintOrderId, lblComplaintReason});
+        newComplaintPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblComplaintFoodItem, lblComplaintOrderId, lblComplaintReason, lblRefundAmount});
 
         newComplaintPanelLayout.setVerticalGroup(
             newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -179,15 +211,22 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                 .addGroup(newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbComplaintOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblComplaintOrderId)
+                    .addComponent(btnQueryComplaintOrder))
+                .addGap(18, 18, 18)
+                .addGroup(newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblComplaintFoodItem)
+                    .addComponent(txtComplaintFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblRefundAmount)
                     .addComponent(txtRefundAmount, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(newComplaintPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblComplaintReason)
                     .addComponent(txtComplaintReason, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(19, 19, 19)
+                .addGap(18, 18, 18)
                 .addComponent(btnSubmitComplaint)
-                .addContainerGap(79, Short.MAX_VALUE))
+                .addContainerGap(22, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout complaintPanelLayout = new javax.swing.GroupLayout(complaintPanel);
@@ -208,7 +247,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(newComplaintPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(108, Short.MAX_VALUE))
+                .addContainerGap(85, Short.MAX_VALUE))
         );
 
         tabbedPane.addTab("Customer Complaints & Refunds", complaintPanel);
@@ -239,6 +278,11 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
         cmbEscOrderId.setEditable(true);
         cmbEscOrderId.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbEscOrderId.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbEscOrderIdActionPerformed(evt);
+            }
+        });
 
         btnSubmitEscalation.setText("Escalate to Coordinator");
         btnSubmitEscalation.addActionListener(new java.awt.event.ActionListener() {
@@ -255,32 +299,52 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
 
         cmbActionType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
+        btnQueryEscOrder.setText("Query Order");
+        btnQueryEscOrder.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnQueryEscOrderActionPerformed(evt);
+            }
+        });
+
+        lblEscFoodItem.setText("Food Item:");
+
+        txtEscFoodItem.setEditable(false);
+
         javax.swing.GroupLayout newEscalationPanelLayout = new javax.swing.GroupLayout(newEscalationPanel);
         newEscalationPanel.setLayout(newEscalationPanelLayout);
         newEscalationPanelLayout.setHorizontalGroup(
             newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(newEscalationPanelLayout.createSequentialGroup()
-                .addContainerGap()
                 .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(newEscalationPanelLayout.createSequentialGroup()
-                        .addGap(268, 268, 268)
-                        .addComponent(btnSubmitEscalation))
+                        .addContainerGap()
+                        .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(newEscalationPanelLayout.createSequentialGroup()
+                                .addComponent(lblEscInstructions)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtEscInstructions, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(newEscalationPanelLayout.createSequentialGroup()
+                                .addComponent(lblActionType)
+                                .addGap(18, 18, 18)
+                                .addComponent(cmbActionType, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, newEscalationPanelLayout.createSequentialGroup()
+                                    .addComponent(lblEscOrderId)
+                                    .addGap(18, 18, 18)
+                                    .addComponent(cmbEscOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnQueryEscOrder))
+                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, newEscalationPanelLayout.createSequentialGroup()
+                                    .addComponent(lblEscFoodItem)
+                                    .addGap(18, 18, 18)
+                                    .addComponent(txtEscFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, 280, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                     .addGroup(newEscalationPanelLayout.createSequentialGroup()
-                        .addComponent(lblEscOrderId)
-                        .addGap(18, 18, 18)
-                        .addComponent(cmbEscOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(45, 45, 45)
-                        .addComponent(lblActionType)
-                        .addGap(18, 18, 18)
-                        .addComponent(cmbActionType, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(newEscalationPanelLayout.createSequentialGroup()
-                        .addComponent(lblEscInstructions)
-                        .addGap(18, 18, 18)
-                        .addComponent(txtEscInstructions, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(170, Short.MAX_VALUE))
+                        .addGap(226, 226, 226)
+                        .addComponent(btnSubmitEscalation)))
+                .addContainerGap(169, Short.MAX_VALUE))
         );
 
-        newEscalationPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblEscInstructions, lblEscOrderId});
+        newEscalationPanelLayout.linkSize(javax.swing.SwingConstants.HORIZONTAL, new java.awt.Component[] {lblActionType, lblEscFoodItem, lblEscInstructions, lblEscOrderId});
 
         newEscalationPanelLayout.setVerticalGroup(
             newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -289,15 +353,22 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                 .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbEscOrderId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblEscOrderId)
+                    .addComponent(btnQueryEscOrder))
+                .addGap(18, 18, 18)
+                .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblEscFoodItem)
+                    .addComponent(txtEscFoodItem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblActionType)
                     .addComponent(cmbActionType, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(newEscalationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblEscInstructions)
                     .addComponent(txtEscInstructions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(19, 19, 19)
+                .addGap(18, 18, 18)
                 .addComponent(btnSubmitEscalation)
-                .addContainerGap(79, Short.MAX_VALUE))
+                .addContainerGap(22, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout escalationPanelLayout = new javax.swing.GroupLayout(escalationPanel);
@@ -318,7 +389,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(newEscalationPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(108, Short.MAX_VALUE))
+                .addContainerGap(85, Short.MAX_VALUE))
         );
 
         tabbedPane.addTab("Order Hold / Modifications", escalationPanel);
@@ -349,7 +420,16 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         String reason = txtComplaintReason.getText();
 
         if (orderId.isEmpty() || amountStr.isEmpty() || reason.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please fill in Order ID, Refund Amount, and Reason.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please fill in Order ID, Refund Amount, and Reason.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        if (findOrderById(orderId) == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Order ID '" + orderId + "' does not exist in the system.",
+                    "Invalid Order ID", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -357,17 +437,23 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         try {
             refundAmount = Double.parseDouble(amountStr);
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid numeric refund amount.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please enter a valid numeric refund amount.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (refundAmount <= 0) {
-            JOptionPane.showMessageDialog(this, "Refund amount must be greater than 0.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Refund amount must be greater than 0.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         CustomerComplaintRequest existing = findExistingActiveComplaint(orderId);
         if (existing != null) {
-            JOptionPane.showMessageDialog(this, "Order " + orderId + " already has an active/approved complaint.","Duplicate Complaint", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Order " + orderId + " already has an active/approved complaint.",
+                    "Duplicate Complaint", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -377,6 +463,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         userAccount.getWorkQueue().getWorkRequestList().add(request);
         organization.getWorkQueue().getWorkRequestList().add(request);
 
+        txtComplaintFoodItem.setText("");
         txtRefundAmount.setText("");
         txtComplaintReason.setText("");
         populateAllTables();
@@ -393,19 +480,39 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         String instructions = txtEscInstructions.getText();
 
         if (orderId.isEmpty() || actionType == null || instructions.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter an Order ID, Action Type, and Instructions.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Please enter an Order ID, Action Type, and Instructions.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        CrossBorderOrderRequest order = findOrderById(orderId);
+        if (order == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Order ID '" + orderId + "' does not exist in the system.",
+                    "Invalid Order ID", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (PlatformConstants.ORDER_DELIVERED.equalsIgnoreCase(order.getStatus())) {
+            JOptionPane.showMessageDialog(this,
+                    "Order " + orderId + " has already been delivered and cannot be held, cancelled, or modified.",
+                    "Order Already Delivered", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         Organization opsOrg = findPlatformOperationsOrganization();
         if (opsOrg == null) {
-            JOptionPane.showMessageDialog(this, "Platform Operations organization not found.", "Routing Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                    "Platform Operations organization not found.",
+                    "Routing Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         
         OrderModificationRequest openEsc = findOpenEscalation(opsOrg, orderId);
         if (openEsc != null) {
-            JOptionPane.showMessageDialog( this, "Order " + orderId + " already has an open escalation.", "Duplicate Escalation", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog( this,
+                    "Order " + orderId + " already has an open escalation.",
+                    "Duplicate Escalation", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -415,6 +522,7 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         userAccount.getWorkQueue().getWorkRequestList().add(request);
         opsOrg.getWorkQueue().getWorkRequestList().add(request);
 
+        txtEscFoodItem.setText("");
         txtEscInstructions.setText("");
         populateAllTables();
 
@@ -429,8 +537,34 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
         ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
     }//GEN-LAST:event_btnViewPlatformAnalyticsActionPerformed
 
+    private void btnQueryComplaintOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQueryComplaintOrderActionPerformed
+        
+        Object selectedOrder = cmbComplaintOrderId.getEditor().getItem();
+        String orderId = selectedOrder != null ? selectedOrder.toString().trim() : "";
+        showOrderLookupDialog(orderId, txtComplaintFoodItem);
+        
+    }//GEN-LAST:event_btnQueryComplaintOrderActionPerformed
+
+    private void btnQueryEscOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQueryEscOrderActionPerformed
+        
+        Object selectedOrder = cmbEscOrderId.getEditor().getItem();
+        String orderId = selectedOrder != null ? selectedOrder.toString().trim() : "";
+        showOrderLookupDialog(orderId, txtEscFoodItem);
+        
+    }//GEN-LAST:event_btnQueryEscOrderActionPerformed
+
+    private void cmbComplaintOrderIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbComplaintOrderIdActionPerformed
+        txtEscFoodItem.setText("");
+    }//GEN-LAST:event_cmbComplaintOrderIdActionPerformed
+
+    private void cmbEscOrderIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbEscOrderIdActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbEscOrderIdActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnQueryComplaintOrder;
+    private javax.swing.JButton btnQueryEscOrder;
     private javax.swing.JButton btnSubmitComplaint;
     private javax.swing.JButton btnSubmitEscalation;
     private javax.swing.JButton btnViewPlatformAnalytics;
@@ -442,8 +576,10 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JLabel lblActionType;
+    private javax.swing.JLabel lblComplaintFoodItem;
     private javax.swing.JLabel lblComplaintOrderId;
     private javax.swing.JLabel lblComplaintReason;
+    private javax.swing.JLabel lblEscFoodItem;
     private javax.swing.JLabel lblEscInstructions;
     private javax.swing.JLabel lblEscOrderId;
     private javax.swing.JLabel lblRefundAmount;
@@ -454,7 +590,9 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
     private javax.swing.JTabbedPane tabbedPane;
     private javax.swing.JTable tblComplaints;
     private javax.swing.JTable tblEscalations;
+    private javax.swing.JTextField txtComplaintFoodItem;
     private javax.swing.JTextField txtComplaintReason;
+    private javax.swing.JTextField txtEscFoodItem;
     private javax.swing.JTextField txtEscInstructions;
     private javax.swing.JTextField txtRefundAmount;
     // End of variables declaration//GEN-END:variables
@@ -606,6 +744,76 @@ public class CustomerSupportWorkAreaJPanel extends javax.swing.JPanel {
                 if (existing.getOrderId().equalsIgnoreCase(orderId)
                         && !existing.getStatus().startsWith("Change ")) {
                     return existing;
+                }
+            }
+        }
+        return null;
+        
+    }
+
+    /**
+     * Searches the ecosystem for the matching CrossBorderOrderRequest
+     * and displays a summary popup.
+     */
+    private void showOrderLookupDialog(String orderId, JTextField targetFoodField) {
+        
+        if (orderId.isEmpty()) {
+            targetFoodField.setText("");
+            JOptionPane.showMessageDialog(this, "Please select or enter an Order ID first.", "Missing Order ID", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        CrossBorderOrderRequest order = findOrderById(orderId);
+        if (order == null) {
+            targetFoodField.setText("");
+            JOptionPane.showMessageDialog(this,
+                    "No cross-border order record found for ID '" + orderId + "'.",
+                    "Order Not Found", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String senderName = (order.getSender() != null) ? order.getSender().getUsername() : "N/A";
+        String receiverName = (order.getReceiver() != null) ? order.getReceiver().getUsername() : "Unassigned";
+
+        String details = String.format(
+                """
+                Order ID: %s
+                Food Item: %s
+                Quantity: %d
+                Destination: %s
+                Current Status: %s
+                Dispatched By: %s
+                Current Handler: %s""",
+                order.getOrderId(),
+                order.getFoodItem(),
+                order.getQuantity(),
+                order.getDestinationCountry(),
+                order.getStatus(),
+                senderName,
+                receiverName
+        );
+
+        targetFoodField.setText(order.getFoodItem() + " (Qty: " + order.getQuantity() + ")");
+        JOptionPane.showMessageDialog(this, details, "Order Details", JOptionPane.INFORMATION_MESSAGE);
+        
+    }
+
+    /**
+     * Locates a CrossBorderOrderRequest by Order ID.
+     */
+    private CrossBorderOrderRequest findOrderById(String orderId) {
+        
+        for (Network network : business.getNetworkList()) {
+            for (Enterprise ent : network.getEnterpriseDirectory().getEnterpriseList()) {
+                for (Organization org : ent.getOrganizationDirectory().getOrganizationList()) {
+                    for (WorkRequest wr : org.getWorkQueue().getWorkRequestList()) {
+                        if (wr instanceof CrossBorderOrderRequest) {
+                            CrossBorderOrderRequest order = (CrossBorderOrderRequest) wr;
+                            if (orderId.equalsIgnoreCase(order.getOrderId())) {
+                                return order;
+                            }
+                        }
+                    }
                 }
             }
         }
