@@ -27,11 +27,11 @@ import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import ui.AdministrativeRole.ManageEmployeeJPanel;
 import ui.AdministrativeRole.ManageOrganizationJPanel;
-import ui.AdministrativeRole.ManageUserAccountJPanel;
 
 /**
  *
  * @author Rachel Macaulay
+ * @author Chinh Nguyen (update)
  */
 public class CarrierAdminWorkAreaJPanel extends JPanel {
 
@@ -124,7 +124,7 @@ public class CarrierAdminWorkAreaJPanel extends JPanel {
         JPanel centerWrapper = new JPanel(new BorderLayout(10, 12));
         centerWrapper.add(adminNavPanel, BorderLayout.NORTH);
         centerWrapper.add(issuesPanel, BorderLayout.CENTER);
-        add(centerWrapper, BorderLayout.NORTH);
+        add(centerWrapper, BorderLayout.CENTER);
     }
 
     private void populateIssuesTable() {

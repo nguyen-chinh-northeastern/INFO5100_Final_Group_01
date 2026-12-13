@@ -41,6 +41,7 @@ import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author Rachel Macaulay
+ * @author Chinh Nguyen (update)
  */
 public class CarrierManageUserJPanel extends JPanel {
 
@@ -207,7 +208,7 @@ public class CarrierManageUserJPanel extends JPanel {
         JPanel centerWrapper = new JPanel(new BorderLayout(10, 10));
         centerWrapper.add(scrollPane, BorderLayout.CENTER);
         centerWrapper.add(formPanel, BorderLayout.SOUTH);
-        add(centerWrapper, BorderLayout.NORTH);
+        add(centerWrapper, BorderLayout.CENTER);
     }
 
     private void populateOrganizations() {
@@ -279,10 +280,12 @@ public class CarrierManageUserJPanel extends JPanel {
     private void loadSelectedRiderIntoForm() {
         int row = tblUsers.getSelectedRow();
         if (row < 0) {
+            toggleRiderFields();
             return;
         }
         UserAccount ua = (UserAccount) tblUsers.getValueAt(row, 0);
         if (!(ua.getRole() instanceof DeliveryRiderRole)) {
+            toggleRiderFields();
             return;
         }
         LastMileDeliveryOrganization lmdOrg = findLastMileOrg();
@@ -324,6 +327,12 @@ public class CarrierManageUserJPanel extends JPanel {
         UserAccount newAccount = org.getUserAccountDirectory().createUserAccount(username, password, emp, role);
 // Configure DeliveryRiderProfile if role is DeliveryRiderRole
         if (role instanceof DeliveryRiderRole && org instanceof LastMileDeliveryOrganization) {
+            if (!hasSelectedEquipment()) {
+                JOptionPane.showMessageDialog(this,
+                        "Please select at least one supported cold-chain storage type for a Delivery Rider.",
+                        "Validation Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             DeliveryRiderProfile profile = ((LastMileDeliveryOrganization) org).getOrCreateRiderProfile(newAccount);
             applyFormToRiderProfile(profile);
         }
@@ -349,6 +358,14 @@ public class CarrierManageUserJPanel extends JPanel {
         if (lmdOrg == null) {
             return;
         }
+        
+        if (!hasSelectedEquipment()) {
+            JOptionPane.showMessageDialog(this,
+                    "Please select at least one supported cold-chain storage type for a Delivery Rider.",
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
         DeliveryRiderProfile profile = lmdOrg.getOrCreateRiderProfile(selectedUser);
         applyFormToRiderProfile(profile);
         populateTable();
@@ -431,6 +448,10 @@ public class CarrierManageUserJPanel extends JPanel {
             .addGap(0, 300, Short.MAX_VALUE)
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private boolean hasSelectedEquipment() {
+        return chkAmbient.isSelected() || chkRefrigerated.isSelected() || chkFrozen.isSelected();
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
