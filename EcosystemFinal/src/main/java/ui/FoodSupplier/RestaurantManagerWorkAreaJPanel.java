@@ -20,25 +20,8 @@ import Business.WorkQueue.CustomsClearanceRequest;
 import Business.WorkQueue.KitchenPrepTicketRequest;
 import Business.WorkQueue.WorkQueue;
 import Business.WorkQueue.WorkRequest;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JSpinner;
-import javax.swing.JTabbedPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.SpinnerNumberModel;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -59,22 +42,6 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
     private Enterprise enterprise;
     private EcoSystem business;
 
-    private JTable tblOrders;
-    private JTable tblTickets;
-    private JTextField txtPrepNotes;
-    private JComboBox<String> cmbStorageType;
-    private JComboBox<String> cmbOriginCountry;
-    private JSpinner spnWeightKg;
-
-    // "Selected Order" detail panel
-    private JLabel lblDetOrder;
-    private JLabel lblDetItem;
-    private JLabel lblDetRecipient;
-    private JLabel lblDetAddress;
-    private JLabel lblDetStatus;
-    private JLabel lblDetTicket;
-    private JLabel lblDetCustoms;
-
     /* Creates new form RestaurantManagerWorkAreaJPanel
 
     */
@@ -86,123 +53,26 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
         this.organization = organization;
         this.enterprise = enterprise;
         this.business = business;
+        initComponents();
         initCustomComponents();
         populateTables();
     }
 
+    /**
+     * Runtime-only setup the Form Editor can't express: the title shows the enterprise
+     * name, the buttons get scaled icons, and selecting an order fills the "Selected
+     * Order" panel. Table headers can't be reordered (set in the form) because column 0
+     * holds the request object.
+     */
     private void initCustomComponents() {
-        setLayout(new BorderLayout(10, 8));
-        setBorder(BorderFactory.createEmptyBorder(10, 25, 15, 25));
-
-        JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel lblTitle = new JLabel("Restaurant Manager - " + (enterprise != null ? enterprise.getName() : ""));
-        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 20));
-        lblTitle.setForeground(new Color(153, 51, 0));
-        topPanel.add(lblTitle, BorderLayout.WEST);
-
-        JButton btnRefresh = new JButton("Refresh");
-        btnRefresh.addActionListener(e -> populateTables());
-        topPanel.add(btnRefresh, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
-
-        // ---------------- Tab 1: Incoming Platform Orders ----------------
-        JPanel ordersTab = new JPanel(new BorderLayout(8, 8));
-        tblOrders = new JTable(new DefaultTableModel(
-                new Object[][]{},
-                new String[]{"Order ID", "Food Item", "Qty", "Destination", "Recipient", "Status", "Kitchen Ticket", "Customs"}
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-        tblOrders.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tblOrders.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
+        lblTitle.setText("Restaurant Manager - " + (enterprise != null ? enterprise.getName() : ""));
+        IconUtil.setButtonIcon(btnSendToKitchen, "icon_order.png", 16);
+        IconUtil.setButtonIcon(btnPackAndShip, "icon_approve.png", 16);
         tblOrders.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showSelectedOrderDetails();
             }
         });
-        ordersTab.add(new JScrollPane(tblOrders), BorderLayout.CENTER);
-        ordersTab.add(buildDetailPanel(), BorderLayout.EAST);
-
-        JPanel controlsPanel = new JPanel(new GridLayout(2, 1, 0, 2));
-        controlsPanel.setBorder(BorderFactory.createTitledBorder("Kitchen Prep & Customs Dispatch Actions"));
-
-        // Row 1: accept order -> prep ticket for the Head Chef
-        JPanel prepRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
-        prepRow.add(new JLabel("Prep Note:"));
-        txtPrepNotes = new JTextField(22);
-        prepRow.add(txtPrepNotes);
-
-        JButton btnSendToKitchen = new JButton("Send Prep Ticket to Chef");
-        IconUtil.setButtonIcon(btnSendToKitchen, "icon_order.png", 16);
-        btnSendToKitchen.addActionListener(e -> sendPrepTicketAction());
-        prepRow.add(btnSendToKitchen);
-        controlsPanel.add(prepRow);
-
-        // Row 2: seal + customs declaration -> SwiftGlobal Customs
-        JPanel customsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
-        customsRow.add(new JLabel("Origin:"));
-        cmbOriginCountry = new JComboBox<>(PlatformConstants.SUPPLIER_ORIGIN_COUNTRIES);
-        customsRow.add(cmbOriginCountry);
-
-        customsRow.add(new JLabel("Storage:"));
-        cmbStorageType = new JComboBox<>(PlatformConstants.STORAGE_TYPES);
-        customsRow.add(cmbStorageType);
-
-        customsRow.add(new JLabel("Weight (kg):"));
-        spnWeightKg = new JSpinner(new SpinnerNumberModel(2.5,
-                PlatformConstants.MIN_PACKAGE_WEIGHT_KG, PlatformConstants.MAX_PACKAGE_WEIGHT_KG, 0.1));
-        spnWeightKg.setPreferredSize(new Dimension(70, spnWeightKg.getPreferredSize().height));
-        customsRow.add(spnWeightKg);
-
-        JButton btnPackAndShip = new JButton("Pack & Forward to Customs");
-        IconUtil.setButtonIcon(btnPackAndShip, "icon_approve.png", 16);
-        btnPackAndShip.addActionListener(e -> packAndForwardToCustomsAction());
-        customsRow.add(btnPackAndShip);
-        controlsPanel.add(customsRow);
-
-        ordersTab.add(controlsPanel, BorderLayout.SOUTH);
-
-        // ---------------- Tab 2: Kitchen Prep Tickets (read-only) ----------------
-        JPanel ticketsTab = new JPanel(new BorderLayout(8, 8));
-        tblTickets = new JTable(new DefaultTableModel(
-                new Object[][]{},
-                new String[]{"Ticket ID", "Order ID", "Food Item", "Qty", "Chef", "Status", "Prep Notes"}
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-        tblTickets.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tblTickets.getTableHeader().setReorderingAllowed(false); // column 0 must stay the ID object
-        ticketsTab.add(new JScrollPane(tblTickets), BorderLayout.CENTER);
-
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Incoming Platform Orders", ordersTab);
-        tabs.addTab("Kitchen Prep Tickets", ticketsTab);
-        add(tabs, BorderLayout.CENTER);
-    }
-
-    /** Builds the titled-border "Selected Order" panel shown beside the orders table. */
-    private JPanel buildDetailPanel() {
-        JPanel detail = new JPanel(new GridLayout(7, 1, 0, 4));
-        detail.setBorder(BorderFactory.createTitledBorder("Selected Order"));
-        detail.setPreferredSize(new Dimension(270, 0));
-        lblDetOrder = new JLabel();
-        lblDetItem = new JLabel();
-        lblDetRecipient = new JLabel();
-        lblDetAddress = new JLabel();
-        lblDetStatus = new JLabel();
-        lblDetTicket = new JLabel();
-        lblDetCustoms = new JLabel();
-        for (JLabel l : new JLabel[]{lblDetOrder, lblDetItem, lblDetRecipient, lblDetAddress, lblDetStatus, lblDetTicket, lblDetCustoms}) {
-            detail.add(l);
-        }
-        clearDetails();
-        return detail;
     }
 
     private void clearDetails() {
@@ -386,19 +256,238 @@ public class RestaurantManagerWorkAreaJPanel extends JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        topPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        btnRefresh = new javax.swing.JButton();
+        tabs = new javax.swing.JTabbedPane();
+        ordersTab = new javax.swing.JPanel();
+        scrOrders = new javax.swing.JScrollPane();
+        tblOrders = new javax.swing.JTable();
+        detailPanel = new javax.swing.JPanel();
+        lblDetOrder = new javax.swing.JLabel();
+        lblDetItem = new javax.swing.JLabel();
+        lblDetRecipient = new javax.swing.JLabel();
+        lblDetAddress = new javax.swing.JLabel();
+        lblDetStatus = new javax.swing.JLabel();
+        lblDetTicket = new javax.swing.JLabel();
+        lblDetCustoms = new javax.swing.JLabel();
+        controlsPanel = new javax.swing.JPanel();
+        prepRow = new javax.swing.JPanel();
+        lblPrepNote = new javax.swing.JLabel();
+        txtPrepNotes = new javax.swing.JTextField();
+        btnSendToKitchen = new javax.swing.JButton();
+        customsRow = new javax.swing.JPanel();
+        lblOrigin = new javax.swing.JLabel();
+        cmbOriginCountry = new javax.swing.JComboBox<>();
+        lblStorage = new javax.swing.JLabel();
+        cmbStorageType = new javax.swing.JComboBox<>();
+        lblWeight = new javax.swing.JLabel();
+        spnWeightKg = new javax.swing.JSpinner();
+        btnPackAndShip = new javax.swing.JButton();
+        ticketsTab = new javax.swing.JPanel();
+        scrTickets = new javax.swing.JScrollPane();
+        tblTickets = new javax.swing.JTable();
+
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 25, 15, 25));
+        setLayout(new java.awt.BorderLayout(10, 8));
+
+        topPanel.setLayout(new java.awt.BorderLayout());
+
+        lblTitle.setFont(new java.awt.Font("Tahoma", 1, 20)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(153, 51, 0));
+        lblTitle.setText("Restaurant Manager");
+        topPanel.add(lblTitle, java.awt.BorderLayout.WEST);
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        topPanel.add(btnRefresh, java.awt.BorderLayout.EAST);
+
+        add(topPanel, java.awt.BorderLayout.NORTH);
+
+        ordersTab.setLayout(new java.awt.BorderLayout(8, 8));
+
+        tblOrders.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Order ID", "Food Item", "Qty", "Destination", "Recipient", "Status", "Kitchen Ticket", "Customs"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblOrders.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblOrders.getTableHeader().setReorderingAllowed(false);
+        scrOrders.setViewportView(tblOrders);
+
+        ordersTab.add(scrOrders, java.awt.BorderLayout.CENTER);
+
+        detailPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Selected Order"));
+        detailPanel.setPreferredSize(new java.awt.Dimension(270, 0));
+        detailPanel.setLayout(new java.awt.GridLayout(7, 1, 0, 4));
+
+        lblDetOrder.setText("Order: -");
+        detailPanel.add(lblDetOrder);
+
+        lblDetItem.setText("Item: -");
+        detailPanel.add(lblDetItem);
+
+        lblDetRecipient.setText("Recipient: -");
+        detailPanel.add(lblDetRecipient);
+
+        lblDetAddress.setText("Address: -");
+        detailPanel.add(lblDetAddress);
+
+        lblDetStatus.setText("Order Status: -");
+        detailPanel.add(lblDetStatus);
+
+        lblDetTicket.setText("Kitchen Ticket: -");
+        detailPanel.add(lblDetTicket);
+
+        lblDetCustoms.setText("Customs: -");
+        detailPanel.add(lblDetCustoms);
+
+        ordersTab.add(detailPanel, java.awt.BorderLayout.EAST);
+
+        controlsPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Kitchen Prep & Customs Dispatch Actions"));
+        controlsPanel.setLayout(new java.awt.GridLayout(2, 1, 0, 2));
+
+        prepRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 4));
+
+        lblPrepNote.setText("Prep Note:");
+        prepRow.add(lblPrepNote);
+
+        txtPrepNotes.setColumns(22);
+        prepRow.add(txtPrepNotes);
+
+        btnSendToKitchen.setText("Send Prep Ticket to Chef");
+        btnSendToKitchen.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSendToKitchenActionPerformed(evt);
+            }
+        });
+        prepRow.add(btnSendToKitchen);
+
+        controlsPanel.add(prepRow);
+
+        customsRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 4));
+
+        lblOrigin.setText("Origin:");
+        customsRow.add(lblOrigin);
+
+        cmbOriginCountry.setModel(new javax.swing.DefaultComboBoxModel<>(PlatformConstants.SUPPLIER_ORIGIN_COUNTRIES));
+        customsRow.add(cmbOriginCountry);
+
+        lblStorage.setText("Storage:");
+        customsRow.add(lblStorage);
+
+        cmbStorageType.setModel(new javax.swing.DefaultComboBoxModel<>(PlatformConstants.STORAGE_TYPES));
+        customsRow.add(cmbStorageType);
+
+        lblWeight.setText("Weight (kg):");
+        customsRow.add(lblWeight);
+
+        spnWeightKg.setModel(new javax.swing.SpinnerNumberModel(2.5, PlatformConstants.MIN_PACKAGE_WEIGHT_KG, PlatformConstants.MAX_PACKAGE_WEIGHT_KG, 0.1));
+        spnWeightKg.setPreferredSize(new java.awt.Dimension(70, spnWeightKg.getPreferredSize().height));
+        customsRow.add(spnWeightKg);
+
+        btnPackAndShip.setText("Pack & Forward to Customs");
+        btnPackAndShip.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPackAndShipActionPerformed(evt);
+            }
+        });
+        customsRow.add(btnPackAndShip);
+
+        controlsPanel.add(customsRow);
+
+        ordersTab.add(controlsPanel, java.awt.BorderLayout.SOUTH);
+
+        tabs.addTab("Incoming Platform Orders", ordersTab);
+
+        ticketsTab.setLayout(new java.awt.BorderLayout(8, 8));
+
+        tblTickets.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Ticket ID", "Order ID", "Food Item", "Qty", "Chef", "Status", "Prep Notes"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblTickets.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblTickets.getTableHeader().setReorderingAllowed(false);
+        scrTickets.setViewportView(tblTickets);
+
+        ticketsTab.add(scrTickets, java.awt.BorderLayout.CENTER);
+
+        tabs.addTab("Kitchen Prep Tickets", ticketsTab);
+
+        add(tabs, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTables();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnSendToKitchenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendToKitchenActionPerformed
+        sendPrepTicketAction();
+    }//GEN-LAST:event_btnSendToKitchenActionPerformed
+
+    private void btnPackAndShipActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPackAndShipActionPerformed
+        packAndForwardToCustomsAction();
+    }//GEN-LAST:event_btnPackAndShipActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnPackAndShip;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnSendToKitchen;
+    private javax.swing.JComboBox<String> cmbOriginCountry;
+    private javax.swing.JComboBox<String> cmbStorageType;
+    private javax.swing.JPanel controlsPanel;
+    private javax.swing.JPanel customsRow;
+    private javax.swing.JPanel detailPanel;
+    private javax.swing.JLabel lblDetAddress;
+    private javax.swing.JLabel lblDetCustoms;
+    private javax.swing.JLabel lblDetItem;
+    private javax.swing.JLabel lblDetOrder;
+    private javax.swing.JLabel lblDetRecipient;
+    private javax.swing.JLabel lblDetStatus;
+    private javax.swing.JLabel lblDetTicket;
+    private javax.swing.JLabel lblOrigin;
+    private javax.swing.JLabel lblPrepNote;
+    private javax.swing.JLabel lblStorage;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblWeight;
+    private javax.swing.JPanel ordersTab;
+    private javax.swing.JPanel prepRow;
+    private javax.swing.JScrollPane scrOrders;
+    private javax.swing.JScrollPane scrTickets;
+    private javax.swing.JSpinner spnWeightKg;
+    private javax.swing.JTabbedPane tabs;
+    private javax.swing.JTable tblOrders;
+    private javax.swing.JTable tblTickets;
+    private javax.swing.JPanel ticketsTab;
+    private javax.swing.JPanel topPanel;
+    private javax.swing.JTextField txtPrepNotes;
     // End of variables declaration//GEN-END:variables
 }

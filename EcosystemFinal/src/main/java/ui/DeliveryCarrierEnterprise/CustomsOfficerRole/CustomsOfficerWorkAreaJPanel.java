@@ -13,23 +13,16 @@ import Business.UserAccount.UserAccount;
 import Business.WorkQueue.CustomsClearanceRequest;
 import Business.WorkQueue.LastMileDeliveryRequest;
 import Business.WorkQueue.WorkRequest;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Font;
 import java.util.Date;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.JTable;
 
 /**
  *
  * @author Rachel Macaulay
  * @author Chinh Nguyen (update)
+ * @author Lee Wang (update)
  */
 public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -39,25 +32,18 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
     private Enterprise enterprise;     // CrossBorderDeliveryCarrierEnterprise
     private EcoSystem business;
     
-    // [ADDED]:
-    private JTable tblCustoms;
-    private JButton btnClearForward;
-    private JButton btnHold;
-    private JButton btnRefresh;
-   
-    
     /**
      * Creates new form CustomsOfficerWorkAreaJPanel
      */
     public CustomsOfficerWorkAreaJPanel(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
     //public CustomsOfficerWorkAreaJPanel() {
-        // initComponents(); // TODO [STUB]: Create Swing JTable (tblCustoms) + "Clear & Forward to Dispatch" and "Hold Package" JButtons
         this.userProcessContainer = userProcessContainer;
         this.account = account;
         this.organization = organization;
         this.enterprise = enterprise;
         this.business = business;
         
+        initComponents();
         initCustomComponents();
         populateTable();
     }
@@ -71,17 +57,98 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        northWrapper = new javax.swing.JPanel();
+        topPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        btnRefresh = new javax.swing.JButton();
+        bottomPanel = new javax.swing.JPanel();
+        btnClearForward = new javax.swing.JButton();
+        actionsStrut = new javax.swing.Box.Filler(new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 32767));
+        btnHold = new javax.swing.JButton();
+        actionsGlue = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(32767, 0));
+        scrCustoms = new javax.swing.JScrollPane();
+        tblCustoms = new javax.swing.JTable();
+
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 25, 14, 25));
+        setLayout(new java.awt.BorderLayout(10, 8));
+
+        northWrapper.setLayout(new java.awt.BorderLayout(8, 8));
+
+        topPanel.setLayout(new java.awt.BorderLayout(10, 0));
+
+        lblTitle.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(0, 102, 153));
+        lblTitle.setText("Customs Officer");
+        topPanel.add(lblTitle, java.awt.BorderLayout.WEST);
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        topPanel.add(btnRefresh, java.awt.BorderLayout.EAST);
+
+        northWrapper.add(topPanel, java.awt.BorderLayout.NORTH);
+
+        bottomPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Customs Inspection Actions"));
+        bottomPanel.setLayout(new javax.swing.BoxLayout(bottomPanel, javax.swing.BoxLayout.X_AXIS));
+
+        btnClearForward.setText("Clear & Forward to Dispatch");
+        btnClearForward.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnClearForwardActionPerformed(evt);
+            }
+        });
+        bottomPanel.add(btnClearForward);
+        bottomPanel.add(actionsStrut);
+
+        btnHold.setText("Place on Customs Hold");
+        btnHold.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnHoldActionPerformed(evt);
+            }
+        });
+        bottomPanel.add(btnHold);
+        bottomPanel.add(actionsGlue);
+
+        northWrapper.add(bottomPanel, java.awt.BorderLayout.SOUTH);
+
+        add(northWrapper, java.awt.BorderLayout.NORTH);
+
+        tblCustoms.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Order ID", "Item Description", "Route", "Weight", "Storage Type", "Max Hold", "Status", "Reviewed By"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblCustoms.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        scrCustoms.setViewportView(tblCustoms);
+
+        add(scrCustoms, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnClearForwardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearForwardActionPerformed
+        btnClearForwardActionPerformed();
+    }//GEN-LAST:event_btnClearForwardActionPerformed
+
+    private void btnHoldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHoldActionPerformed
+        btnHoldActionPerformed();
+    }//GEN-LAST:event_btnHoldActionPerformed
 
     private void populateTable() {
         DefaultTableModel model = (DefaultTableModel) tblCustoms.getModel();
@@ -231,60 +298,29 @@ public class CustomsOfficerWorkAreaJPanel extends javax.swing.JPanel {
         populateTable();
     }
         
+    /**
+     * Runtime-only setup the Form Editor can't express: the title shows the enterprise
+     * name and the action buttons get scaled icons.
+     */
     private void initCustomComponents() {
-        setLayout(new BorderLayout(10, 8));
-        setBorder(BorderFactory.createEmptyBorder(8, 25, 14, 25));
-
-        // Header
-        JPanel topPanel = new JPanel(new BorderLayout(10, 0));
-        JLabel lblTitle = new JLabel("Customs Officer - " + (enterprise != null ? enterprise.getName() : ""));
-        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 18));
-        lblTitle.setForeground(new Color(0, 102, 153));
-        topPanel.add(lblTitle, BorderLayout.WEST);
-
-        btnRefresh = new JButton("Refresh");
-        btnRefresh.addActionListener(e -> populateTable());
-        topPanel.add(btnRefresh, BorderLayout.EAST);
-
-        // Customs Action Controls (previously at the bottom)
-        JPanel bottomPanel = new JPanel();
-        bottomPanel.setLayout(new javax.swing.BoxLayout(bottomPanel, javax.swing.BoxLayout.X_AXIS));
-        bottomPanel.setBorder(BorderFactory.createTitledBorder("Customs Inspection Actions"));
-
-        btnClearForward = new JButton("Clear & Forward to Dispatch");
+        lblTitle.setText("Customs Officer - " + (enterprise != null ? enterprise.getName() : ""));
         IconUtil.setButtonIcon(btnClearForward, "icon_approve.png", 16);
-        btnClearForward.addActionListener(e -> btnClearForwardActionPerformed());
-        bottomPanel.add(btnClearForward);
-        bottomPanel.add(javax.swing.Box.createHorizontalStrut(10));
-
-        btnHold = new JButton("Place on Customs Hold");
         IconUtil.setButtonIcon(btnHold, "icon_deny.png", 16);
-        btnHold.addActionListener(e -> btnHoldActionPerformed());
-        bottomPanel.add(btnHold);
-        bottomPanel.add(javax.swing.Box.createHorizontalGlue());
-
-        // Combine Header + Action Buttons at the TOP (NORTH)
-        JPanel northWrapper = new JPanel(new BorderLayout(8, 8));
-        northWrapper.add(topPanel, BorderLayout.NORTH);
-        northWrapper.add(bottomPanel, BorderLayout.SOUTH);
-        add(northWrapper, BorderLayout.NORTH);
-
-        // Table fills the remaining CENTER space
-        tblCustoms = new JTable(new DefaultTableModel(
-            new Object[][]{},
-            new String[]{"Order ID", "Item Description", "Route", "Weight", "Storage Type", "Max Hold", "Status", "Reviewed By"}
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-        tblCustoms.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        add(new JScrollPane(tblCustoms), BorderLayout.CENTER);
     }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.Box.Filler actionsGlue;
+    private javax.swing.Box.Filler actionsStrut;
+    private javax.swing.JPanel bottomPanel;
+    private javax.swing.JButton btnClearForward;
+    private javax.swing.JButton btnHold;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel northWrapper;
+    private javax.swing.JScrollPane scrCustoms;
+    private javax.swing.JTable tblCustoms;
+    private javax.swing.JPanel topPanel;
     // End of variables declaration//GEN-END:variables
 
     
