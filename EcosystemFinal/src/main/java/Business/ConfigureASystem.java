@@ -33,6 +33,7 @@ import java.util.Random;
 import Business.DeliveryCarrier.DeliveryRiderProfile;
 import Business.Organization.LastMileDeliveryOrganization;
 import Business.DeliveryCarrier.DestinationHubUtil;
+import Business.WorkQueue.WorkRequest;
 
 /**
  *
@@ -393,8 +394,13 @@ public class ConfigureASystem {
                 lastMileOrg.getWorkQueue().getWorkRequestList().add(hist);
             }
         }
-// Workflow 2: Cross-Org Order Modification (Support -> Platform Operations Coordinator)
-        OrderModificationRequest mod1 = new OrderModificationRequest(order1.getOrderId(), "Update Delivery Address", "Change street to 360 Huntington Ave, Boston");
+        
+        // Workflow 2: Cross-Org Order Modification (Support -> Platform Operations Coordinator)
+        OrderModificationRequest mod1 = new OrderModificationRequest(
+                order1.getOrderId(),
+                "Update Delivery Address",
+                "Change street to: 360 Huntington Ave, Boston"
+        );
         mod1.setSender(supportAcc);
         supportAcc.getWorkQueue().getWorkRequestList().add(mod1);
         platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod1);
@@ -410,24 +416,43 @@ public class ConfigureASystem {
         for (int i = 0; i < escStatuses.length; i++) {
             CrossBorderOrderRequest targetOrder = seededOrders.get(i + 4);
             String action = actionTypes[i % actionTypes.length];
+            String newAddress = DestinationHubUtil.resolveRegionalRoute(
+                    targetOrder.getDestinationCountry(), faker)[2];
             String instructions = "Update Delivery Address".equals(action)
-                    ? "Reroute to " + faker.address().streetAddress() + ", " + faker.address().city()
+                    ? "Reroute to: " + newAddress
                     : "Customer requested " + action.toLowerCase() + " (" + faker.company().name() + ")";
             String status = escStatuses[i];
             OrderModificationRequest mod = new OrderModificationRequest(targetOrder.getOrderId(), action, instructions);
             mod.setSender(supportAcc);
             mod.setStatus(status);
-            if (!"Requested".equals(status)) {
+            if (!PlatformConstants.ESC_REQUESTED.equals(status)) {
                 mod.setReceiver(coordinatorAcc);
             }
             if (status.startsWith("Change ")) {
                 mod.setMessage(mod.getMessage() + " | Ops: " + faker.lorem().sentence(5));
                 mod.setResolveDate(new Date());
             }
+            // Keep target order & customs queue synchronized when seeded status is "Change Applied"
+            if (PlatformConstants.ESC_APPLIED.equals(status)) {
+                if ("Update Delivery Address".equals(action)) {
+                    targetOrder.setDeliveryAddress(newAddress);
+                    for (WorkRequest wr : customsOrg.getWorkQueue().getWorkRequestList()) {
+                        if (wr instanceof CustomsClearanceRequest ccr
+                                && targetOrder.getOrderId().equalsIgnoreCase(ccr.getOrderId())) {
+                            ccr.setDeliveryAddress(newAddress);
+                        }
+                    }
+                } else if ("Hold Shipment".equals(action)) {
+                    targetOrder.setStatus(PlatformConstants.ORDER_ON_HOLD);
+                } else if ("Cancel Order".equals(action)) {
+                    targetOrder.setStatus(PlatformConstants.ORDER_CANCELLED);
+                }
+            }
             supportAcc.getWorkQueue().getWorkRequestList().add(mod);
             platformOpsOrg.getWorkQueue().getWorkRequestList().add(mod);
         }
-// Workflow 3: Intra-Org Customer Complaints (Support -> Refund Auditor)
+        
+        // Workflow 3: Intra-Org Customer Complaints (Support -> Refund Auditor)
         CustomerComplaintRequest comp1 = new CustomerComplaintRequest(order2.getOrderId(), 34.50, "Truffles damaged during delivery.");
         comp1.setSender(supportAcc);
         comp1.setStatus("Logged");
