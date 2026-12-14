@@ -127,17 +127,17 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
 
         tblOrders.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null},
-                {null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "Order ID", "Food Item", "Qty", "Destination", "Supplier Receiver", "Status"
+                "Order ID", "Food Item", "Qty", "Recipient", "Destination", "Delivery Address", "Supplier Receiver", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -145,6 +145,9 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
         jScrollPane1.setViewportView(tblOrders);
+        if (tblOrders.getColumnModel().getColumnCount() > 0) {
+            tblOrders.getColumnModel().getColumn(2).setPreferredWidth(20);
+        }
 
         dispatchPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Dispatch New Cross-Border Order"));
 
@@ -646,7 +649,9 @@ public class OrderCoordinatorWorkAreaJPanel extends javax.swing.JPanel {
                     req,
                     req.getFoodItem(),
                     req.getQuantity(),
+                    req.getRecipientName() != null ? req.getRecipientName() : "N/A",
                     req.getDestinationCountry(),
+                    req.getDeliveryAddress() != null ? req.getDeliveryAddress() : "N/A",
                     req.getReceiver() != null ? req.getReceiver().getUsername() : "Unassigned",
                     req.getStatus()
                 });
