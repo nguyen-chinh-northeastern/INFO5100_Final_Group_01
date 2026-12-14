@@ -9,21 +9,10 @@ import Business.Enterprise.Enterprise;
 import Business.IconUtil;
 import Business.WorkQueue.DispatchIssueRequest;
 import Business.WorkQueue.WorkRequest;
-import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.util.Date;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import ui.AdministrativeRole.ManageEmployeeJPanel;
 import ui.AdministrativeRole.ManageOrganizationJPanel;
@@ -32,99 +21,34 @@ import ui.AdministrativeRole.ManageOrganizationJPanel;
  *
  * @author Rachel Macaulay
  * @author Chinh Nguyen (update)
+ * @author Lee Wang (update)
  */
 public class CarrierAdminWorkAreaJPanel extends JPanel {
 
     private JPanel userProcessContainer;
     private Enterprise enterprise;
     private EcoSystem business;
-    private JTable tblIssues;
 
     public CarrierAdminWorkAreaJPanel(JPanel userProcessContainer, Enterprise enterprise, EcoSystem business) {
         this.userProcessContainer = userProcessContainer;
         this.enterprise = enterprise;
         this.business = business;
 
+        initComponents();
         initCustomComponents();
         populateIssuesTable();
     }
 
+    /**
+     * Runtime-only setup the Form Editor can't express: the title shows the enterprise
+     * name and the buttons get scaled icons.
+     */
     private void initCustomComponents() {
-        setLayout(new BorderLayout(12, 12));
-        setBorder(BorderFactory.createEmptyBorder(15, 30, 20, 30));
-
-        // 1. Header
-        JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel lblTitle = new JLabel("Carrier Admin Work Area - " + (enterprise != null ? enterprise.getName() : ""));
-        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 20));
-        lblTitle.setForeground(new Color(0, 51, 153));
-        topPanel.add(lblTitle, BorderLayout.WEST);
-
-        JButton btnRefresh = new JButton("Refresh");
-        btnRefresh.addActionListener(e -> populateIssuesTable());
-        topPanel.add(btnRefresh, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
-
-        // 2. Top Management Buttons (Reuses existing AdministrativeRole panels)
-        JPanel adminNavPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
-        adminNavPanel.setBorder(BorderFactory.createTitledBorder("Enterprise Administration"));
-
-        JButton btnManageOrg = new JButton("Manage Organization");
+        lblTitle.setText("Carrier Admin Work Area - " + (enterprise != null ? enterprise.getName() : ""));
         IconUtil.setButtonIcon(btnManageOrg, "icon_admin.png", 18);
-        btnManageOrg.addActionListener(e -> {
-            ManageOrganizationJPanel panel = new ManageOrganizationJPanel(userProcessContainer, enterprise);
-            userProcessContainer.add("manageOrganizationJPanel", panel);
-            ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
-        });
-        adminNavPanel.add(btnManageOrg);
-
-        JButton btnManageEmp = new JButton("Manage Employee");
         IconUtil.setButtonIcon(btnManageEmp, "icon_admin.png", 18);
-        btnManageEmp.addActionListener(e -> {
-            ManageEmployeeJPanel panel = new ManageEmployeeJPanel(userProcessContainer, enterprise.getOrganizationDirectory());
-            userProcessContainer.add("manageEmployeeJPanel", panel);
-            ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
-        });
-        adminNavPanel.add(btnManageEmp);
-
-        JButton btnManageUser = new JButton("Manage User");
         IconUtil.setButtonIcon(btnManageUser, "icon_admin.png", 18);
-        btnManageUser.addActionListener(e -> {
-            CarrierManageUserJPanel panel = new CarrierManageUserJPanel(userProcessContainer, enterprise, business);
-            userProcessContainer.add("CarrierManageUserJPanel", panel);
-            ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
-        });
-        adminNavPanel.add(btnManageUser);
-
-        // 3. Reported Dispatch Issues Table
-        JPanel issuesPanel = new JPanel(new BorderLayout(8, 8));
-        issuesPanel.setBorder(BorderFactory.createTitledBorder("Dispatcher Escalated Issues"));
-
-        tblIssues = new JTable(new DefaultTableModel(
-            new Object[][]{},
-            new String[]{"Issue ID", "Order ID", "Issue Type", "Reported By", "Status", "Details"}
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-        tblIssues.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane scrollPane = new JScrollPane(tblIssues);
-        scrollPane.setPreferredSize(new Dimension(780, 240));
-        issuesPanel.add(scrollPane, BorderLayout.CENTER);
-
-        JPanel issueActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        JButton btnResolve = new JButton("Mark Issue Resolved");
         IconUtil.setButtonIcon(btnResolve, "icon_approve.png", 16);
-        btnResolve.addActionListener(e -> resolveSelectedIssue());
-        issueActions.add(btnResolve);
-        issuesPanel.add(issueActions, BorderLayout.SOUTH);
-
-        JPanel centerWrapper = new JPanel(new BorderLayout(10, 12));
-        centerWrapper.add(adminNavPanel, BorderLayout.NORTH);
-        centerWrapper.add(issuesPanel, BorderLayout.CENTER);
-        add(centerWrapper, BorderLayout.CENTER);
     }
 
     private void populateIssuesTable() {
@@ -174,19 +98,154 @@ public class CarrierAdminWorkAreaJPanel extends JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        topPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        btnRefresh = new javax.swing.JButton();
+        centerWrapper = new javax.swing.JPanel();
+        adminNavPanel = new javax.swing.JPanel();
+        btnManageOrg = new javax.swing.JButton();
+        btnManageEmp = new javax.swing.JButton();
+        btnManageUser = new javax.swing.JButton();
+        issuesPanel = new javax.swing.JPanel();
+        scrIssues = new javax.swing.JScrollPane();
+        tblIssues = new javax.swing.JTable();
+        issueActions = new javax.swing.JPanel();
+        btnResolve = new javax.swing.JButton();
+
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 30, 20, 30));
+        setLayout(new java.awt.BorderLayout(12, 12));
+
+        topPanel.setLayout(new java.awt.BorderLayout());
+
+        lblTitle.setFont(new java.awt.Font("Tahoma", 1, 20)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(0, 51, 153));
+        lblTitle.setText("Carrier Admin Work Area");
+        topPanel.add(lblTitle, java.awt.BorderLayout.WEST);
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        topPanel.add(btnRefresh, java.awt.BorderLayout.EAST);
+
+        add(topPanel, java.awt.BorderLayout.NORTH);
+
+        centerWrapper.setLayout(new java.awt.BorderLayout(10, 12));
+
+        adminNavPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Enterprise Administration"));
+        adminNavPanel.setLayout(new java.awt.FlowLayout(0, 15, 10));
+
+        btnManageOrg.setText("Manage Organization");
+        btnManageOrg.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageOrgActionPerformed(evt);
+            }
+        });
+        adminNavPanel.add(btnManageOrg);
+
+        btnManageEmp.setText("Manage Employee");
+        btnManageEmp.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageEmpActionPerformed(evt);
+            }
+        });
+        adminNavPanel.add(btnManageEmp);
+
+        btnManageUser.setText("Manage User");
+        btnManageUser.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnManageUserActionPerformed(evt);
+            }
+        });
+        adminNavPanel.add(btnManageUser);
+
+        centerWrapper.add(adminNavPanel, java.awt.BorderLayout.NORTH);
+
+        issuesPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Dispatcher Escalated Issues"));
+        issuesPanel.setLayout(new java.awt.BorderLayout(8, 8));
+
+        scrIssues.setPreferredSize(new java.awt.Dimension(780, 240));
+
+        tblIssues.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Issue ID", "Order ID", "Issue Type", "Reported By", "Status", "Details"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblIssues.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        scrIssues.setViewportView(tblIssues);
+
+        issuesPanel.add(scrIssues, java.awt.BorderLayout.CENTER);
+
+        issueActions.setLayout(new java.awt.FlowLayout(0, 10, 5));
+
+        btnResolve.setText("Mark Issue Resolved");
+        btnResolve.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnResolveActionPerformed(evt);
+            }
+        });
+        issueActions.add(btnResolve);
+
+        issuesPanel.add(issueActions, java.awt.BorderLayout.SOUTH);
+
+        centerWrapper.add(issuesPanel, java.awt.BorderLayout.CENTER);
+
+        add(centerWrapper, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateIssuesTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnManageOrgActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageOrgActionPerformed
+        ManageOrganizationJPanel panel = new ManageOrganizationJPanel(userProcessContainer, enterprise);
+        userProcessContainer.add("manageOrganizationJPanel", panel);
+        ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
+    }//GEN-LAST:event_btnManageOrgActionPerformed
+
+    private void btnManageEmpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageEmpActionPerformed
+        ManageEmployeeJPanel panel = new ManageEmployeeJPanel(userProcessContainer, enterprise.getOrganizationDirectory());
+        userProcessContainer.add("manageEmployeeJPanel", panel);
+        ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
+    }//GEN-LAST:event_btnManageEmpActionPerformed
+
+    private void btnManageUserActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnManageUserActionPerformed
+        CarrierManageUserJPanel panel = new CarrierManageUserJPanel(userProcessContainer, enterprise, business);
+        userProcessContainer.add("CarrierManageUserJPanel", panel);
+        ((CardLayout) userProcessContainer.getLayout()).next(userProcessContainer);
+    }//GEN-LAST:event_btnManageUserActionPerformed
+
+    private void btnResolveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResolveActionPerformed
+        resolveSelectedIssue();
+    }//GEN-LAST:event_btnResolveActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel adminNavPanel;
+    private javax.swing.JButton btnManageEmp;
+    private javax.swing.JButton btnManageOrg;
+    private javax.swing.JButton btnManageUser;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnResolve;
+    private javax.swing.JPanel centerWrapper;
+    private javax.swing.JPanel issueActions;
+    private javax.swing.JPanel issuesPanel;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JScrollPane scrIssues;
+    private javax.swing.JTable tblIssues;
+    private javax.swing.JPanel topPanel;
     // End of variables declaration//GEN-END:variables
 }
