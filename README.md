@@ -89,43 +89,43 @@ Instanceof checks help ensure that sub-panels cannot be loaded without holding t
 
 ### 5.1 Enterprise 1: Food Ordering Platform (Implemented by: Chinh Nguyen)
 
-•	Order Coordinator (OrderCoordinatorRole — Platform Operations):
-o	Reviews incoming customer orders and verifies destination country import rules.
-o	Dispatches cross-border food orders to overseas food suppliers.
-o	Processes and resolves order hold or modification escalations from Customer Support.
-•	Customer Support (CustomerSupportRole — Support & Refunds):
-o	Logs customer complaints and refund claims for late, damaged, or missing items.
-o	Escalates order holds, cancellations, or delivery address updates to Platform Operations.
-•	Refund Auditor (RefundAuditorRole — Support & Refunds):
-o	Reviews and audits customer complaint records.
-o	Approves or rejects customer refund claims with audit notes.
+- **Order Coordinator** (`OrderCoordinatorRole` — Platform Operations):
+    - Reviews incoming customer orders and verifies destination country import rules.
+    - Dispatches cross-border food orders to overseas food suppliers.
+    - Processes and resolves order hold or modification escalations from Customer Support.
+- **Customer Support** (`CustomerSupportRole` — Support & Refunds):
+    - Logs customer complaints and refund claims for late, damaged, or missing items.
+    - Escalates order holds, cancellations, or delivery address updates to Platform Operations.
+- **Refund Auditor** (`RefundAuditorRole` — Support & Refunds):
+    - Reviews and audits customer complaint records.
+    - Approves or rejects customer refund claims with audit notes.
 
 ### 5.2 Enterprise 2: Overseas Food Supplier (Global Snack Kitchen - Asia/EU) (Implemented by: Lee Wang)
 
 UI panels in `ui.FoodSupplier` contributed by Rachel Macaulay. Business rules live in `Business.FoodSupplier.SupplierWorkflow`.
 
-•	Restaurant Manager (RestaurantManagerRole — Packing & Fulfillment):
-o	Reviews incoming WorldBite orders, with the kitchen-ticket and customs status of each order and a "Selected Order" detail panel.
-o	Accepts an order by sending a kitchen prep ticket (KitchenPrepTicketRequest) to the Head Chef.
-o	Seals the order ("Packed & Sealed") and forwards a CustomsClearanceRequest (origin, cold-chain storage type, package weight 0.1–30 kg) to SwiftGlobal Customs.
-•	Head Chef (HeadChefRole — Packing & Fulfillment):
-o	Claims prep tickets and completes them (Queued → In Preparation → Prepared). Kitchen work pauses when WorldBite holds or cancels the order.
-o	Requests ingredients or packaging from Stock & Inventory and tracks those requests under "My Restock Requests".
-•	Kitchen Inventory Clerk (KitchenInventoryClerkRole — Stock & Inventory):
-o	Fulfils restock requests by issuing units from stock, or declines them (Requested → Fulfilled / Declined).
-o	Manages the stock & packaging catalog: adds items, receives supplier deliveries, and flags LOW items at or below their reorder level.
+- **Restaurant Manager** (`RestaurantManagerRole` — Packing & Fulfillment):
+    - Reviews incoming WorldBite orders, with the kitchen-ticket and customs status of each order and a "Selected Order" detail panel.
+    - Accepts an order by sending a kitchen prep ticket (KitchenPrepTicketRequest) to the Head Chef.
+    - Seals the order ("Packed & Sealed") and forwards a CustomsClearanceRequest (origin, cold-chain storage type, package weight 0.1–30 kg) to SwiftGlobal Customs.
+- **Head Chef** (`HeadChefRole` — Packing & Fulfillment):
+    - Claims prep tickets and completes them (Queued → In Preparation → Prepared). Kitchen work pauses when WorldBite holds or cancels the order.
+    - Requests ingredients or packaging from Stock & Inventory and tracks those requests under "My Restock Requests".
+- **Kitchen Inventory Clerk** (`KitchenInventoryClerkRole` — Stock & Inventory):
+    - Fulfils restock requests by issuing units from stock, or declines them (Requested → Fulfilled / Declined).
+    - Manages the stock & packaging catalog: adds items, receives supplier deliveries, and flags LOW items at or below their reorder level.
 
 ### 5.3 Enterprise 3: Cross-Border Delivery Carrier (SwiftGlobal Logistics) (Implemented by Rachel Macaulay)
 
-•	Customs Officer (CustomsOfficerRole — Customs Clearance):
-o	Verifies food import declarations, weights, and cold-chain storage requirements.
-o	Clears shipments to forward to last-mile dispatch or places packages on customs hold.
-•	Logistics Dispatcher (DispatcherRole — Last-Mile Delivery):
-o	Assigns cleared deliveries to compatible riders (DeliveryRiderProfile) based on required storage equipment (Ambient, Refrigerated, Frozen).
-o	Monitors dispatch hold windows to prevent perishable spoilage and tracks rider SLA performance.
-•	Delivery Rider (DeliveryRiderRole — Last-Mile Delivery):
-o	Views assigned deliveries, inspects transit routes, and updates order status through doorstep completion with photo proof.
-o	Self-assigns compatible unassigned deliveries when maintaining good standing (>95% completion rate and <100% average delivery time vs. estimate).
+- **Customs Officer** (`CustomsOfficerRole` — Customs Clearance):
+    - Verifies food import declarations, weights, and cold-chain storage requirements.
+    - Clears shipments to forward to last-mile dispatch or places packages on customs hold.
+- **Logistics Dispatcher** (`DispatcherRole` — Last-Mile Delivery):
+    - Assigns cleared deliveries to compatible riders (DeliveryRiderProfile) based on required storage equipment (Ambient, Refrigerated, Frozen).
+    - Monitors dispatch hold windows to prevent perishable spoilage and tracks rider SLA performance.
+- **Delivery Rider** (`DeliveryRiderRole` — Last-Mile Delivery):
+    - Views assigned deliveries, inspects transit routes, and updates order status through doorstep completion with photo proof.
+    - Self-assigns compatible unassigned deliveries when maintaining good standing (>95% completion rate and <100% average delivery time vs. estimate).
 
 ---
 
