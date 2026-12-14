@@ -14,6 +14,7 @@ import javax.swing.JPanel;
 /**
  *
  * @author raunak
+ * @author Lee Wang (update)
  */
 public class SystemAdminRole extends Role {
 
@@ -21,5 +22,9 @@ public class SystemAdminRole extends Role {
     public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem system) {
         return new SystemAdminWorkAreaJPanel(userProcessContainer, system);
     }
-    
+
+    @Override
+    public String toString() {
+        return "System Admin"; // shown in tables/combos instead of the class name
+    }
 }
