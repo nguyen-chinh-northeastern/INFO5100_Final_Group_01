@@ -12,6 +12,8 @@ import Business.Organization.Organization;
 import Business.Organization.OrganizationDirectory;
 import Business.Role.Role;
 import Business.Role.SystemAdminRole;
+import Business.Employee.Employee;
+import Business.UserAccount.UserAccount;
 import Business.UserAccount.UserAccountDirectory;
 import java.util.ArrayList;
 
@@ -19,6 +21,7 @@ import java.util.ArrayList;
  *
  * @author MyPC1
  * @author Chinh Nguyen (update)
+ * @author Lee Wang (update)
  */
 public class EcoSystem extends Organization {
     
@@ -84,5 +87,39 @@ public class EcoSystem extends Organization {
             }
         }
         return true;
+    }
+
+    /**
+     * db4o does not store static fields, so after a restart the Employee and
+     * Organization ID counters start over and new IDs could repeat stored ones.
+     * Called by DB4OUtil.retrieveSystem(): pushes both counters past every stored ID.
+     */
+    public void syncIdCounters() {
+        int maxEmployee = maxEmployeeId(this, 0);
+        int maxOrganization = getOrganizationID();
+        for (Network network : networkList) {
+            for (Enterprise enterprise : network.getEnterpriseDirectory().getEnterpriseList()) {
+                maxOrganization = Math.max(maxOrganization, enterprise.getOrganizationID());
+                maxEmployee = maxEmployeeId(enterprise, maxEmployee);
+                for (Organization org : enterprise.getOrganizationDirectory().getOrganizationList()) {
+                    maxOrganization = Math.max(maxOrganization, org.getOrganizationID());
+                    maxEmployee = maxEmployeeId(org, maxEmployee);
+                }
+            }
+        }
+        Employee.syncCounterAbove(maxEmployee);
+        Organization.syncCounterAbove(maxOrganization);
+    }
+
+    private static int maxEmployeeId(Organization org, int max) {
+        for (Employee employee : org.getEmployeeDirectory().getEmployeeList()) {
+            max = Math.max(max, employee.getId());
+        }
+        for (UserAccount account : org.getUserAccountDirectory().getUserAccountList()) {
+            if (account.getEmployee() != null) {
+                max = Math.max(max, account.getEmployee().getId());
+            }
+        }
+        return max;
     }
 }

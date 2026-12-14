@@ -18,6 +18,7 @@ import ui.DeliveryCarrierEnterprise.CarrierAdminWorkAreaJPanel;
  * @author raunak
  * @author Chinh Nguyen (update)
  * @author Rachel Macaulay (update)
+ * @author Lee Wang (update)
  */
 public class AdminRole extends Role {
 
@@ -27,5 +28,10 @@ public class AdminRole extends Role {
             return new CarrierAdminWorkAreaJPanel(userProcessContainer, enterprise, business);
         }
         return new AdminWorkAreaJPanel(userProcessContainer, enterprise, business);
+    }
+
+    @Override
+    public String toString() {
+        return "Enterprise Admin"; // shown in tables/combos instead of the class name
     }
 }
