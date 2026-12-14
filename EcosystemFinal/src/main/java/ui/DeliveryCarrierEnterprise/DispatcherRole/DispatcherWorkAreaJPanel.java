@@ -17,22 +17,10 @@ import Business.WorkQueue.WorkRequest;
 import MapRouter.MapRouter;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
@@ -44,12 +32,11 @@ import org.jfree.chart.renderer.category.BarRenderer;
 import org.jfree.data.category.DefaultCategoryDataset;
 import org.jfree.data.general.DefaultPieDataset;
 
-import ui.DeliveryCarrierEnterprise.RouteTrackerPanel;
-
 /**
  *
  * @author Rachel Macaulay
  * @author Chinh Nguyen (update)
+ * @author Lee Wang (update)
  */
 public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
 
@@ -58,38 +45,18 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
     private Organization organization; // LastMileDeliveryOrganization
     private Enterprise enterprise;
     private EcoSystem business;
-    private JTabbedPane tabbedPane;
-    private JTable tblDispatch;
-    private JTable tblRiderStats;
-
-    // new declarations, not taken from existing code
-    private JComboBox<UserAccount> cmbRiders;
-    private JButton btnAssign;
-    private JButton btnRefresh;
-
-    private RouteTrackerPanel routeTrackerPanel;
-
-    // incorporating visualizations from Enterprise1
-    private JPanel riderBarChartPanel;
-    private JPanel deliveryPieChartPanel;
-
-    // Fleet KPI Strip & JFreeChart Panels
-    private JLabel lblTotalDeliveriesVal;
-    private JLabel lblFleetCompletionVal;
-    private JLabel lblFleetAvgSpeedVal;
-    private JLabel lblActiveLoadVal;
 
     /**
      * Creates new form DispatcherWorkAreaJPanel
      */
     public DispatcherWorkAreaJPanel(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
-        // initComponents(); // TODO [STUB]: Create Swing JTable (tblDispatch), JComboBox (cmbRiders), and JButton (btnAssign)
         this.userProcessContainer = userProcessContainer;
         this.account = account;
         this.organization = organization;
         this.enterprise = enterprise;
         this.business = business;
 
+        initComponents();
         initCustomComponents();
         populateRiderComboBox();
         populateTable();
@@ -107,17 +74,257 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
-        this.setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        topPanel = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        btnRefresh = new javax.swing.JButton();
+        tabbedPane = new javax.swing.JTabbedPane();
+        dispatchTab = new javax.swing.JPanel();
+        topDispatchWrapper = new javax.swing.JPanel();
+        assignPanel = new javax.swing.JPanel();
+        lblRider = new javax.swing.JLabel();
+        cmbRiders = new javax.swing.JComboBox<>();
+        strutAfterRiders = new javax.swing.Box.Filler(new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 0), new java.awt.Dimension(10, 32767));
+        btnAssign = new javax.swing.JButton();
+        strutAfterAssign = new javax.swing.Box.Filler(new java.awt.Dimension(8, 0), new java.awt.Dimension(8, 0), new java.awt.Dimension(8, 32767));
+        btnViewMap = new javax.swing.JButton();
+        glueBeforeReport = new javax.swing.Box.Filler(new java.awt.Dimension(0, 0), new java.awt.Dimension(0, 0), new java.awt.Dimension(32767, 0));
+        strutBeforeReport = new javax.swing.Box.Filler(new java.awt.Dimension(8, 0), new java.awt.Dimension(8, 0), new java.awt.Dimension(8, 32767));
+        btnReportIssue = new javax.swing.JButton();
+        routeTrackerPanel = new ui.DeliveryCarrierEnterprise.RouteTrackerPanel();
+        dispatchScroll = new javax.swing.JScrollPane();
+        tblDispatch = new javax.swing.JTable();
+        statsTab = new javax.swing.JPanel();
+        kpiPanel = new javax.swing.JPanel();
+        kpi1 = new javax.swing.JPanel();
+        lblTotalDeliveries = new javax.swing.JLabel();
+        lblTotalDeliveriesVal = new javax.swing.JLabel();
+        kpi2 = new javax.swing.JPanel();
+        lblFleetCompletion = new javax.swing.JLabel();
+        lblFleetCompletionVal = new javax.swing.JLabel();
+        kpi3 = new javax.swing.JPanel();
+        lblActiveLoad = new javax.swing.JLabel();
+        lblActiveLoadVal = new javax.swing.JLabel();
+        kpi4 = new javax.swing.JPanel();
+        lblFleetAvgSpeed = new javax.swing.JLabel();
+        lblFleetAvgSpeedVal = new javax.swing.JLabel();
+        statsCenterPanel = new javax.swing.JPanel();
+        tableWrapper = new javax.swing.JPanel();
+        statsScroll = new javax.swing.JScrollPane();
+        tblRiderStats = new javax.swing.JTable();
+        chartsContainer = new javax.swing.JPanel();
+        riderBarChartPanel = new javax.swing.JPanel();
+        deliveryPieChartPanel = new javax.swing.JPanel();
+
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 25, 14, 25));
+        setLayout(new java.awt.BorderLayout(10, 6));
+
+        topPanel.setLayout(new java.awt.BorderLayout(10, 0));
+
+        lblTitle.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(0, 0, 255));
+        lblTitle.setText("Order Dispatcher");
+        topPanel.add(lblTitle, java.awt.BorderLayout.WEST);
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        topPanel.add(btnRefresh, java.awt.BorderLayout.EAST);
+
+        add(topPanel, java.awt.BorderLayout.NORTH);
+
+        dispatchTab.setLayout(new java.awt.BorderLayout(8, 8));
+
+        topDispatchWrapper.setLayout(new java.awt.BorderLayout(8, 6));
+
+        assignPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Assign Last-Mile Rider & Inspect Route"));
+        assignPanel.setLayout(new javax.swing.BoxLayout(assignPanel, javax.swing.BoxLayout.X_AXIS));
+
+        lblRider.setText("Rider: ");
+        assignPanel.add(lblRider);
+
+        cmbRiders.setMaximumSize(new java.awt.Dimension(340, 28));
+        assignPanel.add(cmbRiders);
+        assignPanel.add(strutAfterRiders);
+
+        btnAssign.setText("Assign to Rider");
+        btnAssign.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAssignActionPerformed(evt);
+            }
+        });
+        assignPanel.add(btnAssign);
+        assignPanel.add(strutAfterAssign);
+
+        btnViewMap.setText("View Route on Map");
+        btnViewMap.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnViewMapActionPerformed(evt);
+            }
+        });
+        assignPanel.add(btnViewMap);
+        assignPanel.add(glueBeforeReport);
+        assignPanel.add(strutBeforeReport);
+
+        btnReportIssue.setText("Report Issue");
+        btnReportIssue.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReportIssueActionPerformed(evt);
+            }
+        });
+        assignPanel.add(btnReportIssue);
+
+        topDispatchWrapper.add(assignPanel, java.awt.BorderLayout.NORTH);
+        topDispatchWrapper.add(routeTrackerPanel, java.awt.BorderLayout.SOUTH);
+
+        dispatchTab.add(topDispatchWrapper, java.awt.BorderLayout.NORTH);
+
+        tblDispatch.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Order ID", "Recipient", "Delivery Address", "Storage Type", "Hold Expiry", "Transit (Customs->Hub->Dest)", "Status", "Assigned Rider"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblDispatch.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        dispatchScroll.setViewportView(tblDispatch);
+
+        dispatchTab.add(dispatchScroll, java.awt.BorderLayout.CENTER);
+
+        tabbedPane.addTab("Dispatch & Route Assignment", dispatchTab);
+
+        statsTab.setLayout(new java.awt.BorderLayout(10, 10));
+
+        kpiPanel.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "Last-Mile Fleet Operational KPIs", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14))); // NOI18N
+        kpiPanel.setLayout(new java.awt.GridLayout(1, 4, 15, 0));
+
+        kpi1.setLayout(new java.awt.FlowLayout(0, 6, 4));
+
+        lblTotalDeliveries.setText("Total Last-Mile Orders:");
+        kpi1.add(lblTotalDeliveries);
+
+        lblTotalDeliveriesVal.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblTotalDeliveriesVal.setText("0");
+        kpi1.add(lblTotalDeliveriesVal);
+
+        kpiPanel.add(kpi1);
+
+        kpi2.setLayout(new java.awt.FlowLayout(0, 6, 4));
+
+        lblFleetCompletion.setText("Fleet Completion Rate:");
+        kpi2.add(lblFleetCompletion);
+
+        lblFleetCompletionVal.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblFleetCompletionVal.setText("0.0% (0/0)");
+        kpi2.add(lblFleetCompletionVal);
+
+        kpiPanel.add(kpi2);
+
+        kpi3.setLayout(new java.awt.FlowLayout(0, 6, 4));
+
+        lblActiveLoad.setText("Active / Unassigned:");
+        kpi3.add(lblActiveLoad);
+
+        lblActiveLoadVal.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblActiveLoadVal.setText("0 active / 0 ready");
+        kpi3.add(lblActiveLoadVal);
+
+        kpiPanel.add(kpi3);
+
+        kpi4.setLayout(new java.awt.FlowLayout(0, 6, 4));
+
+        lblFleetAvgSpeed.setText("Fleet Avg vs. Est. Time:");
+        kpi4.add(lblFleetAvgSpeed);
+
+        lblFleetAvgSpeedVal.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblFleetAvgSpeedVal.setText("N/A");
+        kpi4.add(lblFleetAvgSpeedVal);
+
+        kpiPanel.add(kpi4);
+
+        statsTab.add(kpiPanel, java.awt.BorderLayout.NORTH);
+
+        statsCenterPanel.setLayout(new java.awt.BorderLayout(10, 10));
+
+        tableWrapper.setBorder(javax.swing.BorderFactory.createTitledBorder("Delivery Rider Equipment & SLA Performance Metrics"));
+        tableWrapper.setLayout(new java.awt.BorderLayout());
+
+        statsScroll.setPreferredSize(new java.awt.Dimension(800, 130));
+
+        tblRiderStats.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Rider Username", "Full Name", "Equipped Storage Types", "Service Region", "Active Load", "Completed / Total", "Success Rate", "Avg Time vs. Estimate"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblRiderStats.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        statsScroll.setViewportView(tblRiderStats);
+
+        tableWrapper.add(statsScroll, java.awt.BorderLayout.CENTER);
+
+        statsCenterPanel.add(tableWrapper, java.awt.BorderLayout.NORTH);
+
+        chartsContainer.setLayout(new java.awt.GridLayout(1, 2, 12, 0));
+
+        riderBarChartPanel.setLayout(new java.awt.BorderLayout());
+        chartsContainer.add(riderBarChartPanel);
+
+        deliveryPieChartPanel.setLayout(new java.awt.BorderLayout());
+        chartsContainer.add(deliveryPieChartPanel);
+
+        statsCenterPanel.add(chartsContainer, java.awt.BorderLayout.CENTER);
+
+        statsTab.add(statsCenterPanel, java.awt.BorderLayout.CENTER);
+
+        tabbedPane.addTab("Rider Performance & Equipment", statsTab);
+
+        add(tabbedPane, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        populateTable();
+        populateRiderStatsTable();
+        populateRiderAnalyticsCharts();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnAssignActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAssignActionPerformed
+        btnAssignActionPerformed();
+    }//GEN-LAST:event_btnAssignActionPerformed
+
+    private void btnViewMapActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewMapActionPerformed
+        int selectedRow = tblDispatch.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select an order to view its route.", "Validation Error", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
+        MapRouter.openDeliveryRoute(req.getCustomsPort(), req.getDispatchHub(), req.getDeliveryAddress());
+    }//GEN-LAST:event_btnViewMapActionPerformed
+
+    private void btnReportIssueActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReportIssueActionPerformed
+        btnReportIssueActionPerformed();
+    }//GEN-LAST:event_btnReportIssueActionPerformed
 
     private void populateRiderComboBox() {
         cmbRiders.removeAllItems();
@@ -388,51 +595,15 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
         }
     }
 
+    /**
+     * Runtime-only setup the Form Editor can't express: the title shows the enterprise
+     * name, the buttons get scaled icons, the rider combo shows each rider's region and
+     * equipment, and selecting a delivery row updates the route tracker. The JFreeChart
+     * charts are added to their placeholder panels by populateRiderAnalyticsCharts().
+     */
     private void initCustomComponents() {
-        setLayout(new BorderLayout(10, 6));
-        setBorder(BorderFactory.createEmptyBorder(8, 25, 14, 25));
-        //setPreferredSize(new Dimension(837, 580));
+        lblTitle.setText("Order Dispatcher - " + (enterprise != null ? enterprise.getName() : ""));
 
-        // Header matching Enterprise 1 (24pt Bold + Refresh only)
-        JPanel topPanel = new JPanel(new BorderLayout(10, 0));
-        JLabel lblTitle = new JLabel("Order Dispatcher - " + (enterprise != null ? enterprise.getName() : ""));
-        lblTitle.setFont(new Font("Tahoma", Font.BOLD, 18));
-        lblTitle.setForeground(new Color(0, 0, 255));
-        topPanel.add(lblTitle, BorderLayout.WEST);
-
-        btnRefresh = new JButton("Refresh");
-        btnRefresh.addActionListener(e -> {
-            populateTable();
-            populateRiderStatsTable();
-            populateRiderAnalyticsCharts();
-        });
-        topPanel.add(btnRefresh, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
-        // =========================================================================
-        // TAB 1: Dispatch & Route Assignment
-        // =========================================================================
-        JPanel dispatchTab = new JPanel(new BorderLayout(8, 8));
-
-        // Setup Table
-        tblDispatch = new JTable(new DefaultTableModel(
-                new Object[][]{},
-                new String[]{
-                    "Order ID",
-                    "Recipient",
-                    "Delivery Address",
-                    "Storage Type",
-                    "Hold Expiry",
-                    "Transit (Customs->Hub->Dest)",
-                    "Status",
-                    "Assigned Rider"
-                }
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-        tblDispatch.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblDispatch.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tblDispatch.getSelectedRow() >= 0) {
                 LastMileDeliveryRequest selected = (LastMileDeliveryRequest) tblDispatch.getValueAt(tblDispatch.getSelectedRow(), 0);
@@ -440,14 +611,6 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
             }
         });
 
-        // Build Assignment Controls Bar (previously at the bottom)
-        JPanel bottomPanel = new JPanel();
-        bottomPanel.setLayout(new javax.swing.BoxLayout(bottomPanel, javax.swing.BoxLayout.X_AXIS));
-        bottomPanel.setBorder(BorderFactory.createTitledBorder("Assign Last-Mile Rider & Inspect Route"));
-
-        bottomPanel.add(new JLabel("Rider: "));
-        cmbRiders = new JComboBox<>();
-        cmbRiders.setMaximumSize(new Dimension(340, 28));
         cmbRiders.setRenderer(new javax.swing.DefaultListCellRenderer() {
             @Override
             public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
@@ -460,139 +623,10 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
                 return this;
             }
         });
-        bottomPanel.add(cmbRiders);
-        bottomPanel.add(javax.swing.Box.createHorizontalStrut(10));
 
-        btnAssign = new JButton("Assign to Rider");
-        btnAssign.addActionListener(e -> btnAssignActionPerformed());
         IconUtil.setButtonIcon(btnAssign, "icon_order.png", 16);
-        bottomPanel.add(btnAssign);
-        bottomPanel.add(javax.swing.Box.createHorizontalStrut(8));
-
-        JButton btnViewMap = new JButton("View Route on Map");
         IconUtil.setButtonIcon(btnViewMap, "icon_order.png", 16);
-        btnViewMap.addActionListener(e -> {
-            int selectedRow = tblDispatch.getSelectedRow();
-            if (selectedRow < 0) {
-                JOptionPane.showMessageDialog(this, "Please select an order to view its route.", "Validation Error", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            LastMileDeliveryRequest req = (LastMileDeliveryRequest) tblDispatch.getValueAt(selectedRow, 0);
-            MapRouter.openDeliveryRoute(req.getCustomsPort(), req.getDispatchHub(), req.getDeliveryAddress());
-
-        });
-        bottomPanel.add(btnViewMap);
-        bottomPanel.add(javax.swing.Box.createHorizontalGlue());
-
-        // Build Route Tracker
-        routeTrackerPanel = new RouteTrackerPanel();
-
-        // Stack Controls + Route Tracker at the TOP (NORTH) so they never clip
-        JPanel topDispatchWrapper = new JPanel(new BorderLayout(8, 6));
-        topDispatchWrapper.add(bottomPanel, BorderLayout.NORTH);
-        topDispatchWrapper.add(routeTrackerPanel, BorderLayout.SOUTH);
-
-        dispatchTab.add(topDispatchWrapper, BorderLayout.NORTH);
-        dispatchTab.add(new JScrollPane(tblDispatch), BorderLayout.CENTER);
-
-        // =========================================================================
-        // TAB 2: Rider Performance & Equipment (KPI Strip + SLA Table + Charts)
-        // =========================================================================
-        JPanel statsTab = new JPanel(new BorderLayout(10, 10));
-
-        // Fleet Operational KPIs Strip (Mirrors PlatformReportJPanel.kpiPanel)
-        JPanel kpiPanel = new JPanel(new GridLayout(1, 4, 15, 0));
-        kpiPanel.setBorder(BorderFactory.createTitledBorder(
-                null,
-                "Last-Mile Fleet Operational KPIs",
-                javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION,
-                javax.swing.border.TitledBorder.DEFAULT_POSITION,
-                new Font("Segoe UI", Font.BOLD, 14)
-        ));
-
-        Font kpiValFont = new Font("Segoe UI", Font.BOLD, 12);
-
-        JPanel kpi1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        kpi1.add(new JLabel("Total Last-Mile Orders:"));
-        lblTotalDeliveriesVal = new JLabel("0");
-        lblTotalDeliveriesVal.setFont(kpiValFont);
-        kpi1.add(lblTotalDeliveriesVal);
-
-        JPanel kpi2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        kpi2.add(new JLabel("Fleet Completion Rate:"));
-        lblFleetCompletionVal = new JLabel("0.0% (0/0)");
-        lblFleetCompletionVal.setFont(kpiValFont);
-        kpi2.add(lblFleetCompletionVal);
-
-        JPanel kpi3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        kpi3.add(new JLabel("Active / Unassigned:"));
-        lblActiveLoadVal = new JLabel("0 active / 0 ready");
-        lblActiveLoadVal.setFont(kpiValFont);
-        kpi3.add(lblActiveLoadVal);
-
-        JPanel kpi4 = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        kpi4.add(new JLabel("Fleet Avg vs. Est. Time:"));
-        lblFleetAvgSpeedVal = new JLabel("N/A");
-        lblFleetAvgSpeedVal.setFont(kpiValFont);
-        kpi4.add(lblFleetAvgSpeedVal);
-
-        kpiPanel.add(kpi1);
-        kpiPanel.add(kpi2);
-        kpiPanel.add(kpi3);
-        kpiPanel.add(kpi4);
-        statsTab.add(kpiPanel, BorderLayout.NORTH);
-
-        // Center Split: Rider SLA Table (Top) + Dual JFreeCharts (Bottom)
-        JPanel statsCenterPanel = new JPanel(new BorderLayout(10, 10));
-
-        JPanel tableWrapper = new JPanel(new BorderLayout());
-        tableWrapper.setBorder(BorderFactory.createTitledBorder("Delivery Rider Equipment & SLA Performance Metrics"));
-        tblRiderStats = new JTable(new DefaultTableModel(
-                new Object[][]{},
-                new String[]{
-                    "Rider Username",
-                    "Full Name",
-                    "Equipped Storage Types",
-                    "Service Region",
-                    "Active Load",
-                    "Completed / Total",
-                    "Success Rate",
-                    "Avg Time vs. Estimate"
-                }
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-        tblRiderStats.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        JScrollPane statsScroll = new JScrollPane(tblRiderStats);
-        statsScroll.setPreferredSize(new Dimension(800, 130));
-        tableWrapper.add(statsScroll, BorderLayout.CENTER);
-        statsCenterPanel.add(tableWrapper, BorderLayout.NORTH);
-
-        JPanel chartsContainer = new JPanel(new GridLayout(1, 2, 12, 0));
-        riderBarChartPanel = new JPanel(new BorderLayout());
-        deliveryPieChartPanel = new JPanel(new BorderLayout());
-        chartsContainer.add(riderBarChartPanel);
-        chartsContainer.add(deliveryPieChartPanel);
-        statsCenterPanel.add(chartsContainer, BorderLayout.CENTER);
-
-        statsTab.add(statsCenterPanel, BorderLayout.CENTER);
-
-        // Add Tabs to Main Panel
-        tabbedPane = new JTabbedPane();
-        tabbedPane.addTab("Dispatch & Route Assignment", dispatchTab);
-        tabbedPane.addTab("Rider Performance & Equipment", statsTab);
-        add(tabbedPane, BorderLayout.CENTER);
-
-        bottomPanel.add(javax.swing.Box.createHorizontalStrut(8));
-
-        JButton btnReportIssue = new JButton("Report Issue");
         IconUtil.setButtonIcon(btnReportIssue, "icon_deny.png", 16);
-        btnReportIssue.addActionListener(e -> btnReportIssueActionPerformed());
-        bottomPanel.add(btnReportIssue);
-
     }
 
     /**
@@ -736,5 +770,45 @@ public class DispatcherWorkAreaJPanel extends javax.swing.JPanel {
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel assignPanel;
+    private javax.swing.JButton btnAssign;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnReportIssue;
+    private javax.swing.JButton btnViewMap;
+    private javax.swing.JPanel chartsContainer;
+    private javax.swing.JComboBox<UserAccount> cmbRiders;
+    private javax.swing.JPanel deliveryPieChartPanel;
+    private javax.swing.JScrollPane dispatchScroll;
+    private javax.swing.JPanel dispatchTab;
+    private javax.swing.Box.Filler glueBeforeReport;
+    private javax.swing.JPanel kpi1;
+    private javax.swing.JPanel kpi2;
+    private javax.swing.JPanel kpi3;
+    private javax.swing.JPanel kpi4;
+    private javax.swing.JPanel kpiPanel;
+    private javax.swing.JLabel lblActiveLoad;
+    private javax.swing.JLabel lblActiveLoadVal;
+    private javax.swing.JLabel lblFleetAvgSpeed;
+    private javax.swing.JLabel lblFleetAvgSpeedVal;
+    private javax.swing.JLabel lblFleetCompletion;
+    private javax.swing.JLabel lblFleetCompletionVal;
+    private javax.swing.JLabel lblRider;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JLabel lblTotalDeliveries;
+    private javax.swing.JLabel lblTotalDeliveriesVal;
+    private javax.swing.JPanel riderBarChartPanel;
+    private ui.DeliveryCarrierEnterprise.RouteTrackerPanel routeTrackerPanel;
+    private javax.swing.JPanel statsCenterPanel;
+    private javax.swing.JScrollPane statsScroll;
+    private javax.swing.JPanel statsTab;
+    private javax.swing.Box.Filler strutAfterAssign;
+    private javax.swing.Box.Filler strutAfterRiders;
+    private javax.swing.Box.Filler strutBeforeReport;
+    private javax.swing.JTabbedPane tabbedPane;
+    private javax.swing.JPanel tableWrapper;
+    private javax.swing.JTable tblDispatch;
+    private javax.swing.JTable tblRiderStats;
+    private javax.swing.JPanel topDispatchWrapper;
+    private javax.swing.JPanel topPanel;
     // End of variables declaration//GEN-END:variables
 }
