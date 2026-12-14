@@ -7,6 +7,7 @@ package Business.Employee;
 /**
  *
  * @author raunak
+ * @author Lee Wang (update)
  */
 public class Employee {
     
@@ -35,5 +36,9 @@ public class Employee {
     public String toString() {
         return name;
     }
-    
+
+    /** Makes the next new employee's ID larger than {@code maxExistingId} (never moves backwards). */
+    public static void syncCounterAbove(int maxExistingId) {
+        count = Math.max(count, maxExistingId + 1);
+    }
 }

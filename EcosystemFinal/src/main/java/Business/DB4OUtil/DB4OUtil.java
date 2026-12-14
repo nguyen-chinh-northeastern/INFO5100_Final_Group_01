@@ -75,6 +75,7 @@ public class DB4OUtil {
             system = systems.get(systems.size() - 1);
         }
         conn.close();
+        system.syncIdCounters(); // static ID counters are not stored by db4o
         return system;
     }
 }

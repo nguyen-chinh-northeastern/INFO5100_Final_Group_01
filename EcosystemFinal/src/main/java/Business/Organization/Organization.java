@@ -14,6 +14,7 @@ import java.util.ArrayList;
  *
  * @author raunak
  * @author Chinh Nguyen (update)
+ * @author Lee Wang (update)
  */
 public abstract class Organization {
 
@@ -92,5 +93,9 @@ public abstract class Organization {
     public String toString() {
         return name;
     }
-    
+
+    /** Makes the next new organization's ID larger than {@code maxExistingId} (never moves backwards). */
+    public static void syncCounterAbove(int maxExistingId) {
+        counter = Math.max(counter, maxExistingId + 1);
+    }
 }
