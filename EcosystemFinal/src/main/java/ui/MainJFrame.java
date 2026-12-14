@@ -20,6 +20,7 @@ import javax.swing.JPanel;
  *
  * @author Lingfeng
  * @author Chinh Nguyen (update)
+ * @author Lee Wang (update)
  */
 public class MainJFrame extends javax.swing.JFrame {
 
@@ -213,6 +214,15 @@ public class MainJFrame extends javax.swing.JFrame {
             CardLayout layout = (CardLayout)container.getLayout();
             Role role = userAccount.getRole();
             JPanel workArea = role.createWorkArea(container, userAccount, inOrganization, inEnterprise, system);
+            // Guard: a role placed in an organization it does not support has no work area.
+            // Show an error instead of throwing a NullPointerException from container.add(null).
+            if (workArea == null) {
+                JOptionPane.showMessageDialog(this,
+                        "No work area is available for role '" + role + "' in "
+                        + (inOrganization != null ? inOrganization.getName() : "this enterprise") + ".",
+                        "Work Area Unavailable", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
             container.add("workArea", workArea);
             layout.next(container);
         }
